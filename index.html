@@ -2,28 +2,35 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MIL1N | Project Hub</title>
+<title>MIL1N OS | Project Hub</title>
 <meta name="description" content="Единый портал публичных проектов Mil1n. Игры, инструменты, программы и веб-приложения.">
 <meta name="theme-color" content="#101218">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MIL1N OS">
 <link rel="stylesheet" href="styles.css">
 <script defer src="app.js"></script>
+<script defer src="os.js"></script>
 </head>
 <body>
 <header class="topbar"><div class="shell topinner">
-<a href="./" class="brand" aria-label="MIL1N Project Hub"><span class="mark">M<span>.</span></span><span class="brandtext">MIL1N <small>PROJECT HUB</small></span></a>
-<nav><a class="navlink" href="#catalog">Проекты</a><a class="navlink" href="https://github.com/Mil1n" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav>
+<a href="./" class="brand" aria-label="MIL1N Project Hub"><span class="mark">M<span>.</span></span><span class="brandtext">MIL1N <small>OPERATING HUB</small></span></a>
+<nav><a class="navlink" href="#catalog">Проекты</a><a class="navlink updates-nav" href="#updates">Обновления <span id="update-dot" hidden>●</span></a><a class="navlink" href="https://github.com/Mil1n" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav>
+<button id="quick-open" class="iconbtn quick-open" aria-label="Быстрый запуск Ctrl+K" title="Быстрый запуск Ctrl+K"><span>⌘</span><kbd>Ctrl K</kbd></button>
 <button id="theme" class="iconbtn" aria-label="Сменить тему" title="Сменить тему"><span>◐</span></button>
 </div></header>
 <main class="shell">
 <section class="hero">
-<div class="hero-copy"><div class="eyebrow"><span class="pulse"></span> PERSONAL PROJECT HUB <span class="thin">/ MIL1N</span></div>
+<div class="hero-copy"><div class="eyebrow"><span class="pulse"></span> PERSONAL OPERATING HUB <span class="thin">/ MIL1N</span></div>
 <h1>Один вход.<br><em>Все проекты.</em></h1>
 <p>Инструменты, игры и приложения в одном месте. Запускай прямо в браузере или переходи к исходному коду.</p>
-<div class="hero-actions"><a class="primary" href="#catalog">Открыть каталог <span>↓</span></a><a class="secondary" href="https://github.com/Mil1n" target="_blank" rel="noopener noreferrer">Профиль GitHub ↗</a></div></div>
+<div class="hero-actions"><a class="primary" href="#catalog">Открыть каталог <span>↓</span></a><a class="secondary" href="https://github.com/Mil1n" target="_blank" rel="noopener noreferrer">Профиль GitHub ↗</a><button type="button" class="secondary" id="install-btn">＋ Установить MIL1N OS</button></div></div>
 <div class="visual" aria-hidden="true"><div class="gridbg"></div><div class="orbit o1"></div><div class="orbit o2"></div><div class="orbit o3"></div><div class="core"><span>&lt; M<span class="accent">.</span> /&gt;</span><small>MIL1N / CODEBASE</small></div><i class="node n1"></i><i class="node n2"></i><i class="node n3"></i><span class="coord c1">01 / BUILD</span><span class="coord c2">02 / DEPLOY</span><span class="coord c3">03 / RUN</span></div>
 </section>
 <section class="stats" aria-label="Статистика каталога"><article><span>ПРОЕКТЫ</span><strong id="total">—</strong><small>Публичный каталог</small></article><article><span>БРАУЗЕР</span><strong id="webcount">—</strong><small>Готовы к запуску</small></article><article><span>WINDOWS / СКРИПТЫ</span><strong id="downloadcount">—</strong><small>Установка отдельно</small></article><article><span>СИНХРОНИЗАЦИЯ</span><strong class="status-text" id="syncstate">Каталог</strong><small id="synclabel">Загрузка GitHub</small></article></section>
+<section id="recent-section" class="recent-section" hidden><div class="recent-head"><h2>Недавно запускал</h2><button id="clear-recent" class="textbtn" type="button">Очистить</button></div><div id="recent-apps" class="recent-apps"></div></section>
 <section id="catalog" class="catalog">
 <div class="section-head"><div><div class="eyebrow">01 / DIRECTORY</div><h2>Каталог проектов</h2><p>Выбери проект, сохрани избранное или найди нужный по названию.</p></div><button id="refresh" class="secondary" type="button">↻ Обновить список</button></div>
 <div class="toolbar"><label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input id="search" type="search" placeholder="Поиск проектов…" autocomplete="off"><kbd>/</kbd></label><select id="sort" aria-label="Сортировка"><option value="default">Рекомендуемые</option><option value="az">По названию</option><option value="new">Недавно обновлены</option></select></div>
@@ -31,7 +38,21 @@
 <div class="resultline"><span id="results" role="status">Загрузка…</span><button class="textbtn" id="favorites">☆ Избранное</button></div>
 <div id="cards" class="cards"></div><div id="empty" class="empty" hidden><h3>Ничего не найдено</h3><p>Попробуй другой запрос или сбрось фильтры.</p><button class="secondary" id="reset">Сбросить фильтры</button></div>
 </section>
+<section id="updates" class="updates-section">
+<div class="section-head"><div><div class="eyebrow">02 / UPDATE CENTER</div><h2>Центр обновлений</h2><p>Сравнение опубликованных веб-версий с последними коммитами на GitHub.</p></div><button id="check-versions" class="secondary" type="button">↻ Проверить версии</button></div>
+<div class="update-summary" id="version-summary" role="status">Загружаем сведения о версиях…</div>
+<div class="version-toolbar"><button id="only-updates" class="filter" type="button" aria-pressed="false">Только обновления</button><span id="version-checked" class="muted"></span></div>
+<div id="version-list" class="version-list"></div>
+<p class="version-note">Версии сравниваются по commit SHA, а не только по дате. Веб-версии обновляются после проверки сборки. Изменения в исходных репозиториях не означают, что они уже опубликованы.</p>
+</section>
 <section class="note"><span class="note-icon">i</span><div><h3>Как это работает</h3><p>Браузерные приложения размещены здесь. Режимы с сервером, аккаунтами и сетевой синхронизацией требуют отдельного backend. Избранное хранится в этом браузере. Новые публичные репозитории появляются в каталоге автоматически, их веб-версию нужно развернуть отдельно.</p></div></section>
 </main>
 <footer class="shell footer"><span><b>MIL1N.</b> © 2026</span><a href="https://github.com/Mil1n/mil1n.github.io" target="_blank" rel="noopener noreferrer">Код портала ↗</a><span>Hosted on GitHub Pages</span></footer>
+<dialog id="launcher" class="launcher" aria-labelledby="launcher-title">
+<div class="launcher-head"><div><span class="eyebrow">QUICK LAUNCH</span><h2 id="launcher-title">Что запустить?</h2></div><button id="close-launcher" type="button" class="iconbtn" aria-label="Закрыть">×</button></div>
+<label class="search launcher-search"><input type="search" id="launcher-search" placeholder="Например, калькулятор или chess…" aria-label="Поиск приложения" autocomplete="off"></label>
+<div id="launcher-results" class="launcher-results" role="listbox" aria-label="Результаты быстрого запуска"></div><div class="launcher-hint"><span>↑ ↓ выбор</span><span>Enter — открыть</span><span>Esc — закрыть</span></div>
+</dialog>
+<dialog id="install-dialog" class="install-dialog" aria-labelledby="install-title"><div class="launcher-head"><h2 id="install-title">Установить MIL1N OS</h2><button id="close-install" class="iconbtn" type="button" aria-label="Закрыть">×</button></div><p>Если браузер не предложил установку автоматически:</p><ul><li><b>Chrome / Edge на ПК:</b> меню ⋮ → Установить приложение или значок установки в адресной строке.</li><li><b>iPhone / iPad:</b> Safari → Поделиться → На экран «Домой».</li><li><b>Android:</b> меню браузера → Установить приложение / Добавить на главный экран.</li></ul><p class="muted">Каталог и избранное доступны офлайн после первого открытия. Сетевые возможности отдельных приложений требуют интернет.</p></dialog>
+<div id="pwa-update" class="pwa-update" role="status" hidden><span>Доступна новая версия MIL1N OS.</span><button id="apply-portal-update" class="primary" type="button">Обновить</button></div>
 </body></html>
