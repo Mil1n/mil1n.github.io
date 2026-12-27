@@ -177,6 +177,33 @@ export const unitDefinitions = {
     "",
     "timeHint",
   ),
+  duration: category("Время|Duration|Час", {
+    second: unit("s|сек|с|секунда|секунд|seconds"),
+    minute: unit("min|мин|хв|минута|минут|minutes", 60),
+    hour: unit("h|ч|год|час|часа|hours", 3600),
+    day: unit("day|день|сутки|доба|days", 86400),
+    week: unit("week|неделя|тиждень|weeks", 604800),
+  }),
+  power: category("Мощность|Power|Потужність", {
+    watt: unit("W|Вт|ватт|watt|watts"),
+    kilowatt: unit("kW|кВт|киловатт|kilowatts", 1000),
+    megawatt: unit("MW|МВт|megawatts", 1e6),
+    horsepower: unit("hp (mechanical)|hp|л.с. (англ.)", 745.6998715822702),
+    metric_hp: unit("PS|л.с.|лс|metric hp", 735.49875),
+  }),
+  frequency: category("Частота|Frequency|Частота", {
+    hertz: unit("Hz|Гц|герц|hertz"),
+    kilohertz: unit("kHz|кГц", 1e3),
+    megahertz: unit("MHz|МГц", 1e6),
+    gigahertz: unit("GHz|ГГц", 1e9),
+    rpm: unit("rpm|об/мин|об/хв", 1 / 60),
+  }),
+  angle: category("Углы|Angle|Кути", {
+    degree: unit("deg|°|градус|градусов|degrees"),
+    radian: unit("rad|рад|радиан|radians", 180 / Math.PI),
+    arcminute: unit("arcmin|угл. мин|′", 1 / 60),
+    arcsecond: unit("arcsec|угл. сек|″", 1 / 3600),
+  }),
   typography: category(
     "Типографика|Typography|Типографіка",
     {
@@ -305,7 +332,7 @@ export function convertUnitValue(key, value, from, to) {
     if (!Number.isFinite(n)) throw new RangeError("invalidAmount");
     return n;
   }
-  if (value < 0) throw new RangeError("negative");
+  if (value < 0 && key !== "angle") throw new RangeError("negative");
   if (key === "clothing" || key === "shoes")
     return convertSize(key === "clothing" ? clothing : shoes, value, from, to);
   if (key === "fuel") {

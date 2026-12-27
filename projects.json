@@ -262,9 +262,9 @@
   {
     "repo": "Win10Tweaker",
     "title": "Win10 Tweaker",
-    "category": "Заготовки",
+    "category": "Windows",
     "slug": null,
-    "description": "Репозиторий будущего проекта.",
+    "description": "Безопасная локальная инвентаризация Windows и сравнение JSON-отчётов.",
     "kind": "source",
     "logo": null,
     "branch": "master"
@@ -274,28 +274,28 @@
     "title": "Backend Project LVL1",
     "category": "Заготовки",
     "slug": null,
-    "description": "Учебный репозиторий Hexlet.",
+    "description": "Учебный backend с локальным JSON health API.",
     "kind": "source",
     "logo": null,
     "branch": "main"
   },
   {
     "repo": "my-project",
-    "title": "My Project",
-    "category": "Заготовки",
-    "slug": null,
-    "description": "Начальная заготовка.",
-    "kind": "source",
+    "title": "Project Board",
+    "category": "Продуктивность",
+    "slug": "project-board",
+    "description": "Локальная доска проектов, задачи, заметки и JSON-экспорт.",
+    "kind": "local",
     "logo": null,
     "branch": "master"
   },
   {
     "repo": "captcha",
-    "title": "Captcha",
-    "category": "Заготовки",
-    "slug": null,
-    "description": "Репозиторий без опубликованного приложения.",
-    "kind": "source",
+    "title": "Challenge Lab",
+    "category": "Игры",
+    "slug": "captcha",
+    "description": "Учебная локальная игра с арифметическими заданиями.",
+    "kind": "web",
     "logo": null,
     "branch": "master"
   }

@@ -1,2 +1,3 @@
-Source: https://github.com/Mil1n/Chat-Bot/tree/6814fdfb16481e25171d9d676a6360a7ff2697c3
-Local browser version; online models and account synchronization require backend.
+Source: https://github.com/Mil1n/Chat-Bot/tree/b6550e174e9abd09d81030a621e774c667943c6f
+Snapshot: b6550e174e9abd09d81030a621e774c667943c6f
+Public browser build; original licenses retained.

@@ -13,6 +13,14 @@
   const dayKey = date => date.toISOString().slice(0, 10);
   const midpoint = ({ low, high }) => low + Math.floor((high - low) / 2);
 
+  // Only training-friendly classic modes expose strategy. Never inspect the secret.
+  function strategy(round) {
+    if (!round || round.result || !['easy', 'normal'].includes(round.mode)) return null;
+    const { low, high } = round.range;
+    const options = high - low + 1;
+    return { low, high, options, suggested: midpoint(round.range), worstCase: Math.floor(Math.log2(options)) + 1 };
+  }
+
   function randomNumber(from, to, random = Math.random) {
     return Math.floor(random() * (to - from + 1)) + from;
   }
@@ -199,7 +207,7 @@
   }
 
   const api = {
-    difficultyLabels, classicModes, isSeries, isSolo, hidesDirection, dayKey, midpoint,
+    difficultyLabels, classicModes, isSeries, isSolo, hidesDirection, dayKey, midpoint, strategy,
     randomNumber, calculateBaseLimit, calculateAttemptLimit, hasAttemptLimit,
     formatAttempts, getRecordKey, temperatures, updatePossibleRange, getDailySecret,
     createRound, nextStage, guess, answerComputer, checkTime, finish, resumeDaily,

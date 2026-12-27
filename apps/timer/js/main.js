@@ -17,6 +17,7 @@ import { applyTheme } from './themes.js';
 import { initialState, load, save, clearLegacy, download, parseBackup, uid } from './storage.js';
 import { header, dashboard, quickTimes, drawTime, drawMulti } from './dashboard.js';
 import { historyView, reports } from './reports.js';
+import { historyCsv } from './statistics.js';
 import { library, editor, readRoutine, changeSteps } from './library.js';
 import { decodeScenario, encodeScenario, examples, inRange } from './scenarios.js';
 import * as forms from './forms.js';
@@ -361,6 +362,14 @@ document.addEventListener('click', async (event) => {
     case 'all-history':
       filterDay = '';
       return render();
+    case 'export-csv': {
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob(['\uFEFF', historyCsv(state.history, filterDay)], { type: 'text/csv;charset=utf-8' }));
+      link.download = 'ultimate-timer-history-' + (filterDay || dayKey(Date.now())) + '.csv';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+      return;
+    }
     case 'export':
       return download(state);
     case 'import':

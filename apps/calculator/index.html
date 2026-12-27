@@ -143,6 +143,12 @@
       </div>
       <p class="hint">Задайте значение (a = 150) и используйте его ниже (a * 2). ans — последний числовой результат. Изменения сохраняются в этом браузере.</p>
       <div id="lines"></div>
+      <div class="row notebook-actions" style="flex-wrap:wrap;margin:12px 0">
+        <button id="notebookText">Скачать TXT</button>
+        <button id="notebookCsv">Экспорт CSV</button>
+        <button id="notebookImport">Загрузить TXT</button>
+        <input id="notebookFile" type="file" accept=".txt,text/plain" hidden>
+      </div>
       <button id="newLine" class="primary"><i data-icon="plus"></i>Новая строка</button>
     </section>
 

@@ -21,6 +21,8 @@ APP_DIRS={
  'Global-Converter':('converter',['fonts','icons','src']),
  'Guess-The-Number-Game':('guess',['assets']),
  'Calculator-BMI':('bmi',['assets','src']),
+ 'my-project':('project-board',[]),
+ 'captcha':('captcha',[]),
  'Chat-Bot-Hacker':('cybersec',[]),
  'Checkers':('checkers',['src']),
  'MAISON-ROYALE':('maison',[]),
@@ -29,7 +31,7 @@ APP_DIRS={
  'Habit-Tracker':('habits',None),
  'Chat-Bot':('milo',None),
 }
-EXT={'.html','.css','.js','.json','.webmanifest','.svg','.png','.webp','.jpg','.jpeg','.ico','.woff','.woff2','.ttf','.txt','.md','.license'}
+EXT={'.html','.css','.js','.mjs','.json','.webmanifest','.svg','.png','.webp','.jpg','.jpeg','.ico','.woff','.woff2','.ttf','.txt','.md','.license'}
 OWNER='Mil1n'
 def cmd(*args,cwd=None,env=None):
  return subprocess.check_output(args,cwd=cwd,env=env,text=True,stderr=None).strip()
@@ -132,6 +134,16 @@ def build(p,sha):
   if name=='Chess':source+='Stockfish.js is GPLv3; see bundled license and README for corresponding source links.\n'
   (dst/'SOURCE.txt').write_text(source)
   target=ROOT/'apps'/slug
+  # Retain previously distributed third-party notices that the latest bundler
+  # may no longer locate (for example, transitive npm dependencies).
+  if target.is_dir() and not target.is_symlink():
+   for old in target.iterdir():
+    if old.is_file() and not old.is_symlink() and re.search(r'licen[cs]e|notice|copying',old.name,re.I) and not (dst/old.name).exists():shutil.copy2(old,dst/old.name)
+  previous=target/'third-party-licenses'
+  if previous.is_dir() and not previous.is_symlink():
+   notices=dst/'third-party-licenses';notices.mkdir(exist_ok=True)
+   for old in previous.iterdir():
+    if old.is_file() and not old.is_symlink() and re.search(r'licen[cs]e|notice|copying',old.name,re.I) and not (notices/old.name).exists():shutil.copy2(old,notices/old.name)
   # Only the single known app directory is replaced, and only after the stage succeeds.
   if target.exists():shutil.rmtree(target)
   shutil.copytree(dst,target)

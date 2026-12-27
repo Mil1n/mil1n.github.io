@@ -282,7 +282,28 @@ const SnakeCore = (() => {
     return { wall, body, obstacle, crashed: wall || body || obstacle };
   }
 
+  // Portable, versioned map format. Reject duplicates, oversized inputs and blocked spawn.
+  function decodeMap(raw) {
+    if (typeof raw !== "string" || raw.length > 800 || !raw.startsWith("NEON-MAP/1:"))
+      throw new Error("Неверный формат карты.");
+    const body = raw.slice(11);
+    const cells = body ? body.split(",").map(token => {
+      if (!/^(?:[0-9]|1[0-9])\.(?:[0-9]|1[0-9])$/.test(token)) throw new Error("Координата вне поля.");
+      return token.split(".").map(Number);
+    }) : [];
+    if (cells.length > 100 || new Set(cells.map(c => c.join("."))).size !== cells.length ||
+        cells.some(([x,y]) => y === 10 && x >= 3 && x <= 6))
+      throw new Error("Не больше 100 уникальных стен; стартовые клетки свободны.");
+    return cells;
+  }
+  function encodeMap(cells) {
+    if (!Array.isArray(cells)) throw new Error("Неверная карта.");
+    const code = "NEON-MAP/1:" + cells.map(c => c.join(".")).join(",");
+    decodeMap(code);
+    return code;
+  }
   const api = {
+    decodeMap, encodeMap,
     difficulties,
     modes,
     foodTypes,

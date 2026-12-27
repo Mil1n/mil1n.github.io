@@ -3,6 +3,27 @@
 const LANG_KEY='mil1n-os:language';
 const uiLanguage=(()=>{try{return localStorage.getItem(LANG_KEY)==='en'?'en':'ru'}catch{return 'ru'}})();
 const UI_EN={
+  "Локальная доска проектов, задачи, заметки и JSON-экспорт.": "Local project board, tasks, notes and JSON export.",
+  "Учебная локальная игра с арифметическими заданиями.": "Local educational arithmetic challenge game.",
+  "Безопасная локальная инвентаризация Windows и сравнение JSON-отчётов.": "Read-only Windows inventory and JSON report comparison.",
+  "Учебный backend с локальным JSON health API.": "Educational backend with a local JSON health API.",
+
+  "Что нового": "What’s new",
+  "Последние проверенные веб-сборки, уже доступные в MIL1N OS.": "Recently verified web builds, available now in MIL1N OS.",
+  "Все сборки": "All builds",
+  "Последние сборки": "Recent builds",
+  "Отметить просмотренными": "Mark all as viewed",
+  "Отметить просмотренным": "Mark as viewed",
+  "Просмотрено": "Viewed",
+  "Не просмотрено": "Unviewed",
+  "не просмотрено": "unviewed",
+  "опубликовано": "published",
+  "Загружаем публикации…": "Loading published builds…",
+  "Коммит ↗": "Commit ↗",
+  "Не просмотренные сборки": "Unviewed builds",
+  "Нет сведений об опубликованных сборках.": "No published build information.",
+  "Открой центр обновлений, чтобы увидеть опубликованные веб-сборки.": "Open the update center to see published web builds.",
+
   "Единый портал публичных проектов Mil1n. Игры, инструменты, программы и веб-приложения.": "One hub for Mil1n's public projects: games, tools, software and web apps.",
   "Рабочий стол": "Desktop",
   "Проекты": "Projects",

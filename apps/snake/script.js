@@ -171,6 +171,7 @@ function lock() {
   ])
     $(id).disabled = running || busy || (editing && id !== "edit");
   $("map").disabled ||= ["classic", "campaign"].includes(user.mode);
+  $("importMap").disabled = $("exportMap").disabled = running || busy || editing;
   $("pauseBtn").disabled = !running || !!room;
   $("exit").disabled = !running;
 }
@@ -188,6 +189,26 @@ function preview() {
   );
   lock();
 }
+$("exportMap").onclick = () => {
+  try {
+    $("mapCode").value = SnakeCore.encodeMap(user.custom);
+    $("mapCode").select();
+    message("Код готов. Скопируй его, чтобы поделиться.");
+  } catch (error) { message(error.message); }
+};
+$("importMap").onclick = () => {
+  if (running || busy || editing) return;
+  try {
+    const next = SnakeCore.decodeMap($("mapCode").value.trim());
+    if (user.custom.length && !confirm("Заменить текущую карту?")) return;
+    user.custom = next;
+    user.mode = $("mode").value = "challenge";
+    user.map = $("map").value = "custom";
+    save();
+    preview();
+    message("Карта загружена.");
+  } catch (error) { message(error.message); }
+};
 $("edit").onclick = () => {
   editing = !editing;
   if (editing) {

@@ -59,6 +59,12 @@
           <label>Карта<select id="map"></select></label>
           <button id="edit">＋　Редактор карты</button
           ><button id="clear" hidden>Очистить</button>
+          <details id="mapShare"><summary>Файл-код своей карты</summary>
+            <label>Код карты<textarea id="mapCode" rows="3" maxlength="800" placeholder="NEON-MAP/1:"></textarea></label>
+            <button id="exportMap" type="button">Показать код</button>
+            <button id="importMap" type="button">Загрузить код</button>
+            <p>Код можно скопировать и передать другу. Прогресс и настройки профиля не входят в код.</p>
+          </details>
           <h3>Задания</h3>
           <div id="missions"></div>
           <details>

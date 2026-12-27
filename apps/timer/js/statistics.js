@@ -97,3 +97,15 @@ export function analytics(history, period, now = new Date()) {
     categories
   };
 }
+
+// Export a selected day or the full session history without exposing unrelated settings.
+export function historyCsv(history, day = '') {
+  function cell(value) {
+    let text = String(value ?? '');
+    if (typeof value === 'string' && (/^\s*[=+@-]/.test(text) || /^[\t\r\n]/.test(text))) text = "'" + text;
+    return '"' + text.replaceAll('"', '""') + '"';
+  }
+  return ['day,completed_at,mode,phase,duration_seconds,name,task,category', ...history.filter(h => !day || h.day === day).map(h =>
+    [h.day, new Date(h.at).toISOString(), h.mode, h.kind, h.duration, h.name, h.task?.name, h.task?.category].map(cell).join(',')
+  )].join('\r\n');
+}

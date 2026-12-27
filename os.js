@@ -31,12 +31,37 @@ window.addEventListener('appinstalled',()=>{installPrompt=null;setInstallLabel()
 matchMedia('(display-mode: standalone)').addEventListener?.('change',setInstallLabel);
 os$('install-btn').addEventListener('click',async()=>{if(installPrompt){const p=installPrompt;installPrompt=null;try{await p.prompt();await p.userChoice}catch{os$('install-dialog').showModal()}setInstallLabel()}else os$('install-dialog').showModal()});
 os$('close-install').addEventListener('click',()=>os$('install-dialog').close());
-let appVersions=[],remoteHeads={},versionChecking=false,onlyUpdates=false,lastCheck=0,versionStarted=false,portalVersion='2.0.0';
+let appVersions=[],remoteHeads={},versionChecking=false,onlyUpdates=false,lastCheck=0,versionStarted=false,portalVersion='—';
 const short=s=>String(s||'').slice(0,8);
 const validSha=s=>/^[0-9a-f]{40}$/i.test(s||'');
 const checkCacheKey='mil1n-os:version-check-v1';
 function fmtDate(x){if(!x)return '—';try{return new Intl.DateTimeFormat(locale,{dateStyle:'short',timeStyle:'short'}).format(new Date(x))}catch{return '—'}}
 function statusFor(p){const v=remoteHeads[p.repo];return v?.error?'unknown':validSha(v?.sha)?v.sha===p.publishedSha?'current':'new':'unchecked'}
+let showAllPublished=false;
+function paintPublished(){
+ const builds=MilinBuilds.list(appVersions),known=MilinBuilds.seen(),unread=builds.filter(p=>MilinBuilds.isUnread(p,known)).length;
+ const summary=os$('published-summary'),list=os$('published-list');
+ summary.replaceChildren(node('span','version-chip good',builds.length+' '+T('опубликовано')),node('span','version-chip '+(unread?'warn':'neutral'),unread+' '+T('не просмотрено')));
+ os$('published-seen').disabled=!unread;
+ os$('published-all').setAttribute('aria-pressed',String(showAllPublished));
+ os$('published-all').textContent=T(showAllPublished?'Последние сборки':'Все сборки');
+ list.replaceChildren(...(showAllPublished?builds:builds.slice(0,6)).map(p=>{
+  const card=node('article','published-card'+(MilinBuilds.isUnread(p,known)?' unseen':''));
+  const name=node('div','published-name');name.append(node('b','',p.title),node('small','muted',fmtDate(p.publishedAt)));
+  const top=node('div','published-top');top.append(name,node('span','version-chip '+(MilinBuilds.isUnread(p,known)?'warn':'neutral'),MilinBuilds.isUnread(p,known)?'Не просмотрено':'Просмотрено'));
+  const version=node('span','published-version',MilinBuilds.label(p));
+  const actions=node('div','published-card-actions');
+  const launch=anchor('Открыть ↗','/apps/'+encodeURIComponent(p.slug)+'/','primary',true);launch.addEventListener('click',()=>{MilinBuilds.mark([p]);saveRecent(p.repo)});
+  const source=anchor('Коммит ↗',repoUrl(p.repo)+'/commit/'+p.publishedSha,'secondary',true);
+  const mark=node('button','textbtn','✓');mark.type='button';mark.setAttribute('aria-label',T('Отметить просмотренным'));mark.title=T('Отметить просмотренным');mark.disabled=!MilinBuilds.isUnread(p,known);mark.addEventListener('click',()=>MilinBuilds.mark([p]));
+  actions.append(launch,source,mark);card.append(top,version,actions);return card;
+ }));
+ if(!builds.length)list.append(node('p','empty','Нет сведений об опубликованных сборках.'));
+}
+os$('published-all').addEventListener('click',()=>{showAllPublished=!showAllPublished;paintPublished()});
+os$('published-seen').addEventListener('click',()=>MilinBuilds.mark(appVersions));
+window.addEventListener('milin-builds-seen',paintPublished);
+window.addEventListener('storage',e=>{if(e.key===MilinBuilds.key)paintPublished()});
 function paintVersions(){let newer=0,current=0,unknown=0;for(const p of appVersions){const s=statusFor(p);if(s==='new')newer++;else if(s==='current')current++;else unknown++}
  os$('version-summary').replaceChildren(node('span','version-chip good',current+' актуально'),node('span','version-chip '+(newer?'warn':'neutral'),newer+' к обновлению'),node('span','version-chip neutral',unknown+' не проверено'),node('span','version-chip portal','MIL1N OS '+portalVersion));
  os$('update-dot').hidden=!newer;
@@ -63,5 +88,5 @@ async function checkVersions(force=false){if(versionChecking||!appVersions.lengt
  }finally{versionChecking=false;os$('check-versions').disabled=false;paintVersions()}
 }
 os$('check-versions').addEventListener('click',()=>checkVersions(true));os$('only-updates').addEventListener('click',()=>{onlyUpdates=!onlyUpdates;paintVersions()});
-(async()=>{try{const r=await fetch('versions.json');if(!r.ok)throw Error('Versions unavailable');const data=await r.json();appVersions=data.apps.filter(p=>safeRepo(p.repo)&&validSha(p.publishedSha)&&typeof p.branch==='string'&&typeof p.title==='string');portalVersion=data.portalVersion||portalVersion;if(data.lastCheckedAt&&data.latestHeads){lastCheck=Date.parse(data.lastCheckedAt)||0;for(const p of appVersions){const sha=data.latestHeads[p.repo];if(validSha(sha))remoteHeads[p.repo]={sha}}}paintVersions();const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&!versionStarted){versionStarted=true;observer.disconnect();checkVersions()}},{rootMargin:'100px'});observer.observe(os$('updates'));if(location.hash==='#updates'){versionStarted=true;checkVersions()}}catch{os$('version-summary').textContent=T('Не удалось загрузить версии. Обновите страницу.')}})();
+(async()=>{try{const r=await fetch('versions.json');if(!r.ok)throw Error('Versions unavailable');const data=await r.json();appVersions=data.apps.filter(p=>safeRepo(p.repo)&&validSha(p.publishedSha)&&typeof p.branch==='string'&&typeof p.title==='string');portalVersion=data.portalVersion||portalVersion;paintPublished();if(data.lastCheckedAt&&data.latestHeads){lastCheck=Date.parse(data.lastCheckedAt)||0;for(const p of appVersions){const sha=data.latestHeads[p.repo];if(validSha(sha))remoteHeads[p.repo]={sha}}}paintVersions();const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&!versionStarted){versionStarted=true;observer.disconnect();checkVersions()}},{rootMargin:'100px'});observer.observe(os$('updates'));if(location.hash==='#updates'){versionStarted=true;checkVersions()}}catch{os$('version-summary').textContent=T('Не удалось загрузить версии. Обновите страницу.')}})();
 if('serviceWorker' in navigator){let reloading=false;window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('/sw.js',{scope:'/'});function prompt(){if(reg.waiting&&navigator.serviceWorker.controller){os$('pwa-update').hidden=false;os$('apply-portal-update').onclick=()=>{reg.waiting?.postMessage('SKIP_WAITING')}}}prompt();reg.addEventListener('updatefound',()=>{const worker=reg.installing;worker?.addEventListener('statechange',()=>{if(worker.state==='installed')prompt()})});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!os$('pwa-update').hidden&&!reloading){reloading=true;location.reload()}})}catch(e){console.warn('Portal offline cache unavailable')}})}

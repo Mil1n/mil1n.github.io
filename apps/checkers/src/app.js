@@ -230,10 +230,41 @@ function showGeneratedPuzzle() {
 }
 
 function saveCurrentPosition() {
-  const saved = JSON.parse(localStorage.getItem('checkers-lab') || '[]');
+  const saved = readPositionLibrary(localStorage.getItem('checkers-lab'));
   saved.push({ createdAt: new Date().toISOString(), fen: boardToFen(state.board, state.turn) });
   localStorage.setItem('checkers-lab', JSON.stringify(saved.slice(-12)));
-  featureOutputEl.innerHTML = `<b>🧪 Лаборатория позиций</b><p>Позиция сохранена. В лаборатории хранится ${Math.min(saved.length, 12)} последних позиций.</p>`;
+  showPositionLibrary();
+}
+
+function showPositionLibrary() {
+  const saved = readPositionLibrary(localStorage.getItem('checkers-lab'));
+  featureOutputEl.replaceChildren();
+  const heading = document.createElement('b');
+  heading.textContent = '🧪 Библиотека позиций · ' + saved.length + '/12';
+  featureOutputEl.append(heading);
+  if (!saved.length) {
+    featureOutputEl.append(document.createTextNode(' Сохраните интересную позицию.'));
+    return;
+  }
+  for (const entry of [...saved].reverse()) {
+    const row = document.createElement('div');
+    row.className = 'toolbar compact';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = new Date(entry.createdAt).toLocaleString('ru-RU');
+    button.disabled = Boolean(match);
+    button.onclick = () => {
+      if (match || !confirm('Загрузить сохранённую позицию? Текущая партия будет заменена.')) return;
+      loadPosition(fenToBoard(entry.fen));
+      showPositionLibrary();
+    };
+    const exportButton = document.createElement('button');
+    exportButton.type = 'button';
+    exportButton.textContent = 'FEN';
+    exportButton.onclick = () => { pdnEl.value = entry.fen; pdnEl.closest('details').open = true; pdnEl.focus(); pdnEl.select(); };
+    row.append(button, exportButton);
+    featureOutputEl.append(row);
+  }
 }
 
 function showSeasonChallenge() {
@@ -277,6 +308,7 @@ document.getElementById('coachReport').addEventListener('click', showCoachReport
 document.getElementById('openingBook').addEventListener('click', showOpeningBook);
 document.getElementById('makePuzzle').addEventListener('click', showGeneratedPuzzle);
 document.getElementById('savePosition').addEventListener('click', saveCurrentPosition);
+$('showLibrary').addEventListener('click', showPositionLibrary);
 document.getElementById('replay').addEventListener('click', showReplay);
 document.getElementById('season').addEventListener('click', showSeasonChallenge);
 

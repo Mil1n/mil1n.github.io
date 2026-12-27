@@ -28,6 +28,7 @@ const Locale = (() => {
     swap: ['Замена', 'Swap'], block: ['Блок', 'Block'], double: ['Дубль', 'Double'],
     swapHelp: ['Выберите знак соперника', 'Choose an opponent mark'],
     blockHelp: ['Выберите клетку для блока', 'Pick a cell to block'], doubleHelp: ['Сделайте два хода', 'Play twice'],
+    trainHere: ['Разобрать позицию', 'Practice this position'], undoPractice: ['Отменить ход', 'Undo move'],
     hint: ['Подсказка', 'Hint'], restart: ['Заново', 'Restart'], match: ['Новый матч', 'New match'], rules: ['Правила', 'Rules'],
     board: ['Игровое поле', 'Game board'], cell: ['Клетка', 'Cell'], empty: ['пусто', 'empty'],
     winNow: ['Здесь можно победить сразу.', 'This wins immediately.'],

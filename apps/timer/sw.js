@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ultimate-timer-v3';
+const CACHE_NAME = 'ultimate-timer-v4';
 const ASSETS = [
   './',
   './index.html',

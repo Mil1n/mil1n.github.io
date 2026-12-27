@@ -96,6 +96,7 @@ export function reports(history, period) {
 export function historyView(history, day) {
   const items = day ? history.filter((h) => h.day === day) : history;
   return `<div class="page-heading row"><h1>${title('history')}</h1><div class="row">
+    ${button('export-csv', 'download', t('Экспорт CSV', 'Export CSV'), 'chip', '', true)}
     ${button('export', 'download', title('export'), 'chip', '', true)}
     ${button('import', 'upload', title('import'), 'chip', '', true)}
     ${button('clear', 'trash', title('clear'), 'icon danger')}</div></div>

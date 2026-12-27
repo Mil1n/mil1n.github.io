@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIL1N · Project Board</title><link rel="stylesheet" href="style.css"></head>
+<body><main><header><span class="eyebrow">MIL1N / WORKBENCH</span><h1>План проекта</h1><p>Небольшой локальный блокнот для следующего проекта.</p></header>
+<section class="panel" aria-labelledby="nameLabel"><label id="nameLabel" for="name">Название проекта</label><input id="name" maxlength="100" placeholder="Например, новый сайт"><div class="progress"><strong id="percent">0%</strong><span id="counts">0 из 0 задач</span><progress id="progress" max="1" value="0"></progress></div></section>
+<section class="panel"><h2>Задачи</h2><form id="add"><label for="task">Новая задача</label><div class="row"><input id="task" maxlength="160" required placeholder="Что сделать дальше?"><button>Добавить</button></div></form><ul id="tasks"></ul><p id="empty">Добавьте первую задачу.</p></section>
+<section class="panel"><label for="notes">Рабочие заметки</label><textarea id="notes" rows="5" maxlength="10000" placeholder="Идеи, ограничения, решения…"></textarea><div class="row bottom"><small id="status" role="status">Данные остаются в браузере.</small><button type="button" id="export">Скачать JSON</button></div></section>
+</main><script type="module" src="app.js"></script></body></html>

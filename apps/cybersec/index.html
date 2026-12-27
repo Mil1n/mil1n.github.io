@@ -52,10 +52,15 @@
           </label>
         </div>
 
+        <div class="panel">
+          <strong>Конфиденциальность</strong>
+          <p>Локальный режим включён по умолчанию. При включении AI backend новый запрос отправляется серверу; предыдущие сообщения передаются только по отдельному разрешению. Не вставляйте ключи и пароли. Автопроверка выявляет лишь некоторые форматы секретов.</p>
+          <label><input id="contextToggle" type="checkbox"> Передавать недавний контекст при AI-запросе</label>
+        </div>
         <div class="panel toggle-row">
           <span>Сохранять историю</span>
           <label class="switch">
-            <input id="historyToggle" type="checkbox" checked />
+            <input id="historyToggle" type="checkbox" />
             <span></span>
           </label>
         </div>

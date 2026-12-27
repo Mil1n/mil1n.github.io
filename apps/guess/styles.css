@@ -587,3 +587,5 @@ th { color: var(--muted); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+#coach:not([hidden]) { display:grid; gap:.6rem; padding:.75rem; border:1px solid currentColor; border-radius:.75rem; font-size:.85rem; }

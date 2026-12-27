@@ -1,4 +1,4 @@
-const cacheName = 'todo-app-v3.0.0';
+const cacheName = 'todo-app-v3.1.0';
 const assets = [
   './', './index.html', './icon.svg', './landscape.svg', './styles.css', './manifest.webmanifest',
   './main.js', './planner.js', './focus.js', './tasks.js', './storage.js', './render.js', './icons.js',

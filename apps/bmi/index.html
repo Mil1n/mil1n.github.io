@@ -164,6 +164,9 @@
         <p id="storage-warning" role="status" hidden data-i18n="memory"></p>
         <div id="history-content" aria-live="polite"></div>
         <div class="history-actions">
+          <button class="link accent" data-backup-history><span data-i18n="backup"></span></button>
+          <button class="link accent" data-import-history><span data-i18n="importHistory"></span></button>
+          <input id="bmi-history-file" type="file" accept=".json,application/json" hidden>
           <button class="link accent" data-export-history><svg><use href="assets/icons.svg#download"/></svg><span data-i18n="csv"></span></button>
           <button class="link" data-clear-history><svg><use href="assets/icons.svg#trash"/></svg><span data-i18n="clear"></span></button>
         </div>

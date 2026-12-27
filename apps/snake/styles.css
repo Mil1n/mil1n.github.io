@@ -312,3 +312,5 @@ details {
     animation: none;
   }
 }
+
+#mapCode { box-sizing:border-box; width:100%; min-height:4rem; resize:vertical; background:transparent; color:inherit; border:1px solid currentColor; border-radius:8px; padding:.5rem; }

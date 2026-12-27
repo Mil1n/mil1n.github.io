@@ -1,5 +1,5 @@
-import { $, el, action } from './dom.js';
-import { read, save } from './history.js';
+import { $, el, action, download, toast } from './dom.js';
+import { read, save, buildNotebookCsv, parseNotebookText } from './history.js';
 import { notebookResults, state } from './math.js';
 import { finance } from './finance.js';
 
@@ -60,6 +60,22 @@ export function setupNotebook(options) {
     if (!lines.at(-1)) lines.pop();
     lines.push('price = 1500', 'discount = 15% от price', 'price - discount', 'ans * 3');
     update(lines.length - 4);
+  };
+  $('notebookCsv').onclick = () => download('calculator-notebook.csv', buildNotebookCsv(lines, notebookResults(lines, options())), 'text/csv;charset=utf-8');
+  $('notebookText').onclick = () => download('calculator-notebook.txt', lines.join('\n'), 'text/plain;charset=utf-8');
+  $('notebookImport').onclick = () => $('notebookFile').click();
+  $('notebookFile').onchange = async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    try {
+      if (file.size > 800000) throw new RangeError('Файл слишком большой.');
+      const incoming = parseNotebookText(await file.text());
+      if (lines.some(Boolean) && !confirm('Заменить текущий блокнот? Скачайте резервную копию перед заменой.')) return;
+      lines.splice(0, lines.length, ...incoming);
+      update(0);
+      toast('Блокнот загружен');
+    } catch (error) { toast(error.message); }
+    finally { event.target.value = ''; }
   };
   render();
   return refresh;

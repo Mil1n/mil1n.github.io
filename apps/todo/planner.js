@@ -1,4 +1,30 @@
 // Calendar days and deadlines are local. Only timestamps of events are stored in UTC.
+
+// Export deadlines as calendar events (floating local times, not an external calendar connection).
+export function calendarFile(tasks, now = new Date()) {
+  const escape = value => String(value ?? '').replaceAll('\\', '\\\\').replace(/\r\n|\r|\n/g, '\\n').replace(/[;,]/g, '\\$&');
+  const fold = line => {
+    let result = '', bytes = 0;
+    for (const char of line) {
+      const n = new TextEncoder().encode(char).length;
+      if (bytes + n > 75) { result += '\r\n '; bytes = 1; }
+      result += char; bytes += n;
+    }
+    return result;
+  };
+  const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Mil1n//To-Do//RU','CALSCALE:GREGORIAN'];
+  for (const task of tasks) {
+    if (task.completed || !validDay(task.deadline)) continue;
+    const date = task.deadline.replaceAll('-', '');
+    const time = typeof task.time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(task.time) ? task.time.replace(':','') + '00' : '';
+    const stamp = now.toISOString().replace(/[-:]|\.\d{3}/g, '');
+    const id = encodeURIComponent(String(task.id));
+    lines.push('BEGIN:VEVENT','UID:'+id+'@mil1n-todo', 'DTSTAMP:'+stamp, 'SUMMARY:'+escape(task.title),
+      time ? 'DTSTART:'+date+'T'+time : 'DTSTART;VALUE=DATE:'+date,
+      'DURATION:'+(time?'PT15M':'P1D'), 'END:VEVENT');
+  }
+  return [...lines,'END:VCALENDAR',''].map(fold).join('\r\n');
+}
 export function dayKey(date = new Date()) {
   const part = n => String(n).padStart(2, '0');
   return [String(date.getFullYear()).padStart(4, '0'), part(date.getMonth() + 1), part(date.getDate())].join('-');

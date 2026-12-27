@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const state = { faq: [], knowledge: [], commands: [], history: [], lastUser: '', saveHistory: true };
+const state = { faq: [], knowledge: [], commands: [], history: [], lastUser: '', saveHistory: false };
 const dangerWords = ['steal','phishing page','ddos','ransomware','обойти авторизацию','украсть','фишинговую страницу','взломать аккаунт','бекдор'];
 const quick = ['Проверить безопасность сервера','Объяснить Linux-команду','Проанализировать логи','Что такое OWASP?','Как защитить SSH?','Как настроить firewall?','Признаки взлома','План реагирования на инцидент','Создать чек-лист безопасности'];
 const modes = { mentor:'Наставник: объясняй пошагово и простым языком.', expert:'Эксперт: кратко, технически, по делу.', soc:'SOC: фокус на событиях, логах, гипотезах и доказательствах.', pentester:'Пентестер: только легальная методология и безопасные проверки.', admin:'Администратор: Linux, сети, серверы, эксплуатация.', ctf:'CTF: давай подсказки, не готовое решение.', paranoid:'Параноик: строго оценивай риски и hardening.' };
@@ -12,7 +12,7 @@ function bindUi(){
   $('chatForm').addEventListener('submit', onSubmit);
   $('messageInput').addEventListener('input', () => $('charCounter').textContent = `${$('messageInput').value.length} / 5000`);
   $('themeToggle').addEventListener('click', toggleTheme);
-  $('historyToggle').addEventListener('change', e => { state.saveHistory = e.target.checked; localStorage.setItem('csaSaveHistory', state.saveHistory); });
+  $('historyToggle').addEventListener('change', e => { state.saveHistory = e.target.checked; try { localStorage.setItem('csaSaveHistory', String(state.saveHistory)); if (!state.saveHistory) localStorage.removeItem('csaHistory'); else saveHistory(); } catch { setStatus('Хранилище недоступно','error'); } });
   $('clearHistoryBtn').addEventListener('click', clearHistory);
   $('exportJsonBtn').addEventListener('click', () => download('cybersec-ai-history.json', JSON.stringify(state.history, null, 2)));
   $('exportTxtBtn').addEventListener('click', () => download('cybersec-ai-history.txt', state.history.map(m => `[${m.role}] ${m.text}`).join('\n\n')));
@@ -25,6 +25,7 @@ async function fetchJson(url){ const r = await fetch(url); if(!r.ok) throw new E
 function renderQuick(){ quick.forEach(text => { const b=document.createElement('button'); b.type='button'; b.textContent=text; b.onclick=()=>{$('messageInput').value=text; $('messageInput').focus();}; $('quickActions').append(b); }); }
 async function onSubmit(e){
   e.preventDefault(); const text = $('messageInput').value.trim(); if(!text) return addBot('Пустое сообщение: опишите задачу, команду или логи.', 'VALIDATION');
+  if (containsCredential(text)) { addBot('Похоже, в сообщении есть секрет. Замени его на [СКРЫТО] перед отправкой. Сообщение не добавлено в историю.', 'PRIVACY'); return; }
   $('messageInput').value=''; $('charCounter').textContent='0 / 5000'; state.lastUser=text; addUser(text);
   if (dangerWords.some(w => text.toLowerCase().includes(w))) return addBot(safeRefusal(text), 'SAFETY');
   const mode = $('modeSelect').value;
@@ -33,7 +34,7 @@ async function onSubmit(e){
 }
 async function askBackend(message, mode){
   setStatus('Запрос к AI backend...','online');
-  try { const r = await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,mode,context:state.history.slice(-6)})});
+  try { const r = await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,mode,context:$('contextToggle').checked ? state.history.slice(0,-1).slice(-6).filter(m => !containsCredential(m.text)) : []})});
     const data = await r.json(); if(!r.ok) throw new Error(data.error || 'server error'); addBot(data.answer, data.source || 'AI'); setStatus('AI ответ получен','online'); return true;
   } catch(e){ setStatus('AI недоступен, fallback локально','error'); addBot(`AI backend недоступен (${e.message}). Использую локальный fallback.`, 'FALLBACK'); return false; }
 }
@@ -59,8 +60,9 @@ function addBot(text, source){ addMessage('bot','',source,text); }
 function addMessage(role, text, source, animateText, persist = true){ const wrap=document.createElement('article'); wrap.className=`message ${role}`; const meta=document.createElement('div'); meta.className='meta'; meta.textContent=`${role==='bot'?'CyberSec AI':'Вы'} • источник: ${source}`; const bubble=document.createElement('div'); bubble.className='bubble'; bubble.textContent=text; wrap.append(meta,bubble); if(role==='bot') addActions(wrap, bubble); $('chatMessages').append(wrap); $('chatMessages').scrollTop=$('chatMessages').scrollHeight; if(animateText) type(bubble, animateText); if (persist) { state.history.push({role,text:text||animateText,source,time:new Date().toISOString()}); saveHistory(); } }
 function addActions(w,b){ const a=document.createElement('div'); a.className='message-actions'; ['👍','👎','Копировать','Повторить'].forEach(x=>{const btn=document.createElement('button'); btn.type='button'; btn.textContent=x; btn.onclick=()=> x==='Копировать'?navigator.clipboard.writeText(b.textContent): x==='Повторить'&&state.lastUser?($('messageInput').value=state.lastUser,onSubmit(new Event('submit'))):null; a.append(btn);}); w.append(a); }
 function type(el, text){ el.textContent=''; el.classList.add('typing'); let i=0; const tick=()=>{ el.textContent=text.slice(0,i++); if(i<=text.length) setTimeout(tick, 8); else el.classList.remove('typing'); }; tick(); }
-function saveHistory(){ if(!state.saveHistory) return; try{ localStorage.setItem('csaHistory', JSON.stringify(state.history.filter(m=>!/api[_-]?key|token|password|парол/i.test(m.text)))); }catch{ setStatus('Ошибка localStorage','error'); } }
-function restoreHistory(){ state.saveHistory = localStorage.getItem('csaSaveHistory') !== 'false'; $('historyToggle').checked=state.saveHistory; try{ state.history=JSON.parse(localStorage.getItem('csaHistory')||'[]'); state.history.forEach(m=>addMessage(m.role,m.text,m.source, undefined, false)); }catch{ state.history=[]; } }
+function containsCredential(text){ return /-----BEGIN [^-]*PRIVATE KEY-----|\bBearer\s+[A-Za-z0-9._~+\/=-]{8,}|(?:api[_ -]?key|password|passphrase|access[_ -]?token|secret|пароль)\s*[:=]\s*["']?\S{4,}/i.test(String(text)); }
+function saveHistory(){ if(!state.saveHistory) return; try{ localStorage.setItem('csaHistory', JSON.stringify(state.history.filter(m=>!containsCredential(m.text)))); }catch{ setStatus('Ошибка localStorage','error'); } }
+function restoreHistory(){ const preference = localStorage.getItem('csaSaveHistory'); state.saveHistory = preference === 'true' || (preference === null && localStorage.getItem('csaHistory') !== null); $('historyToggle').checked=state.saveHistory; try{ if (!state.saveHistory) return; state.history=JSON.parse(localStorage.getItem('csaHistory')||'[]').filter(m=>!containsCredential(m.text)); state.history.forEach(m=>addMessage(m.role,m.text,m.source, undefined, false)); }catch{ state.history=[]; } }
 function clearHistory(){ state.history=[]; localStorage.removeItem('csaHistory'); $('chatMessages').textContent=''; }
 function restorePrefs(){ const th=localStorage.getItem('csaTheme')||'dark'; document.documentElement.dataset.theme=th; $('themeToggle').textContent=th==='dark'?'🌙 Тёмная':'☀️ Светлая'; }
 function toggleTheme(){ const n=document.documentElement.dataset.theme==='dark'?'light':'dark'; document.documentElement.dataset.theme=n; localStorage.setItem('csaTheme',n); restorePrefs(); }

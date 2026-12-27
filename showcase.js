@@ -33,7 +33,7 @@ const term=$('terminal'),termLog=$('terminal-log'),termInput=$('terminal-input')
 const B=(ru,en)=>uiLanguage==='en'?en:ru;
 const say=(text,cls='')=>{termLog.append(rawNode('div','term-line '+cls,text));while(termLog.children.length>120)termLog.firstChild.remove();termLog.scrollTop=termLog.scrollHeight};
 function termHelp(){say(B('Команды: help, ls, open <проект>, repo <проект>, search <текст>, desktop, stats, theme, lang, clear','Commands: help, ls, open <project>, repo <project>, search <text>, desktop, stats, theme, lang, clear'))}
-function openTerminal(){if(!term.open){term.showModal();if(!termLog.children.length){say('MIL1N OS / CLI · v2.4','term-accent');termHelp()}termInput.focus()}}
+function openTerminal(){if(!term.open){term.showModal();if(!termLog.children.length){say('MIL1N OS / CLI · '+portalVersion,'term-accent');termHelp()}termInput.focus()}}
 $('terminal-open').onclick=openTerminal;$('terminal-close').onclick=()=>term.close();
 const commandHistory=[];let historyCursor=0;
 termInput.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();historyCursor=Math.max(0,Math.min(commandHistory.length,historyCursor+(e.key==='ArrowUp'?-1:1)));termInput.value=commandHistory[historyCursor]||''}});

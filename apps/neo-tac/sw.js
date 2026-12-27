@@ -1,4 +1,4 @@
-const CACHE = 'neotac-2.0.0';
+const CACHE = 'neotac-2.1.0';
 const assets = [
   './', './index.html', './icon.svg', './styles.css', './manifest.json', './game-core.js', './script.js',
   './src/rules.js', './src/coach.js', './src/profile.js', './src/locale.js', './src/art.js',

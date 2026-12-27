@@ -1,3 +1,3 @@
-Source: https://github.com/Mil1n/Checkers/tree/0aee710ae7a1dd1243081d41b0740d81a3fd1d54
-Snapshot: 0aee710ae7a1dd1243081d41b0740d81a3fd1d54
-Original licenses and notices are retained.
+Source: https://github.com/Mil1n/Checkers/tree/18e401ccf71d780374a35c362bb49520e669fd52
+Snapshot: 18e401ccf71d780374a35c362bb49520e669fd52
+Public browser build; original licenses retained.

@@ -255,6 +255,20 @@ function fenToBoard(fen) {
   return { board, turn: turn === BLACK ? BLACK : WHITE };
 }
 
+function readPositionLibrary(raw) {
+  let records;
+  try { records = JSON.parse(raw || '[]'); } catch { return []; }
+  if (!Array.isArray(records)) return [];
+  return records.filter(item => {
+    if (!item || typeof item.fen !== 'string' || typeof item.createdAt !== 'string' ||
+      !Number.isFinite(Date.parse(item.createdAt)) || !/^[wb]:(?:[wb][KM][a-h][1-8](?:,[wb][KM][a-h][1-8])*)?$/.test(item.fen)) return false;
+    const tokens = item.fen.slice(2).split(',').filter(Boolean);
+    const squares = tokens.map(token => token.slice(2));
+    return tokens.length <= 24 && new Set(squares).size === squares.length &&
+      squares.every(square => isPlayable(...parseSquare(square)));
+  }).slice(-12);
+}
+
 function classifyPlayer(history) {
   if (!history.length) return 'Новичок-исследователь';
   const captures = history.filter((entry) => entry.move.captures.length).length;
@@ -349,6 +363,7 @@ if (typeof module !== 'undefined') {
     openingHint,
     opponent,
     parseSquare,
+    readPositionLibrary,
     replayFrames,
     squareName,
     trainingPosition,

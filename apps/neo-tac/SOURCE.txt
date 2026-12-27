@@ -1,3 +1,3 @@
-Source: https://github.com/Mil1n/Tic-Tac-Toe-Game/tree/8f708be3b78a1d2f29d0dfb30aedc4df60ac1e66
-Snapshot: 8f708be3b78a1d2f29d0dfb30aedc4df60ac1e66
-Original licenses and notices are retained.
+Source: https://github.com/Mil1n/Tic-Tac-Toe-Game/tree/1552005ed76fc3c2db4db651eed00b99c03646d6
+Snapshot: 1552005ed76fc3c2db4db651eed00b99c03646d6
+Public browser build; original licenses retained.

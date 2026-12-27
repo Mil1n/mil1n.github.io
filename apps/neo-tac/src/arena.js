@@ -146,11 +146,11 @@ const Arena = (() => {
         room.ended ? '' : action('invite', 'human', 'invite') + action('reactions', 'smile', 'reactions'));
       primary += action('leave', 'close', 'exit');
     } else if (practice) {
-      primary = action('exitPractice', 'back', 'exit') + (g.winner ? '' : action('hint', 'hint', 'hint'));
+      primary = action('exitPractice', 'back', 'exit') + (g.winner ? '' : action('hint', 'hint', 'hint')) + (round.moves.length ? action('undoPractice', 'back', 'undoPractice') : '');
     } else if (g.winner) {
       primary = action('restart', 'restart', 'again', 'primary') + action('review', 'play', 'review') + action('match', 'plus', 'match');
     } else if (ready) {
-      primary = action('hint', 'hint', 'hint') + action('restart', 'restart', 'restart') + action('match', 'plus', 'match');
+      primary = action('hint', 'hint', 'hint') + action('restart', 'restart', 'restart') + action('match', 'plus', 'match') + (!['timed', 'blitz'].includes(g.mode) && (round.opponent === 'human' || g.turn === round.player) ? action('trainHere','play','trainHere') : '');
     }
     const powers = g.mode === 'powerups' && !g.winner ? `<div class="power-row">${Rules.powers.map(id =>
       button('power', icon(id, 17) + t(id), id, 'btn',

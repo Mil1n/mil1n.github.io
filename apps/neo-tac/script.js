@@ -377,6 +377,21 @@
       if (!app.practice) pausedMatch = { state: { ...app }, at: performance.now(), turnStart, roundStart };
       begin(g, true);
     },
+    trainHere: () => {
+      if (app.room || app.practice || !app.ready || app.g.winner || ['timed','blitz'].includes(app.g.mode) || !canMove()) return;
+      clearTimeout(botTimer);
+      pausedMatch = { state: { ...app }, at: performance.now(), turnStart, roundStart };
+      begin(app.g, true);
+    },
+    undoPractice: () => {
+      if (!app.practice || !app.round.moves.length) return;
+      app.round.moves.pop();
+      app.g = Rules.position(app.round, app.round.moves.length);
+      app.power = '';
+      app.hint = null;
+      turnStart = performance.now();
+      render();
+    },
     exitPractice: () => {
       const elapsed = performance.now() - pausedMatch.at;
       Object.assign(app, pausedMatch.state);
@@ -444,6 +459,7 @@
   }
   window.addEventListener('keydown', event => {
     if (screen || event.altKey || event.ctrlKey || event.metaKey || event.target.matches('input, select, textarea')) return;
+    if (event.key.toLowerCase() === 'u' && app.practice) handlers.undoPractice();
     if (event.key.toLowerCase() === 'h') hint();
     if (event.key.toLowerCase() === 'r' && !app.room) showReview();
     if (!event.target.classList.contains('cell')) return;

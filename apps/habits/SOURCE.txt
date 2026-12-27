@@ -1,3 +1,3 @@
-Source: https://github.com/Mil1n/Habit-Tracker/tree/d1ef2923f8095f2702c8f2aab5aa17c5ae15bbf8
-Snapshot: d1ef2923f8095f2702c8f2aab5aa17c5ae15bbf8
+Source: https://github.com/Mil1n/Habit-Tracker/tree/a72f5e1eea3d25a9d4bedbf04c049be7aa611d8c
+Snapshot: a72f5e1eea3d25a9d4bedbf04c049be7aa611d8c
 Public browser build; original licenses retained.

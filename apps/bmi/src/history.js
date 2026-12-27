@@ -90,6 +90,27 @@
     return dateFormats[lang].format(new Date(value));
   }
 
+  // Imported files contain measurements only. Recalculate BMI and reject invalid history.
+  function mergeHistoryBackup(text, current) {
+    if (typeof text !== 'string' || text.length > 500000) throw new RangeError('Invalid backup');
+    const data = JSON.parse(text);
+    if (data?.version !== 1 || !Array.isArray(data.measurements) || data.measurements.length > HISTORY_LIMIT) throw new RangeError('Invalid backup');
+    const incoming = data.measurements.map(item => {
+      if (!item || typeof item.id !== 'string' || !/^[\w-]{1,128}$/.test(item.id) ||
+        typeof item.createdAt !== 'string' || !Number.isFinite(Date.parse(item.createdAt)) ||
+        !Number.isFinite(item.height) || item.height < 50 || item.height > 250 ||
+        !Number.isFinite(item.weight) || item.weight < 2 || item.weight > 500 ||
+        ![null, true, false].includes(item.isChildOrTeen)) throw new RangeError('Invalid measurement');
+      return {id:item.id, createdAt:new Date(item.createdAt).toISOString(), height:item.height, weight:item.weight,
+        bmi:bmi.calculateBmi(item.weight, item.height / 100), isChildOrTeen:item.isChildOrTeen};
+    });
+    const map = new Map(current.map(item => [item.id, item]));
+    for (const item of incoming) if (!map.has(item.id)) map.set(item.id, item);
+    return [...map.values()].sort((a,b) => Date.parse(b.createdAt)-Date.parse(a.createdAt)).slice(0,HISTORY_LIMIT);
+  }
+
+  const historyBackup = history => JSON.stringify({version:1, measurements:history}, null, 2);
+
   function exportHistoryToCsv(history, lang = 'ru', units = 'metric') {
     const imperial = units === 'imperial';
     const header = lang === 'ru' ? ['Дата', 'BMI', 'Категория'] : ['Date', 'BMI', 'Category'];
@@ -112,7 +133,7 @@
   const api = {
     HISTORY_LIMIT, HISTORY_STORAGE_KEY, addHistoryItem, clearHistory, createHistoryItem,
     exportHistoryToCsv, formatHistoryDate, getHistory, categoryLabel, filterHistory,
-    previousMeasurement, isSameMeasurement, removeHistoryItem, saveHistory
+    previousMeasurement, isSameMeasurement, removeHistoryItem, saveHistory, historyBackup, mergeHistoryBackup
   };
   root.BMIHistory = api;
   if (typeof module !== 'undefined') module.exports = api;

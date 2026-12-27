@@ -1,5 +1,5 @@
 const PREFIX = 'calculator-' + self.registration.scope + '-';
-const CACHE = PREFIX + 'v5';
+const CACHE = PREFIX + 'v6';
 const ASSETS = [
   'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icon.svg',
   'fonts/manrope-cyrillic.woff2', 'fonts/manrope-latin.woff2',

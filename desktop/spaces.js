@@ -101,15 +101,15 @@ function setShortcut(repo,installed){
 function showStore(state){
  const parent=state.panel;panelHeading(parent,'MIL1N Store','Устанавливай ярлыки в текущее пространство. Все приложения уже доступны в портале; удаление ярлыка не удаляет данные.');
  const scope=node('div','store-scope');scope.append(node('span','eyebrow','ПРОСТРАНСТВО'),rawNode('b','',activeWorkspace()?.builtin?T(activeWorkspace().name):(activeWorkspace()?.name||T('Личный'))));parent.append(scope);
- const toolbar=node('div','store-toolbar');const input=document.createElement('input');input.type='search';input.placeholder=T('Найти приложение…');input.setAttribute('aria-label',T('Поиск в магазине'));const select=document.createElement('select');select.setAttribute('aria-label',T('Фильтр магазина'));for(const [v,l] of [['all','Все'],['installed','Установленные'],['available','Доступные']]){const opt=node('option','',l);opt.value=v;select.append(opt)}toolbar.append(input,select);parent.append(toolbar);
+ const toolbar=node('div','store-toolbar');const input=document.createElement('input');input.type='search';input.placeholder=T('Найти приложение…');input.setAttribute('aria-label',T('Поиск в магазине'));const select=document.createElement('select');select.setAttribute('aria-label',T('Фильтр магазина'));for(const [v,l] of [['all','Все'],['installed','Установленные'],['available','Доступные'],['unseen','Не просмотренные сборки']]){const opt=node('option','',l);opt.value=v;select.append(opt)}toolbar.append(input,select);parent.append(toolbar);
  const grid=node('div','store-grid');parent.append(grid);
  function render(){
-  const q=input.value.toLowerCase().trim();const rows=apps.filter(p=>p.slug&&(!q||[p.title,p.repo,p.category,p.description,T(p.title),T(p.category),T(p.description)].some(s=>String(s||'').toLowerCase().includes(q)))&&(select.value==='all'||(select.value==='installed'?shortcutInstalled(p.repo):!shortcutInstalled(p.repo))));
+  const q=input.value.toLowerCase().trim();const builds=MilinBuilds.list(workspaceReadyVersion?.apps);const known=MilinBuilds.seen();const unread=new Set(builds.filter(v=>MilinBuilds.isUnread(v,known)).map(v=>v.repo));const rows=apps.filter(p=>p.slug&&(!q||[p.title,p.repo,p.category,p.description,T(p.title),T(p.category),T(p.description)].some(s=>String(s||'').toLowerCase().includes(q)))&&(select.value==='all'||(select.value==='unseen'?unread.has(p.repo):select.value==='installed'?shortcutInstalled(p.repo):!shortcutInstalled(p.repo))));
   grid.replaceChildren(...rows.map(p=>{const installed=shortcutInstalled(p.repo);const card=node('article','store-card');let title=node('div','store-head');title.append(icon(p));const text=node('div','');text.append(node('b','',p.title),node('small','muted',p.category));title.append(text);card.append(title,node('p','',p.description));
-   const v=workspaceReadyVersion?.apps?.find(a=>a.repo===p.repo);card.append(node('span','store-version',v?'Сборка '+String(v.publishedSha).slice(0,8):'Браузерная версия'));
+   const v=builds.find(a=>a.repo===p.repo);card.append(node('span','store-version',v?'Сборка '+MilinBuilds.label(v):'Браузерная версия'));if(v){const badge=node('small','store-published',new Date(v.publishedAt).toLocaleString(locale,{dateStyle:'short',timeStyle:'short'}));card.append(badge);if(unread.has(p.repo))card.append(node('span','store-new','Не просмотрено'));}
    const actions=node('div','store-actions');let install=button(installed?'✓ Установлено':'＋ Установить',installed?'Убрать ярлык '+p.title:'Установить ярлык '+p.title,installed?'btn-secondary installed-btn':'btn-primary');
    if(installed){install.textContent=T('Убрать ярлык');install.title=T('Удалить только ярлык из пространства');}install.addEventListener('click',()=>{setShortcut(p.repo,!installed);render()});
-   let launch=button('Открыть ↗','Открыть '+p.title,'btn-secondary');launch.addEventListener('click',()=>open(p));actions.append(install,launch);card.append(actions);return card}));
+   let launch=button('Открыть ↗','Открыть '+p.title,'btn-secondary');launch.addEventListener('click',()=>{if(v)MilinBuilds.mark([v]);open(p)});actions.append(install,launch);if(v&&unread.has(p.repo)){const viewed=button('✓','Отметить просмотренным','btn-secondary');viewed.addEventListener('click',()=>{MilinBuilds.mark([v]);render()});actions.append(viewed)}card.append(actions);return card}));
   if(!rows.length)grid.append(node('p','muted','Нет приложений по выбранному фильтру.'))
  }
  input.addEventListener('input',render);select.addEventListener('change',render);state.refreshStore=render;render()
@@ -143,7 +143,7 @@ function scanNotices(){
 }
 async function refreshVersions(){
  try{const r=await fetch('/versions.json',{cache:'no-store'});if(!r.ok)return;const data=await r.json();if(!Array.isArray(data.apps))return;
-  workspaceReadyVersion=data;const old=storage.read('published-heads',null),heads=Object.fromEntries(data.apps.map(x=>[x.repo,x.publishedSha]));
+  workspaceReadyVersion=data;const versionLabel=$('desktop-version');if(versionLabel)versionLabel.textContent=(typeof data.portalVersion==='string'?data.portalVersion:'—')+' / DESKTOP';for(const state of win.values())if(state.p.repo==='@store')state.refreshStore?.();const old=storage.read('published-heads',null),heads=Object.fromEntries(data.apps.map(x=>[x.repo,x.publishedSha]));
   if(old){const diff=data.apps.filter(x=>old[x.repo]&&old[x.repo]!==x.publishedSha);if(diff.length){const names=diff.slice(0,4).map(x=>x.title).join(', ')+(diff.length>4?' и ещё '+(diff.length-4):'');addNotice('published:'+diff.map(x=>x.publishedSha).join(':'),'Опубликованы новые веб-версии',names,'@updates')}}
   storage.write('published-heads',heads);updateNoticeBadge();const n=win.get('@notice');if(n&&!n.minimized)n.refreshNotices?.()
  }catch{}
@@ -151,8 +151,8 @@ async function refreshVersions(){
 async function initNotifications(){
  if(noticeInit)return;noticeInit=true;notices=storage.read('notices-v1',[]);if(!Array.isArray(notices))notices=[];notices=notices.filter(n=>n&&typeof n.id==='string'&&typeof n.title==='string'&&typeof n.detail==='string'&&typeof n.source==='string'&&Number.isFinite(n.at)).slice(0,60);
  await refreshVersions()
- const version=workspaceReadyVersion?.portalVersion||'2.5.0';addNotice('portal:'+version,'MIL1N OS '+version,'Локальные файлы и папки MIL1N Drive готовы.','@news');
- scanNotices();updateNoticeBadge();noticeTimer=setInterval(scanNotices,8000);setInterval(refreshVersions,300000);window.addEventListener('storage',e=>{if(['todo.v4.local','ultimateTimer.v3','mil1n-os:version-check-v1'].includes(e.key))scanNotices()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)scanNotices()});
+ const version=workspaceReadyVersion?.portalVersion;if(version)addNotice('portal:'+version,'MIL1N OS '+version,'Открой центр обновлений, чтобы увидеть опубликованные веб-сборки.','@news');
+ scanNotices();updateNoticeBadge();noticeTimer=setInterval(scanNotices,8000);setInterval(refreshVersions,300000);window.addEventListener('milin-builds-seen',()=>{for(const state of win.values())if(state.p.repo==='@store')state.refreshStore?.()});window.addEventListener('storage',e=>{if(e.key===MilinBuilds.key){for(const state of win.values())if(state.p.repo==='@store')state.refreshStore?.()}if(['todo.v4.local','ultimateTimer.v3','mil1n-os:version-check-v1'].includes(e.key))scanNotices()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)scanNotices()});
  for(const state of win.values())if(state.p.repo==='@store')state.refreshStore?.()
 }
 function showNotifications(state){

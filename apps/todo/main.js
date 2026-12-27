@@ -1,4 +1,4 @@
-import { dayKey, parseInput, resolveDue, shiftMonth } from './planner.js';
+import { dayKey, parseInput, resolveDue, shiftMonth, calendarFile } from './planner.js';
 import {
   addCategory, addTask, archiveCompleted, completeMany, deleteManyTasks, moveTask, sanitizeData, toggleTask, updateTask,
 } from './tasks.js';
@@ -419,6 +419,13 @@ function backup() {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 $('export').onclick = $('backup').onclick = backup;
+$('export-calendar').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([calendarFile(store.data.tasks)], {type:'text/calendar;charset=utf-8'}));
+  a.download = 'todo-' + ui.today + '.ics';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
 $('import').onclick = () => $('import-file').click();
 $('import-file').onchange = async event => {
   const [file] = event.target.files;

@@ -256,6 +256,11 @@ function renderRound() {
   if (mode === 'reverse') $('computerGuess').textContent = Game.midpoint(round.range);
   $('showResult').hidden = !result;
   $('giveUpButton').hidden = !!result || waiting;
+  const coach = Game.strategy(round);
+  $('coach').hidden = !coach;
+  if (coach) {
+    $('coachText').textContent = 'Тренер: осталось вариантов ' + coach.options + '. Середина — ' + coach.suggested + '; при делении пополам не более ' + coach.worstCase + ' попыток.';
+  }
   renderStatus();
   renderScale();
   renderHistory();
@@ -291,6 +296,13 @@ function freshDay() {
   return false;
 }
 
+$('coachMove').onclick = () => {
+  const hint = Game.strategy(round);
+  if (!hint) return;
+  $('guessInput').value = hint.suggested;
+  renderMarker();
+  $('guessInput').focus({ preventScroll: true });
+};
 $('guessForm').onsubmit = event => {
   event.preventDefault();
   if (round.result || !freshDay()) return;

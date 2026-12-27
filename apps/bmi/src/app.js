@@ -118,7 +118,9 @@ function renderHistory() {
   visible = BMIHistory.filterHistory(records, period);
   selectButtons('data-period', period);
   $('#history-content').innerHTML = historyView(visible, records.length > 0, fmt);
-  $('.history-actions').hidden = !records.length;
+  $('.history-actions').hidden = false;
+  $('[data-backup-history]').disabled = !records.length;
+  $('[data-clear-history]').disabled = !records.length;
   $('[data-export-history]').disabled = !visible.length;
 }
 
@@ -228,6 +230,21 @@ function download(blob, fileName) {
 $('[data-export-history]').addEventListener('click', () => {
   const csv = BMIHistory.exportHistoryToCsv(visible, lang, units);
   download(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }), 'bmi-history.csv');
+});
+
+$('[data-backup-history]').addEventListener('click', () => {
+  download(new Blob([BMIHistory.historyBackup(records)], {type:'application/json'}), 'bmi-history.json');
+});
+$('[data-import-history]').addEventListener('click', () => $('#bmi-history-file').click());
+$('#bmi-history-file').addEventListener('change', async event => {
+  const [file] = event.target.files;
+  event.target.value = '';
+  if (!file) return;
+  try {
+    if (file.size > 1000000) throw new RangeError('Invalid backup');
+    const merged = BMIHistory.mergeHistoryBackup(await file.text(), records);
+    if (confirm(fmt.t.confirmImport)) updateRecords(BMIHistory.saveHistory(merged, storage));
+  } catch { alert(fmt.t.importError); }
 });
 
 $('#pdf').addEventListener('click', async () => {
