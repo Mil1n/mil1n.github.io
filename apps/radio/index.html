@@ -18,6 +18,8 @@
   <script defer src="js/ui.js"></script>
   <script defer src="js/library.js"></script>
   <script defer src="js/dial.js"></script>
+  <script defer src="js/experience.js"></script>
+  <script defer src="js/backup.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -45,6 +47,7 @@
       <button data-view="home"><i data-icon="house"></i>Главная</button>
       <button data-view="radio"><i data-icon="sparkles"></i>Моё радио</button>
       <button data-view="map"><i data-icon="earth"></i>Карта мира</button>
+      <button id="wrappedBtn"><i data-icon="history"></i>Радиоотчёт</button>
       <button id="scanBtn"><i data-icon="radar"></i>Сканер эфира</button>
     </nav>
     <nav aria-label="Библиотека">
@@ -57,6 +60,7 @@
     <nav aria-label="Подборки">
       <h2>Подборки</h2>
       <div id="playlists"></div>
+      <button id="fullBackupBtn"><i data-icon="download"></i>Копия библиотеки</button>
       <button id="newPlaylist"><i data-icon="circle-plus"></i>Создать подборку</button>
     </nav>
     <button class="install" id="installBtn" hidden><i data-icon="download"></i>Установить</button>
@@ -78,9 +82,11 @@
           <button id="zoomReset" aria-label="Сбросить масштаб" class="round"><i data-icon="rotate-ccw"></i></button>
         </div>
       </div>
+      <div class="map-meta"><label><input id="daylightToggle" type="checkbox" checked> День / ночь</label><span id="utcClock"></span><small>Положение Солнца обновляется каждую минуту</small></div>
       <div class="map-frame">
         <svg id="world" viewBox="0 0 1800 750" aria-label="Выберите страну на карте"></svg>
       </div>
+      <div id="cityTimes" class="city-times" aria-label="Местное время городов"></div>
       <p class="hint" id="mapTip">Точки отмечают города радиопутешествия. Нажмите на страну или выберите её в списке.</p>
     </section>
     <section id="shared" class="notice" hidden>

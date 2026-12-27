@@ -59,23 +59,21 @@ let scanPool = [];
 function nextStation(automatic = false) {
   const current = player.current;
   const allowed = s => !automatic || !player.failed.has(stationId(s));
+  const prefer = list => {if (!automatic) return list;const healthy=list.filter(s => RadioExperience.status(s)?.status !== "failed");return healthy.length?healthy:list};
   let next;
   if (player.mode === "travel") {
-    const choices = starterStations.filter(s => s.countrycode !== current?.countrycode && allowed(s));
+    const choices = prefer(starterStations.filter(s => s.countrycode !== current?.countrycode && allowed(s)));
     const code = random([...new Set(choices.map(s => s.countrycode))]);
     next = random(choices.filter(s => s.countrycode === code));
   } else if (player.mode === "scan") {
-    next = random(scanPool.filter(s => stationId(s) !== stationId(current) && allowed(s)));
+    next = random(prefer(scanPool.filter(s => stationId(s) !== stationId(current) && allowed(s))));
   } else {
     while (library.queue.length && !next) {
       const queued = removeQueue(0);
       if (allowed(queued)) next = queued;
     }
     const index = visible.findIndex(s => stationId(s) === stationId(current));
-    for (let i = 1; !next && i <= visible.length; i++) {
-      const candidate = visible[(index + i) % visible.length];
-      if (allowed(candidate)) next = candidate;
-    }
+    if (!next) {const ordered=[];for(let i=1;i<=visible.length;i++){const candidate=visible[(index+i)%visible.length];if(allowed(candidate))ordered.push(candidate)}next=prefer(ordered)[0]}
   }
   if (!next) {
     if (!automatic) notify("Нет другой станции в этом списке");
@@ -200,6 +198,7 @@ function fullPlayer() {
       <button class="round" id="fullList" aria-label="В подборку">${icon("folder-plus")}</button>
       <button class="round" id="fullShare" aria-label="Поделиться">${icon("share-2")}</button>
     </div>
+    <section class="pro-player"><div class="pro-head"><b>PRO PLAYER</b><button id="theaterBtn" class="subtle">На весь экран</button></div><canvas id="spectrumCanvas" width="640" height="130" aria-label="Спектр звука"></canvas><p class="hint" id="dspStatus">Аудиообработка выключена</p><button id="dspToggle" class="subtle">Включить эквалайзер</button><div class="eq-sliders"><label>Бас<input id="eq-bass" type="range" min="-10" max="10" value="0"></label><label>Середина<input id="eq-mid" type="range" min="-10" max="10" value="0"></label><label>Верх<input id="eq-treble" type="range" min="-10" max="10" value="0"></label></div><button id="eqReset" class="text-btn">Сбросить эквалайзер</button><p class="hint">Для совместимых потоков. При ограничении CORS приложение вернётся к обычному радио.</p></section>
     <p id="hostLine">${esc(hostText)}</p>
     <button id="newHostLine" class="text-btn">Новая реплика ведущего</button>
   </div>`, "player");
@@ -215,6 +214,7 @@ function fullPlayer() {
   $("fullMute").onclick = () => $("muteBtn").click();
   $("fullVolume").oninput = e => player.setVolume(e.target.value / 100);
   $("newHostLine").onclick = () => updateHost(player.current);
+  RadioDSP.bind(player);
   updatePlayer();
 }
 
@@ -240,6 +240,7 @@ function settingsMenu() {
       <option value="night">Ночной</option><option value="day">Дневной</option><option value="rock">Рок</option>
       <option value="news">Новости</option><option value="retro">Ретро</option>
     </select></label>
+    <button class="subtle" id="radioBackup">Копия библиотеки</button>
     <button class="subtle" id="sleepTimer">${icon("moon")}Таймер сна</button>
     <p class="hint">Пробел — воспроизведение или пауза. N — следующая станция. / — поиск.</p>
   </div>`);
@@ -255,4 +256,5 @@ function settingsMenu() {
     updateHost(player.current);
   };
   $("sleepTimer").onclick = timerMenu;
+  $("radioBackup").onclick = fullLibraryBackup;
 }

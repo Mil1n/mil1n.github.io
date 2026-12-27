@@ -1,8 +1,8 @@
-const CACHE_NAME = "radio-online-v3";
+const CACHE_NAME = "radio-online-v4";
 const APP_SHELL = [
   "./", "./index.html", "./styles.css", "./app.js", "./manifest.json", "./icon.svg",
   "./js/stations.js", "./js/catalog.js", "./js/metadata.js", "./js/player.js",
-  "./js/ui.js", "./js/library.js", "./js/dial.js", "./assets/icons.js", "./assets/world.js",
+  "./js/ui.js", "./js/library.js", "./js/dial.js", "./js/experience.js", "./js/backup.js", "./assets/icons.js", "./assets/world.js",
   "./assets/sunset.webp", "./assets/latin.woff2", "./assets/cyrillic.woff2",
   "./assets/icon-192.png", "./assets/icon-512.png",
 ];

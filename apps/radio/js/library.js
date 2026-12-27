@@ -238,6 +238,6 @@ function stationMenu(s, index) {
   const info = document.createElement("p");
   info.className = "hint";
   info.textContent = [locationName(s), s.tags, s.language, s.bitrate && `${s.bitrate} кбит/с`,
-    s.lastcheckok && "Проверена каталогом"].filter(Boolean).join(" · ");
+    RadioExperience.label(s)].filter(Boolean).join(" · ");
   openModal(s.name, [info, ...buttons]);
 }

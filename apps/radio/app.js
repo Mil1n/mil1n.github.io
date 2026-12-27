@@ -65,7 +65,7 @@ async function loadCountries() {
 
 function highlightMap() {
   $("countryLabel").textContent = countryName($("countrySelect").value) || "Все страны";
-  for (const path of all("#world path")) {
+  for (const path of all("#world path[data-code]")) {
     path.classList.toggle("available", countries.has(path.dataset.code));
     path.classList.toggle("selected", path.dataset.code === $("countrySelect").value);
   }
@@ -113,6 +113,7 @@ function loadMap() {
     $("world").append(pin);
   }
   highlightMap();
+  updateLiveMap();
 }
 
 function scaleMap(scale) {
@@ -210,7 +211,7 @@ function filteredStations() {
     name: (a, b) => a.name.localeCompare(b.name, "ru"),
     language: (a, b) => a.language.localeCompare(b.language),
     bitrate: (a, b) => b.bitrate - a.bitrate,
-    stability: (a, b) => Number(!!b.lastcheckok) - Number(!!a.lastcheckok) || (b.votes || 0) - (a.votes || 0),
+    stability: (a, b) => RadioExperience.score(b) - RadioExperience.score(a) || (b.votes || 0) - (a.votes || 0),
   };
   const ranked = view === "radio" ? recommend(list, library.history, library.favorites) : list;
   return sorts[sort] ? ranked.sort(sorts[sort]) : ranked;
@@ -268,7 +269,7 @@ function renderDirectory() {
     <li class="station" data-index="${i}">
       <button class="station-main" data-action="play" aria-label="Слушать ${esc(s.name)}">
         ${artwork(s, "", true)}
-        <span class="titles"><strong>${esc(s.name)}</strong><small>${esc(summary(s))}</small></span>
+        <span class="titles"><strong>${esc(s.name)}</strong><small>${esc(summary(s))}</small><small class="signal-badge ${RadioExperience.className(s)}">${esc(RadioExperience.label(s))}</small></span>
       </button>
       <button class="round fav" data-action="favorite">${icon("heart")}</button>
       <button class="round" data-action="more" aria-label="Меню станции ${esc(s.name)}" title="Очередь, подборки и ссылка">${icon("ellipsis")}</button>
@@ -284,6 +285,8 @@ function syncCards() {
     button.setAttribute("aria-pressed", favorite);
     button.title = favorite ? "Убрать из избранного" : "Добавить в избранное";
     button.setAttribute("aria-label", button.title);
+    const signal=el.querySelector(".signal-badge"),station=visible[el.dataset.index];
+    if(signal){signal.textContent=RadioExperience.label(station);signal.className="signal-badge "+RadioExperience.className(station)}
     el.classList.toggle("failed", player.failed.has(id));
     el.classList.toggle("active", player.state === "playing" && stationId(player.current) === id);
   }
@@ -319,7 +322,7 @@ function navigate(key) {
   document.body.dataset.view = key;
   if (key !== "search") $("searchInput").value = "";
   resetFilters();
-  if (key === "map") loadMap();
+  if (key === "map") {loadMap();updateLiveMap()}
   refreshCatalog();
   window.scrollTo(0, 0);
   if (key === "search") $("searchInput").focus();
@@ -330,6 +333,8 @@ function mobileMenu() {
     .map(([symbol, key]) => menuButton(symbol, titles[key], () => navigate(key)));
   openModal("Ещё", [
     ...links,
+    menuButton("history", "Радиоотчёт", () => RadioExperience.wrapped(player)),
+    menuButton("download", "Копия библиотеки", fullLibraryBackup),
     menuButton("radar", player.mode === "scan" ? "Остановить сканер" : "Сканер эфира", () => startMode("scan")),
     menuButton("circle-plus", "Создать подборку", () => createPlaylist()),
     ...playlistButtons(),
@@ -428,6 +433,10 @@ $("expandPlayer").onclick = fullPlayer;
 $("currentFav").onclick = () => toggleFavorite(player.current);
 $("shareBtn").onclick = () => shareStation(player.current);
 $("scanBtn").onclick = () => startMode("scan");
+$("wrappedBtn").onclick = () => RadioExperience.wrapped(player);
+$("fullBackupBtn").onclick = fullLibraryBackup;
+$("daylightToggle").checked = read("daylight-map", true) !== false;
+$("daylightToggle").onchange = () => {save("daylight-map", $("daylightToggle").checked);updateLiveMap()};
 $("travelBtn").onclick = () => startMode("travel");
 $("stay").onclick = () => player.setMode("");
 $("modeLabel").onclick = () => {
@@ -461,6 +470,9 @@ updatePlayer();
 readSharedStation();
 loadCountries();
 setInterval(updateTimers, 1000);
+setInterval(()=>RadioExperience.tick(player),1000);
+setInterval(()=>{if(view==="map")updateLiveMap()},60000);
+window.addEventListener("pagehide",()=>RadioExperience.tick(player,true));
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   navigator.serviceWorker.register("./service-worker.js").catch(() => {});
 }

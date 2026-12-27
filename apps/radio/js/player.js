@@ -41,6 +41,7 @@ class RadioPlayer {
   }
 
   setVolume(value, muted = false) {
+    RadioExperience.tick(this);
     this.volume = value;
     this.muted = muted;
     if (this.audio) {
@@ -49,6 +50,7 @@ class RadioPlayer {
     }
     save("volume", value);
     save("muted", muted);
+    RadioExperience.tick(this);
     this.onChange();
   }
 
@@ -58,6 +60,7 @@ class RadioPlayer {
       clearTimeout(this.modeTimer);
     }
     this.state = state;
+    RadioExperience.tick(this, true);
     if (state === "playing" && this.mode) {
       this.deadline = Date.now() + this.remaining;
       this.modeTimer = setTimeout(() => this.onNext(), this.remaining);
@@ -103,6 +106,7 @@ class RadioPlayer {
     if (!old) return;
     const stop = () => {
       old.pause();
+      RadioDSP.detach(old);
       old.removeAttribute("src");
       old.load();
     };
@@ -128,7 +132,7 @@ class RadioPlayer {
     this.setState("offline");
   }
 
-  play(station, { automatic = false, reconnect = false, resume = false } = {}) {
+  play(station, { automatic = false, reconnect = false, resume = false, plain = false } = {}) {
     if (!station) return;
     if (!automatic) this.failed.clear();
     this.release(this.state === "playing");
@@ -140,6 +144,8 @@ class RadioPlayer {
 
     const audio = new Audio();
     this.audio = audio;
+    const useDSP = !plain && RadioDSP.wants(station);
+    if (useDSP) audio.crossOrigin = "anonymous";
     audio.muted = this.muted;
     audio.volume = 0;
     let connected = false;
@@ -152,11 +158,17 @@ class RadioPlayer {
         this.onMessage("Браузер ждёт нажатия кнопки воспроизведения");
         return;
       }
+      if (useDSP && !connected) {
+        RadioDSP.markUnsupported(station);
+        this.play(station, { automatic: true, resume: true, plain: true });
+        return;
+      }
       if (connected && !reconnect) {
         this.setState("reconnecting");
         this.timeout = setTimeout(() => this.play(station, { automatic: true, reconnect: true }), 1400);
         return;
       }
+      RadioExperience.mark(station,"failed");
       this.failed.add(stationId(station));
       if (this.failed.size < 8 && this.onNext(true)) return;
       this.setMode("");
@@ -180,6 +192,7 @@ class RadioPlayer {
       connected = true;
       this.failed.clear();
       this.onPlaying(station);
+      RadioExperience.started(station,this);
       publishTrack(station, null);
       const start = Date.now();
       this.fadeIn = setInterval(() => {
@@ -195,6 +208,11 @@ class RadioPlayer {
       });
     });
     this.timeout = setTimeout(fail, 15000);
+    if (useDSP && !RadioDSP.attach(audio)) {
+      RadioDSP.markUnsupported(station);
+      this.play(station,{automatic:true,resume:true,plain:true});
+      return;
+    }
     audio.src = station.url_resolved;
     audio.play().catch(fail);
   }
