@@ -69,7 +69,7 @@ function switchSpace(id){
 // localStorage-backed task list or game save. Opening it in another workspace moves
 // the existing window without reloading the iframe.
 function adoptWindow(p){
- if(!p.slug&&p.system!=='studio')return false;
+ if(!p.slug&&!['studio','drive'].includes(p.system))return false;
  for(const [id,other] of runtimeSpaces){
   if(id===currentSpaceId||!other.has(p.repo))continue;
   if(restoringWorkspace)return true;
@@ -88,7 +88,7 @@ function renderSpaceList(){
   const preview=node('div','space-preview '+a.wallpaper);preview.append(node('span','space-mini-mark','M.'),node('span','space-mini-dock','•••'));
   const body=node('div','space-card-body');body.append(rawNode('b','',a.builtin?T(a.name):a.name),node('small','',a.label),node('span','space-details',(a.shortcuts===null?knownAppIds().length:a.shortcuts.length)+' ярлыков · '+(runtimeSpaces.get(a.id)?.size??a.sessions.length)+' окон'));
   const action=button(a.id===currentSpaceId?'Текущее':'Открыть','Открыть пространство '+a.name,'btn-secondary');action.addEventListener('click',()=>switchSpace(a.id));r.append(preview,body,action);
-  if(!a.builtin&&a.id!==currentSpaceId){const remove=button('Удалить','Удалить пространство '+a.name,'btn-secondary danger-space');remove.addEventListener('click',()=>{if(!confirm('Удалить пространство «'+a.name+'»? Его окна закроются, ярлыки и обои будут удалены; данные приложений останутся.'))return;for(const s of runtimeSpaces.get(a.id)?.values()||[])s.el.remove();runtimeSpaces.delete(a.id);workspaceList=workspaceList.filter(x=>x.id!==a.id);saveWorkspace();renderSpaceList();toast('Пространство удалено')});r.append(remove)}
+  if(!a.builtin&&a.id!==currentSpaceId){const remove=button('Удалить','Удалить пространство '+a.name,'btn-secondary danger-space');remove.addEventListener('click',()=>{if([...runtimeSpaces.get(a.id)?.values()||[]].some(s=>s.driveCanClose&&!s.driveCanClose()))return;if(!confirm('Удалить пространство «'+a.name+'»? Его окна закроются, ярлыки и обои будут удалены; данные приложений останутся.'))return;for(const s of runtimeSpaces.get(a.id)?.values()||[])s.el.remove();runtimeSpaces.delete(a.id);workspaceList=workspaceList.filter(x=>x.id!==a.id);saveWorkspace();renderSpaceList();toast('Пространство удалено')});r.append(remove)}
   return r
  }))
 }
@@ -138,7 +138,7 @@ function scanNotices(){
   const modes={countdown:'Таймер',pomodoro:'Pomodoro',scenario:'Сценарий',stopwatch:'Секундомер',multi:'Таймер',interval:'Интервалы'};const label=modes[h.mode]||'Таймер';
   changed=addNotice('timer:'+h.at+':'+String(h.mode).slice(0,20),label+': завершённая сессия',Number.isFinite(h.duration)?'Длительность: '+Math.round(Math.max(0,h.duration)/60)+' мин.':'Сессия сохранена в истории','Ultimate-Timer',h.at)||changed;
  }
- const pending=currentUpdateCount();if(pending){const v=workspaceReadyVersion?.portalVersion||'2.4';const signature=workspaceReadyVersion?.apps?.map(x=>x.publishedSha).join('').slice(0,80)||'';changed=addNotice('updates:'+v+':'+pending+':'+signature,'Доступны обновления приложений',pending+' веб-версий имеют новые коммиты. Подробности в центре обновлений.','@updates',now)||changed}
+ const pending=currentUpdateCount();if(pending){const v=workspaceReadyVersion?.portalVersion||'2.5';const signature=workspaceReadyVersion?.apps?.map(x=>x.publishedSha).join('').slice(0,80)||'';changed=addNotice('updates:'+v+':'+pending+':'+signature,'Доступны обновления приложений',pending+' веб-версий имеют новые коммиты. Подробности в центре обновлений.','@updates',now)||changed}
  updateNoticeBadge();const activeNotice=win.get('@notice');if(changed&&activeNotice&&!activeNotice.minimized)activeNotice.refreshNotices?.()
 }
 async function refreshVersions(){
@@ -151,7 +151,7 @@ async function refreshVersions(){
 async function initNotifications(){
  if(noticeInit)return;noticeInit=true;notices=storage.read('notices-v1',[]);if(!Array.isArray(notices))notices=[];notices=notices.filter(n=>n&&typeof n.id==='string'&&typeof n.title==='string'&&typeof n.detail==='string'&&typeof n.source==='string'&&Number.isFinite(n.at)).slice(0,60);
  await refreshVersions()
- const version=workspaceReadyVersion?.portalVersion||'2.4.0';addNotice('portal:'+version,'MIL1N OS '+version,'Новая витрина, английский язык и обновлённые ярлыки готовы.','@news');
+ const version=workspaceReadyVersion?.portalVersion||'2.5.0';addNotice('portal:'+version,'MIL1N OS '+version,'Локальные файлы и папки MIL1N Drive готовы.','@news');
  scanNotices();updateNoticeBadge();noticeTimer=setInterval(scanNotices,8000);setInterval(refreshVersions,300000);window.addEventListener('storage',e=>{if(['todo.v4.local','ultimateTimer.v3','mil1n-os:version-check-v1'].includes(e.key))scanNotices()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)scanNotices()});
  for(const state of win.values())if(state.p.repo==='@store')state.refreshStore?.()
 }

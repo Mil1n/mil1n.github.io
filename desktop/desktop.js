@@ -19,7 +19,7 @@ const sys=[
  {repo:'@office',title:'AI Office',category:'Система',description:'Защищённое подключение Raspberry Pi',system:'office',glyph:'AI'},
  {repo:'@store',title:'MIL1N Store',category:'Система',description:'Установка ярлыков и версии приложений',system:'store',glyph:'▦'},
  {repo:'@notice',title:'Уведомления',category:'Система',description:'Задачи, таймеры и обновления',system:'notice',glyph:'●'},
- {repo:'@drive',title:'MIL1N Drive',category:'Система',description:'Личное хранилище · сервер не подключён',system:'drive',glyph:'DR'},
+ {repo:'@drive',title:'MIL1N Drive',category:'Система',description:'Локальные файлы и папки · текстовый редактор',system:'drive',glyph:'DR'},
 ];
 let apps=[],map=new Map(sys.map(p=>[p.repo,p])),win=new Map(),seq=0,active=null,positions=storage.read('positions',{}),geometries=storage.read('windows',{}),pins=storage.read('pins',['Calculator','To-Do','Weather-Pulse','Chat-Bot','Snake-Game','Chess']),launches=storage.read('launches',{}),profile=storage.read('profile',{name:'Mil1n'}),wallpaper=storage.read('wallpaper','aurora'),selectedLibrary=0,libraryRows=[],toastTimer,statsRendering=false;
 const validWall=['aurora','violet','ember','mono'];if(!validWall.includes(wallpaper))wallpaper='aurora';
@@ -64,7 +64,7 @@ function geometry(state,restore=null){const {w,h}=viewport(),old=restore||geomet
 function focus(state){if(state.spaceId!==currentSpaceId)return;state.minimized=false;state.el.classList.remove('minimized');active=state.p.repo;seq++;state.el.style.zIndex=String(seq);for(const s of win.values())s.el.classList.toggle('focused',s===state);renderDock()}
 function minimize(state){state.minimized=true;state.el.classList.add('minimized');if(active===state.p.repo)active=null;const top=[...win.values()].filter(s=>!s.minimized).sort((a,b)=>Number(b.el.style.zIndex)-Number(a.el.style.zIndex))[0];if(top)focus(top);else renderDock()}
 function maximize(state){if(compact())return;if(state.maximized){state.maximized=false;state.el.classList.remove('maximized');geometry(state,state.restore)}else{saveGeom(state);state.restore=geometries[state.p.repo];state.maximized=true;state.el.classList.add('maximized')}focus(state)}
-function close(state){if(!state.maximized)saveGeom(state);state.el.remove();win.delete(state.p.repo);if(active===state.p.repo)active=null;const top=[...win.values()].filter(s=>!s.minimized).sort((a,b)=>Number(b.el.style.zIndex)-Number(a.el.style.zIndex))[0];if(top)focus(top);else renderDock()}
+function close(state){if(state.driveCanClose&&!state.driveCanClose())return;if(!state.maximized)saveGeom(state);state.el.remove();win.delete(state.p.repo);if(active===state.p.repo)active=null;const top=[...win.values()].filter(s=>!s.minimized).sort((a,b)=>Number(b.el.style.zIndex)-Number(a.el.style.zIndex))[0];if(top)focus(top);else renderDock()}
 function dragWindow(state,handle,resize=false){handle.addEventListener('pointerdown',e=>{
  if(e.button!==0||state.maximized||e.target.closest('.window-controls')||compact())return;
  focus(state);e.preventDefault();handle.setPointerCapture(e.pointerId);const s={x:e.clientX,y:e.clientY,left:state.el.offsetLeft,top:state.el.offsetTop,w:state.el.offsetWidth,h:state.el.offsetHeight};
@@ -115,7 +115,7 @@ function renderSystem(state){const parent=state.panel;const kind=state.p.system;
  if(kind==='games'){fillGameCenter(state);return}
  if(kind==='store'){showStore(state);return}
  if(kind==='notice'){showNotifications(state);return}
- if(kind==='drive'){panelHeading(parent,'MIL1N Drive','Личное хранилище требует отдельный защищённый сервер.');const c=block(parent,'Не подключено','Файлы не загружаются на GitHub Pages. Когда защищённая часть Raspberry Pi будет настроена, здесь появятся личные папки, поиск и загрузка файлов.');c.append(node('span','panel-status','Ожидает подключения'));return}
+ if(kind==='drive'){showDrive(state);return}
  if(kind==='settings'){
   panelHeading(parent,'Настройки рабочего стола','Обои, ярлыки и параметры сохраняются только в текущем браузере.');
   const c=block(parent,'Обои','Выбери атмосферу рабочего пространства.');const choices=node('div','wallpapers');for(const [key,label] of [['aurora','Аврора'],['violet','Сумерки'],['ember','Закат'],['mono','Графит']]){const btn=node('button','wall-choice');btn.type='button';btn.setAttribute('aria-pressed',String(wallpaper===key));btn.append(node('div','wall-preview '+key),node('b','',label));btn.addEventListener('click',()=>{wallpaper=key;saveWorkspace();document.body.dataset.wallpaper=key;const perf=extraPrefs();if(perf.wall?.[currentSpaceId]){delete perf.wall[currentSpaceId];storage.write('appearance-v1',perf);appearance()}renderSystem(state)});choices.append(btn)}c.append(choices);

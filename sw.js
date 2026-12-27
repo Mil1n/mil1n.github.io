@@ -1,7 +1,7 @@
 'use strict';
 // Only public static files. No API responses, accounts, cookies or private data.
-const CACHE='mil1n-os-shell-v2.4.0', OFFLINE='mil1n-os-offline-v1';
-const SHELL=['/','/index.html','/styles.css','/app.js','/os.js','/projects.json','/versions.json','/favicon.svg','/manifest.webmanifest','/icon-192.png','/icon-512.png','/icon-maskable.png','/desktop/','/desktop/index.html','/desktop/desktop.css','/desktop/desktop.js','/desktop/games.js','/desktop/spaces.js','/desktop/plus.js','/offline-assets.json','/i18n.js','/showcase.js','/public-activity.json','/desktop/icons.js','/previews/calculator.webp','/previews/todo.webp','/previews/snake.webp','/previews/checkers.webp','/previews/timer.webp','/previews/milo.webp'];
+const CACHE='mil1n-os-shell-v2.5.0', OFFLINE='mil1n-os-offline-v1';
+const SHELL=['/','/index.html','/styles.css','/app.js','/os.js','/projects.json','/versions.json','/favicon.svg','/manifest.webmanifest','/icon-192.png','/icon-512.png','/icon-maskable.png','/desktop/','/desktop/index.html','/desktop/desktop.css','/desktop/desktop.js','/desktop/games.js','/desktop/spaces.js','/desktop/plus.js','/offline-assets.json','/i18n.js','/showcase.js','/public-activity.json','/desktop/icons.js','/desktop/drive.js','/previews/calculator.webp','/previews/todo.webp','/previews/snake.webp','/previews/checkers.webp','/previews/timer.webp','/previews/milo.webp'];
 const PATHS=new Set(SHELL);
 const safeStatic=p=>/^\/apps\/(calculator|snake|guess|checkers|todo|timer)\/(?:[A-Za-z0-9._-]+\/)*[A-Za-z0-9._-]*$/.test(p)&&!p.includes('..')&&!p.includes('/api/')&&!p.includes('/server')&&!p.includes('/test')&&(/^\/apps\/[^/]+\/$/.test(p)||/\.(?:html|js|css|svg|png|webp|jpe?g|woff2?|ttf|webmanifest|ico|mp3|wav|json)$/i.test(p));
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL.map(url=>new Request(url,{cache:'reload',credentials:'omit'}))))));

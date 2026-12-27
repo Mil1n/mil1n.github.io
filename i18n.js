@@ -160,6 +160,8 @@ const UI_EN={
   "Название нового пространства": "New workspace name",
   "Название пространства": "Workspace name",
   "＋ Создать": "＋ Create",
+  "Локальные файлы и папки · текстовый редактор":"Local files and folders · text editor",
+  "Локальные файлы и папки MIL1N Drive готовы.":"Local MIL1N Drive files and folders are ready.",
   "Система": "System",
   "Редактор кода, Markdown и JSON": "Code, Markdown and JSON editor",
   "Календарь, задачи и статистика проектов": "Calendar, tasks and project statistics",
