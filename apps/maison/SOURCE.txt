@@ -1,4 +1,3 @@
-Source: https://github.com/Mil1n/MAISON-ROYALE/tree/f2aee9be59d96c131c3601fd00602442a352f887
-Snapshot: f2aee9be59d96c131c3601fd00602442a352f887
+Source: https://github.com/Mil1n/MAISON-ROYALE/tree/42e03c4fff2543c94dde41f69d60f658cc6eebf0
+Snapshot: 42e03c4fff2543c94dde41f69d60f658cc6eebf0
 Public browser build; original licenses retained.
-Existing portal conversion of embedded image/font assets retained; favicon uses the public local SVG.

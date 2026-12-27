@@ -164,7 +164,7 @@
     "title": "Maison Royale",
     "category": "Игры",
     "slug": "maison",
-    "description": "Коллекция 16 браузерных мини-игр.",
+    "description": "Игровой зал, логические игры, тренировки и локальные турниры.",
     "kind": "web",
     "logo": "apps/maison/icon.svg",
     "branch": "master"

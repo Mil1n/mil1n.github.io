@@ -458,7 +458,7 @@ const UI_EN={
   "Русские шашки, разбор партии и локальная игра.": "Russian checkers, game analysis and local play.",
   "Шахматы, бот Stockfish и анализ; сетевые партии требуют сервер.": "Chess, Stockfish bot and analysis; online games require a server.",
   "Браузерный sci-fi FPS на Three.js.": "Browser-based sci-fi FPS built with Three.js.",
-  "Коллекция 16 браузерных мини-игр.": "Collection of 16 browser mini-games.",
+  "Игровой зал, логические игры, тренировки и локальные турниры.": "Game lounge, logic games, practice and local tournaments.",
   "Локальный чат с базой знаний. Серверные модели недоступны на Pages.": "Local chat with a knowledge base. Server models are unavailable on Pages.",
   "Учебный помощник по защитной кибербезопасности; локальная база знаний.": "Educational defensive cybersecurity assistant with a local knowledge base.",
   "Сокращение ссылок и аналитика. Нужен Python-сервер.": "Link shortening and analytics. Python server required.",
