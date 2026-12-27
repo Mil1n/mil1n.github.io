@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Мило">
+  <defs>
+    <radialGradient id="shell" cx=".35" cy=".12" r=".9">
+      <stop stop-color="#ffbf70"/><stop offset=".36" stop-color="#ff9044"/>
+      <stop offset=".71" stop-color="#ff6525"/><stop offset=".9" stop-color="#e94613"/><stop offset="1" stop-color="#ff8638"/>
+    </radialGradient>
+    <radialGradient id="ball" cx=".28" cy=".21" r=".8">
+      <stop stop-color="#fff0b7"/><stop offset=".32" stop-color="#ffae51"/><stop offset=".78" stop-color="#ff641d"/><stop offset="1" stop-color="#d64010"/>
+    </radialGradient>
+    <radialGradient id="visor" cx=".38" cy=".08" r="1">
+      <stop stop-color="#46444c"/><stop offset=".5" stop-color="#25232a"/><stop offset=".85" stop-color="#17161b"/><stop offset="1" stop-color="#332c2c"/>
+    </radialGradient>
+    <linearGradient id="edge" x2="0" y2="1">
+      <stop stop-color="#b54211"/><stop offset=".57" stop-color="#ef561f"/><stop offset="1" stop-color="#ffbd79"/>
+    </linearGradient>
+    <linearGradient id="glow" x2=".28" y2="1">
+      <stop stop-color="#fff9cd" stop-opacity=".85"/><stop offset=".8" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft" x="-80%" y="-100%" width="260%" height="300%"><feGaussianBlur stdDeviation="3"/></filter>
+    <path id="glass" d="M66 92Q66 62 91 59Q120 55 149 59Q174 62 174 92Q174 118 151 121Q120 125 89 121Q66 118 66 92Z"/>
+    <path id="star" d="M0-15Q2-2 12 0Q2 2 0 15Q-2 2-12 0Q-2-2 0-15Z"/>
+    <style>
+      .face { transform-origin:120px 88px; animation:float 4s ease-in-out infinite }
+      .eyes { transform-origin:120px 88px; animation:blink 5s infinite }
+      .spark { transform-box:fill-box; transform-origin:center; animation:twinkle 3s ease-in-out infinite }
+      #thinking:target ~ .face { animation:float .85s ease-in-out infinite }
+      #thinking:target ~ .face .eyes { animation:look 1.4s ease infinite }
+      #happy:target ~ .face .normal, #unsure:target ~ .face .mouth { display:none }
+      .happy,.unsure { display:none }
+      #happy:target ~ .face .happy, #unsure:target ~ .face .unsure { display:inline }
+      @keyframes float { 0%,100% { transform:translateY(0) rotate(-4deg) } 50% { transform:translateY(-6px) rotate(2deg) } }
+      @keyframes look { 50% { transform:translate(5px,-4px) } }
+      @keyframes blink { 0%,43%,47%,100% { transform:scaleY(1) } 45% { transform:scaleY(.08) } }
+      @keyframes twinkle { 50% { transform:scale(.75) rotate(12deg) } }
+      @media (prefers-reduced-motion: reduce) { * { animation:none!important } }
+    </style>
+  </defs>
+  <g id="happy"/><g id="thinking"/><g id="unsure"/>
+  <ellipse cx="120" cy="164" rx="43" ry="4" fill="#b55623" opacity=".19" filter="url(#soft)"/>
+  <g transform="translate(30 62) rotate(-12)"><use href="#star" fill="#ff892b" class="spark"/></g>
+  <g transform="translate(203 40) rotate(9) scale(.8)"><use href="#star" fill="#ffbd3c" class="spark"/></g>
+  <g transform="translate(215 63) scale(.4)"><use href="#star" fill="#ff8731"/></g>
+  <g class="face">
+    <path d="M125 46q1-18 17-24" stroke="#e75721" stroke-width="6" fill="none"/>
+    <circle cx="144" cy="21" r="10.5" fill="url(#ball)"/>
+    <rect x="39" y="74" height="35" width="162" rx="14" fill="url(#shell)"/>
+    <path d="M49 89Q49 46 86 41Q120 36 154 41Q191 46 191 89Q191 132 155 138Q120 143 85 138Q49 132 49 89Z" fill="url(#shell)"/>
+    <path d="M58 67Q64 46 90 44Q133 39 154 45Q106 44 74 61Z" fill="url(#glow)" filter="url(#soft)"/>
+    <path d="M68 56Q74 50 86 48" stroke="#fff4be" stroke-width="3" opacity=".65" stroke-linecap="round" fill="none"/>
+    <use href="#glass" stroke="url(#edge)" stroke-width="6" fill="url(#visor)"/>
+    <path d="M72 84Q74 64 92 63Q138 59 155 65Q100 63 72 84" fill="url(#glow)" opacity=".34"/>
+    <g class="eyes" fill="#fffdf3">
+      <g class="normal"><rect x="91" y="76" width="11" height="22" rx="5.5"/><rect x="138" y="76" width="11" height="22" rx="5.5"/></g>
+      <path class="happy" d="M89 91q7-15 15 0m32 0q7-15 15 0" fill="none" stroke="#fffdf3" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <g stroke="#fffdf3" stroke-width="3.5" stroke-linecap="round" fill="none">
+      <path class="mouth" d="M111 99q9 11 18 0"/><path class="unsure" d="M114 104q6-5 12 0"/>
+    </g>
+    <g fill="#ff835a" opacity=".85"><ellipse cx="87" cy="102" rx="6" ry="2.6"/><ellipse cx="153" cy="102" rx="6" ry="2.6"/></g>
+  </g>
+</svg>

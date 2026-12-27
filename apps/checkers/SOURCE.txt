@@ -1,0 +1,3 @@
+Source: https://github.com/Mil1n/Checkers/tree/0aee710ae7a1dd1243081d41b0740d81a3fd1d54
+Snapshot: 0aee710ae7a1dd1243081d41b0740d81a3fd1d54
+Original licenses and notices are retained.

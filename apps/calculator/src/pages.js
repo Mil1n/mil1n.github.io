@@ -1,0 +1,100 @@
+import { $, el, action } from './dom.js';
+import { read, save } from './history.js';
+import { notebookResults, state } from './math.js';
+import { finance } from './finance.js';
+
+export function setupNotebook(options) {
+  const lines = read('notebook', ['']);
+  if (!lines.length) lines.push('');
+
+  function refresh() {
+    const results = notebookResults(lines, options());
+    $('lines').querySelectorAll('output').forEach((out, index) => {
+      const row = results[index];
+      out.classList.toggle('error', Boolean(row?.error));
+      out.textContent = row?.error || row?.rendered || '';
+      out.title = row?.explanation || '';
+    });
+  }
+  function update(focus) {
+    save('notebook', lines);
+    render();
+    $('lines').children[focus].querySelector('input').focus();
+  }
+  function render() {
+    $('lines').replaceChildren(...lines.map((line, index) => {
+      const row = el('div', '', 'line');
+      const input = el('input');
+      input.value = line;
+      input.placeholder = index === 0 ? 'a = 150' : 'a * 2';
+      input.autocomplete = 'off';
+      input.spellcheck = false;
+      input.maxLength = 4096;
+      input.setAttribute('aria-label', 'Строка ' + (index + 1));
+      input.oninput = () => {
+        lines[index] = input.value;
+        save('notebook', lines);
+        refresh();
+      };
+      input.onkeydown = event => {
+        if (event.key === 'Enter') {
+          lines.splice(index + 1, 0, '');
+          update(index + 1);
+        }
+      };
+      const remove = action('Удалить строку ' + (index + 1), 'close', () => {
+        lines.splice(index, 1);
+        if (!lines.length) lines.push('');
+        update(Math.min(index, lines.length - 1));
+      });
+      row.append(el('span', String(index + 1).padStart(2, '0')), input, el('output'), remove);
+      return row;
+    }));
+    refresh();
+  }
+  $('newLine').onclick = () => {
+    lines.push('');
+    update(lines.length - 1);
+  };
+  $('loadExample').onclick = () => {
+    if (!lines.at(-1)) lines.pop();
+    lines.push('price = 1500', 'discount = 15% от price', 'price - discount', 'ans * 3');
+    update(lines.length - 4);
+  };
+  render();
+  return refresh;
+}
+
+export function setupFinance(initial) {
+  const modes = {
+    loan: ['Аннуитетный кредит', 'Сумма кредита'],
+    deposit: ['Вклад с ежемесячной капитализацией', 'Сумма вклада'],
+    vat: ['Цена с НДС', 'Цена без НДС']
+  };
+  const form = $('finForm'), result = $('finResult');
+  let kind;
+  function select(key) {
+    kind = key;
+    form.reset();
+    result.replaceChildren();
+    $('finModes').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.kind === key));
+    [$('finTitle').textContent, $('amountLabel').textContent] = modes[key];
+    $('rateLabel').textContent = key === 'vat' ? 'НДС, %' : 'Ставка, % годовых';
+    $('termLabel').hidden = $('months').disabled = key === 'vat';
+    if (key === 'vat') $('rate').value = '20';
+  }
+  $('finModes').onclick = e => { if (e.target.dataset.kind) select(e.target.dataset.kind); };
+  form.oninput = () => result.replaceChildren();
+  form.onsubmit = e => {
+    e.preventDefault();
+    try {
+      const rows = finance(kind, $('amount').valueAsNumber, $('rate').valueAsNumber,
+        kind === 'vat' ? 1 : $('months').valueAsNumber);
+      const format = new Intl.NumberFormat(state.locale, { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+      result.replaceChildren(...Object.entries(rows).map(([label, amount]) => el('p', label + ': ' + format.format(amount))));
+    } catch (error) {
+      result.replaceChildren(el('p', error.message, 'error'));
+    }
+  };
+  select(initial);
+}

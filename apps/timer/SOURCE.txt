@@ -1,0 +1,3 @@
+Source: https://github.com/Mil1n/Ultimate-Timer/tree/013fa7a68b46440f19faf76e02868198aa607a1a
+Snapshot: 013fa7a68b46440f19faf76e02868198aa607a1a
+Original licenses and notices are retained.

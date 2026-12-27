@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MIL1N | Project Hub</title>
+<meta name="description" content="Единый портал публичных проектов Mil1n. Игры, инструменты, программы и веб-приложения.">
+<meta name="theme-color" content="#101218">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header class="topbar"><div class="shell topinner">
+<a href="./" class="brand" aria-label="MIL1N Project Hub"><span class="mark">M<span>.</span></span><span class="brandtext">MIL1N <small>PROJECT HUB</small></span></a>
+<nav><a class="navlink" href="#catalog">Проекты</a><a class="navlink" href="https://github.com/Mil1n" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav>
+<button id="theme" class="iconbtn" aria-label="Сменить тему" title="Сменить тему"><span>◐</span></button>
+</div></header>
+<main class="shell">
+<section class="hero">
+<div class="hero-copy"><div class="eyebrow"><span class="pulse"></span> PERSONAL PROJECT HUB <span class="thin">/ MIL1N</span></div>
+<h1>Один вход.<br><em>Все проекты.</em></h1>
+<p>Инструменты, игры и приложения в одном месте. Запускай прямо в браузере или переходи к исходному коду.</p>
+<div class="hero-actions"><a class="primary" href="#catalog">Открыть каталог <span>↓</span></a><a class="secondary" href="https://github.com/Mil1n" target="_blank" rel="noopener noreferrer">Профиль GitHub ↗</a></div></div>
+<div class="visual" aria-hidden="true"><div class="gridbg"></div><div class="orbit o1"></div><div class="orbit o2"></div><div class="orbit o3"></div><div class="core"><span>&lt; M<span class="accent">.</span> /&gt;</span><small>MIL1N / CODEBASE</small></div><i class="node n1"></i><i class="node n2"></i><i class="node n3"></i><span class="coord c1">01 / BUILD</span><span class="coord c2">02 / DEPLOY</span><span class="coord c3">03 / RUN</span></div>
+</section>
+<section class="stats" aria-label="Статистика каталога"><article><span>ПРОЕКТЫ</span><strong id="total">—</strong><small>Публичный каталог</small></article><article><span>БРАУЗЕР</span><strong id="webcount">—</strong><small>Готовы к запуску</small></article><article><span>WINDOWS / СКРИПТЫ</span><strong id="downloadcount">—</strong><small>Установка отдельно</small></article><article><span>СИНХРОНИЗАЦИЯ</span><strong class="status-text" id="syncstate">Каталог</strong><small id="synclabel">Загрузка GitHub</small></article></section>
+<section id="catalog" class="catalog">
+<div class="section-head"><div><div class="eyebrow">01 / DIRECTORY</div><h2>Каталог проектов</h2><p>Выбери проект, сохрани избранное или найди нужный по названию.</p></div><button id="refresh" class="secondary" type="button">↻ Обновить список</button></div>
+<div class="toolbar"><label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input id="search" type="search" placeholder="Поиск проектов…" autocomplete="off"><kbd>/</kbd></label><select id="sort" aria-label="Сортировка"><option value="default">Рекомендуемые</option><option value="az">По названию</option><option value="new">Недавно обновлены</option></select></div>
+<div id="filters" class="filters" aria-label="Категории"></div>
+<div class="resultline"><span id="results" role="status">Загрузка…</span><button class="textbtn" id="favorites">☆ Избранное</button></div>
+<div id="cards" class="cards"></div><div id="empty" class="empty" hidden><h3>Ничего не найдено</h3><p>Попробуй другой запрос или сбрось фильтры.</p><button class="secondary" id="reset">Сбросить фильтры</button></div>
+</section>
+<section class="note"><span class="note-icon">i</span><div><h3>Как это работает</h3><p>Браузерные приложения размещены здесь. Режимы с сервером, аккаунтами и сетевой синхронизацией требуют отдельного backend. Избранное хранится в этом браузере. Новые публичные репозитории появляются в каталоге автоматически, их веб-версию нужно развернуть отдельно.</p></div></section>
+</main>
+<footer class="shell footer"><span><b>MIL1N.</b> © 2026</span><a href="https://github.com/Mil1n/mil1n.github.io" target="_blank" rel="noopener noreferrer">Код портала ↗</a><span>Hosted on GitHub Pages</span></footer>
+</body></html>

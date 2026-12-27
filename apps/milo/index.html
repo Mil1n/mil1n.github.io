@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ff6525">
+  <title>Milo — персональный помощник</title>
+  <link rel="icon" href="milo.svg">
+  <link rel="stylesheet" href="code.css">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="script.js"></script>
+</head>
+<body>
+  <button id="scrim" aria-label="Закрыть боковое меню" hidden></button>
+  <aside id="sidebar" aria-label="Боковое меню">
+    <header class="brand">
+      <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+        <path fill="currentColor" d="M2 14Q2 5 11 4Q18 3 25 4Q34 5 34 14V21Q34 30 25 30H18L10 35Q8 36 8 33V29Q2 27 2 21Z"/>
+        <path d="M13 14v6m10-6v6" stroke="white" stroke-width="3.8" stroke-linecap="round"/>
+      </svg>
+      Milo
+      <button class="icon push" id="hideNav" title="Свернуть меню" data-icon="PanelLeft"></button>
+    </header>
+    <button id="newChat" class="primary" data-icon="Plus">Новый чат</button>
+    <nav>
+      <button data-panel="search" data-icon="Search">Поиск чатов<kbd class="push">Ctrl K</kbd></button>
+      <button data-panel="library" data-icon="BookOpen">База знаний</button>
+      <button data-panel="memory" data-icon="Brain">Память</button>
+      <button data-panel="personas" data-icon="Smile">Персонажи</button>
+    </nav>
+    <div id="history"></div>
+    <footer>
+      <button data-panel="settings" id="settings"><span id="avatar"></span>
+        <span class="truncate" id="profileLabel">Мой профиль</span>
+        <i data-icon="Settings" class="push"></i>
+      </button>
+    </footer>
+  </aside>
+
+  <main class="empty">
+    <header class="bar">
+      <button class="icon" id="showNav" title="Открыть меню" data-icon="PanelLeft"></button>
+      <button id="model" data-panel="models" title="Выбрать модель">
+        <span class="dot"></span><span id="modelLabel">Локальный режим</span><i data-icon="ChevronDown"></i>
+      </button>
+      <span class="push"></span>
+      <button id="branches" data-panel="branches" data-icon="GitBranch" title="Ветки чата" hidden><span>Ветки</span></button>
+      <button class="icon" id="themeToggle" title="Сменить тему" data-icon="Moon"></button>
+      <button class="icon" id="chatMenu" title="Действия с чатом" data-panel="chat" data-icon="Ellipsis"></button>
+    </header>
+    <section id="welcome">
+      <img src="milo.svg" class="hero" alt="Мило">
+      <h1 id="greeting">Привет, я <span>Мило!</span></h1>
+      <p>Задай вопрос, загрузи файл или научи меня чему&#8209;то новому.</p>
+    </section>
+    <section id="thread" aria-label="Диалог">
+      <div id="chatMessages" role="log" aria-live="polite"></div>
+    </section>
+
+    <div class="compose">
+      <div id="warning" role="alert" hidden></div>
+      <form id="chatForm">
+        <div id="fileScope" hidden>
+          <button type="button" class="wide" data-icon="FileText"><span class="truncate"></span></button>
+          <button type="button" class="icon" title="Снять ограничение по файлу" data-icon="X"></button>
+        </div>
+        <div id="context" hidden>
+          <span class="truncate"></span>
+          <button type="button" class="icon" title="Отменить обучение" data-icon="X"></button>
+        </div>
+        <textarea id="userInput" aria-label="Сообщение" rows="1" maxlength="6000" placeholder="Напиши сообщение…" required></textarea>
+        <div class="tools">
+          <button class="icon" id="attach" type="button" data-icon="Paperclip" title="Добавить файл"></button>
+          <button id="persona" type="button" data-panel="personas" title="Сменить персонажа">
+            <i data-icon="Smile"></i><span id="personaLabel" class="truncate">Дружелюбный</span><i data-icon="ChevronDown"></i>
+          </button>
+          <button class="icon push" id="voiceInput" type="button" title="Голосовой ввод" data-icon="Mic"></button>
+          <button id="send" class="primary icon" title="Отправить" type="submit" data-icon="ArrowUp" disabled></button>
+        </div>
+      </form>
+      <div id="suggestions">
+        <button data-question="Что ты умеешь?" data-icon="Sparkles">Что ты умеешь?</button>
+        <button data-question="Как тебя научить?" data-icon="GraduationCap">Обучить Мило</button>
+        <button data-question="Как загрузить PDF?" data-icon="FileText">Работа с PDF</button>
+        <button data-question="Поспорь со мной" data-icon="MessagesSquare">Поспорим?</button>
+      </div>
+    </div>
+    <footer class="notice">Мило может ошибаться. Проверяй важную информацию.</footer>
+  </main>
+  <input id="knowledgeUpload" type="file" accept=".txt,.md,.pdf" multiple hidden>
+  <dialog id="panel" aria-labelledby="panelTitle">
+    <div class="dialogHead">
+      <button class="icon" id="back" title="Назад" data-icon="ChevronLeft" hidden></button>
+      <h2 id="panelTitle"></h2>
+      <button id="close" class="icon push" title="Закрыть" data-icon="X"></button>
+    </div>
+    <div id="content"></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

@@ -1,0 +1,119 @@
+(function (root) {
+  const bmi = typeof module !== 'undefined' ? require('./bmi') : root.BMICalculator;
+  const HISTORY_STORAGE_KEY = 'bmi-calculator-history';
+  const HISTORY_LIMIT = 1000;
+
+  function createHistoryItem(result, createdAt = new Date()) {
+    return {
+      id: crypto.getRandomValues(new Uint32Array(4)).join('-'),
+      createdAt: createdAt.toISOString(),
+      bmi: result.bmi,
+      isChildOrTeen: result.isChildOrTeen,
+      height: result.heightMeters * 100,
+      weight: result.weightKg
+    };
+  }
+
+  function getHistory(storage = root.localStorage) {
+    try {
+      const data = JSON.parse(storage.getItem(HISTORY_STORAGE_KEY));
+      if (!Array.isArray(data)) return [];
+      // Old records included adult categories even for children. Keep only the measurements.
+      return data.filter(item =>
+        typeof item?.id === 'string' && Number.isFinite(Date.parse(item.createdAt)) &&
+        [item.bmi, item.height, item.weight].every(n => Number.isFinite(n) && n > 0)
+      ).map(({ id, createdAt, bmi, height, weight, isChildOrTeen }) => ({
+        id, createdAt, bmi, height, weight,
+        isChildOrTeen: typeof isChildOrTeen === 'boolean' ? isChildOrTeen : null
+      }));
+    } catch {
+      return [];
+    }
+  }
+
+  function categoryLabel(item, lang = 'ru') {
+    if (item.isChildOrTeen === null || item.isChildOrTeen === undefined) return '—';
+    if (item.isChildOrTeen) return lang === 'ru' ? 'До 18 лет' : 'Under 18';
+    return bmi.getCategory(item.bmi, lang).title;
+  }
+
+  function isSameMeasurement(a, b) {
+    return Boolean(a && b && a.height === b.height && a.weight === b.weight &&
+      a.isChildOrTeen === b.isChildOrTeen &&
+      new Date(a.createdAt).toDateString() === new Date(b.createdAt).toDateString());
+  }
+
+  function saveHistory(history, storage = root.localStorage) {
+    storage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history));
+    return history;
+  }
+
+  function addHistoryItem(result, storage = root.localStorage, createdAt = new Date()) {
+    const item = createHistoryItem(result, createdAt);
+    const history = getHistory(storage);
+    if (isSameMeasurement(item, history[0])) history.shift();
+    return saveHistory([item, ...history].slice(0, HISTORY_LIMIT), storage);
+  }
+
+  function removeHistoryItem(id, storage = root.localStorage) {
+    return saveHistory(getHistory(storage).filter(item => item.id !== id), storage);
+  }
+
+  function clearHistory(storage = root.localStorage) {
+    storage.removeItem(HISTORY_STORAGE_KEY);
+    return [];
+  }
+
+  function filterHistory(history, period, now = new Date()) {
+    const days = { week: 7, month: 30, year: 365 }[period];
+    if (!days) return history;
+    const start = new Date(now);
+    start.setHours(0, 0, 0, 0);
+    start.setDate(start.getDate() - days + 1);
+    return history.filter(item => {
+      const date = new Date(item.createdAt);
+      return date >= start && date <= now;
+    });
+  }
+
+  function previousMeasurement(history, current) {
+    const index = history.findIndex(item => item.id === current.id);
+    if (index < 0) return null;
+    return history.slice(index + 1).find(item => item.isChildOrTeen === current.isChildOrTeen) || null;
+  }
+
+  const dateFormats = {};
+  function formatHistoryDate(value, lang = 'ru') {
+    dateFormats[lang] ??= new Intl.DateTimeFormat(lang, {
+      day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+    });
+    return dateFormats[lang].format(new Date(value));
+  }
+
+  function exportHistoryToCsv(history, lang = 'ru', units = 'metric') {
+    const imperial = units === 'imperial';
+    const header = lang === 'ru' ? ['Дата', 'BMI', 'Категория'] : ['Date', 'BMI', 'Category'];
+    const [height, weight] = lang === 'ru' ? ['Рост', 'Вес'] : ['Height', 'Weight'];
+    const [cm, kg] = lang === 'ru' ? ['см', 'кг'] : ['cm', 'kg'];
+    if (imperial) header.push(height + ', ft', height + ', in', weight + ', lb');
+    else header.push(height + ', ' + cm, weight + ', ' + kg);
+
+    const rows = history.map(item => {
+      const fields = [formatHistoryDate(item.createdAt, lang), item.bmi.toFixed(1), categoryLabel(item, lang)];
+      if (imperial) {
+        const { feet, inches } = bmi.toFeet(item.height / 100);
+        return [...fields, feet, inches, bmi.toPounds(item.weight).toFixed(2)];
+      }
+      return [...fields, +item.height.toFixed(2), +item.weight.toFixed(2)];
+    });
+    return [header, ...rows].map(row => row.map(value => '"' + String(value).replaceAll('"', '""') + '"').join(',')).join('\n');
+  }
+
+  const api = {
+    HISTORY_LIMIT, HISTORY_STORAGE_KEY, addHistoryItem, clearHistory, createHistoryItem,
+    exportHistoryToCsv, formatHistoryDate, getHistory, categoryLabel, filterHistory,
+    previousMeasurement, isSameMeasurement, removeHistoryItem, saveHistory
+  };
+  root.BMIHistory = api;
+  if (typeof module !== 'undefined') module.exports = api;
+})(globalThis);

@@ -1,0 +1,2 @@
+Source: https://github.com/Mil1n/Chat-Bot/tree/6814fdfb16481e25171d9d676a6360a7ff2697c3
+Local browser version; online models and account synchronization require backend.

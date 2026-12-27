@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Neon Snake • Arcade</title>
+    <meta name="theme-color" content="#090c18" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="192.png" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1><img src="192.png" alt="" />NEON <em>SNAKE</em></h1>
+      <span id="rank"></span><button id="sound" aria-label="Звук"></button>
+    </header>
+    <main>
+      <section>
+        <div class="hud">
+          <div>Счёт<b id="score"></b></div>
+          <div>Рекорд<b id="best"></b></div>
+          <div>Время<b id="clock"></b></div>
+          <div id="status"></div>
+        </div>
+        <div class="board">
+          <canvas
+            width="600"
+            height="600"
+            id="game"
+            aria-label="Игровая арена"
+          ></canvas>
+          <div id="overlay">
+            <small id="tag">ARCADE / 02</small
+            ><strong id="headline">Neon Snake</strong>
+            <p id="hint"></p>
+            <button id="startBtn">Начать игру　 →</button>
+          </div>
+        </div>
+        <div class="controls">
+          <button id="pauseBtn">Ⅱ　Пауза</button
+          ><button id="exit">Завершить</button><span>WASD　/　← ↑ ↓ →</span>
+        </div>
+        <div class="pad">
+          <button data-dir="2">←</button><button data-dir="3">↑</button
+          ><button data-dir="1">↓</button><button data-dir="0">→</button>
+        </div>
+      </section>
+      <aside>
+        <nav>
+          <button data-tab="setup">Игра</button
+          ><button data-tab="shop">Стиль</button
+          ><button data-tab="stats">Профиль</button
+          ><button data-tab="net">Сеть</button>
+        </nav>
+        <div id="setup">
+          <h2>Настройка арены</h2>
+          <label>Режим<select id="mode"></select></label>
+          <label>Сложность<select id="difficulty"></select></label>
+          <label>Карта<select id="map"></select></label>
+          <button id="edit">＋　Редактор карты</button
+          ><button id="clear" hidden>Очистить</button>
+          <h3>Задания</h3>
+          <div id="missions"></div>
+          <details>
+            <summary>Импульсы и бонусы</summary>
+            <div id="legend"></div>
+          </details>
+        </div>
+        <div id="shop" hidden>
+          <h2>Мастерская</h2>
+          <label>Оформление<select id="theme"></select></label>
+          <div id="items"></div>
+        </div>
+        <div id="stats" hidden>
+          <h2>Карьера</h2>
+          <div id="career"></div>
+          <h3>Последние партии</h3>
+          <div id="chart"></div>
+          <h3>Личный топ</h3>
+          <div id="leaders"></div>
+          <button id="export">Скачать прогресс</button>
+        </div>
+        <div id="net" hidden>
+          <h2>Игра с другом</h2>
+          <button id="host">Создать комнату</button>
+          <input
+            id="code"
+            placeholder="Код комнаты"
+            aria-label="Код комнаты"
+          /><button id="join">Войти</button>
+          <h3>Общий рейтинг</h3>
+          <label>Псевдоним<input id="name" maxlength="20" /></label>
+          <label
+            ><input type="checkbox" id="publish" /> Отправлять мой счёт и
+            имя</label
+          >
+          <button id="top">Показать топ-10</button>
+          <div id="scores"></div>
+          <h3>Облачная копия</h3>
+          <p>
+            Храни ключ в секрете. Для переноса введи его на другом устройстве.
+          </p>
+          <input
+            id="key"
+            type="password"
+            placeholder="Секретный ключ"
+            aria-label="Секретный ключ"
+          /><button id="copy">Копировать ключ</button
+          ><button id="save">Сохранить</button
+          ><button id="load">Загрузить</button>
+        </div>
+        <p role="status" id="message"></p>
+      </aside>
+    </main>
+    <script src="game-core.js"></script>
+    <script src="engine.js"></script>
+    <script src="profile.js"></script>
+    <script src="audio.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

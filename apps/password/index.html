@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ru" data-theme="midnight">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0c16">
+  <meta name="description" content="Генератор паролей, кодовых фраз и PIN-кодов. Работает локально и офлайн, без регистрации.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>MilinPass — генератор паролей</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div class="sky" aria-hidden="true"></div>
+  <header>
+    <div class="nav">
+      <div class="brand"><img src="icon.svg" width="36" height="40" alt="">MilinPass</div>
+      <nav>
+        <button data-open="checker" data-icon="shield" data-tip="check"><span data-t="check"></span></button>
+        <button data-open="history" data-icon="history" data-tip="history"><span data-t="history"></span><b id="historyDot" hidden></b></button>
+        <div class="divider"></div>
+        <button id="language" data-icon="globe" data-tip="language"><b>RU</b></button>
+        <button data-open="themes" data-icon="palette" data-tip="theme"></button>
+        <button data-open="preferences" data-icon="gear" data-tip="preferences"></button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <h1 data-t="title">Генератор паролей</h1>
+    <noscript>Для генерации паролей включите JavaScript.</noscript>
+    <div class="tabs" role="group" data-tip="mode">
+      <button data-mode="password" aria-pressed="true" data-icon="key"><span data-t="password"></span></button>
+      <button data-mode="passphrase" aria-pressed="false" data-icon="phrase"><span data-t="passphrase"></span></button>
+      <button data-mode="pin" aria-pressed="false" data-icon="pin"><span data-t="pin"></span></button>
+    </div>
+    <section class="panel result">
+      <div class="row output">
+        <div id="password" dir="ltr" role="textbox" aria-readonly="true" tabindex="0" data-tip="result"></div>
+        <div class="tools">
+          <button id="revealBtn" data-icon="eye" data-tip="hide"></button>
+          <button id="showQR" data-icon="qr" data-tip="qr"></button>
+          <button id="clearPasswordBtn" data-icon="trash" data-tip="clear"></button>
+        </div>
+      </div>
+      <div class="row controls">
+        <button id="strength" data-open="details" data-tip="details">
+          <span class="ring" data-icon="shield"></span>
+          <span class="score" aria-live="polite">
+            <strong id="scoreText"></strong>
+            <span id="bits"></span>
+          </span>
+        </button>
+        <div class="actions">
+          <button id="copyBtn" class="secondary" data-icon="copy"><span data-t="copy"></span></button>
+          <button id="generateBtn" class="primary" data-icon="refresh"><span data-t="generate"></span></button>
+        </div>
+      </div>
+      <p class="notice" role="alert" id="problem" hidden></p>
+    </section>
+    <section class="panel options">
+      <div class="row section-heading">
+        <h2 data-icon="tune"><span data-t="options"></span></h2>
+        <div class="tools">
+          <button id="smartBtn" data-open="smart" class="subtle magic" data-icon="magic"><span data-t="smart"></span></button>
+          <button data-open="profiles" data-tip="profiles" class="subtle" data-icon="bookmark"><span data-t="profiles"></span></button>
+        </div>
+      </div>
+      <div class="row length">
+        <label for="length" data-t="length"></label>
+        <input type="range" min="12" max="64" value="20" id="length">
+        <div class="stepper">
+          <button id="decrease" data-icon="minus" data-tip="decrease"></button>
+          <output for="length" id="lenVal">20</output>
+          <button id="increase" data-icon="plus" data-tip="increase"></button>
+        </div>
+      </div>
+      <div id="passwordOptions">
+        <div class="sets">
+          <label><input id="upper" type="checkbox" checked><b>A–Z</b><span data-t="upper"></span></label>
+          <label><input id="lower" type="checkbox" checked><b>a–z</b><span data-t="lower"></span></label>
+          <label><input id="numbers" type="checkbox" checked><b class="digit">0–9</b><span data-t="numbers"></span></label>
+          <label><input id="symbols" type="checkbox" checked><b class="symbol">!@#</b><span data-t="symbols"></span></label>
+        </div>
+        <label class="switch"><input type="checkbox" id="excludeAmbiguous"><span data-t="exclude"></span><code>O 0 I l 1</code></label>
+        <div id="advanced" class="fields" hidden>
+          <label class="wide"><span data-t="allowed"></span><input type="text" id="customSymbols" maxlength="64" autocomplete="off" spellcheck="false"></label>
+          <label><span data-t="minNumbers"></span><input type="number" id="minNumbers" min="1" max="8"></label>
+          <label><span data-t="minSymbols"></span><input type="number" id="minSymbols" min="1" max="8"></label>
+        </div>
+      </div>
+      <div id="phraseOptions" class="fields" hidden>
+        <label><span data-t="dictionary"></span>
+          <select id="wordList"><option value="en">English</option><option value="ru">Русский</option></select>
+        </label>
+        <label><span data-t="separator"></span>
+          <select id="separator"><option>-</option><option>_</option><option>.</option><option value=" " data-t="space"></option></select>
+        </label>
+        <label><span data-t="case"></span>
+          <select id="caseMode"><option value="title" data-t="first"></option><option value="lower" data-t="lower"></option><option value="upper" data-t="upper"></option></select>
+        </label>
+        <label class="switch"><input type="checkbox" id="phraseNumber"><span data-t="addNumber"></span></label>
+        <label class="switch"><input type="checkbox" id="phraseSymbol"><span data-t="addSymbol"></span></label>
+      </div>
+      <p id="warning" class="note" role="status" hidden></p>
+      <div class="row bottom">
+        <button id="more" aria-controls="advanced" aria-expanded="false"><span data-t="rules"></span><i data-icon="down"></i></button>
+        <button id="batchBtn" data-open="batch" data-icon="layers"><span data-t="batch"></span></button>
+      </div>
+    </section>
+    <footer>
+      <span data-icon="lock"><span data-t="local"></span></span>
+      <button data-open="shortcuts" data-icon="keyboard"><span data-t="keys"></span></button>
+    </footer>
+  </main>
+
+  <dialog id="details">
+    <h2 data-icon="shield"><span data-t="details"></span></h2>
+    <strong id="detailScore"></strong>
+    <p data-t="bitsNote"></p>
+    <ul class="checks" id="policyList"></ul>
+  </dialog>
+  <dialog id="qr">
+    <h2 data-icon="qr"><span data-t="qr"></span></h2>
+    <canvas id="qrCanvas"></canvas>
+    <p data-t="qrWarning"></p>
+  </dialog>
+  <dialog id="smart">
+    <h2 data-icon="magic"><span data-t="smart"></span></h2>
+    <p data-t="smartHelp"></p>
+    <textarea id="ruleText" data-tip="smart" maxlength="300" rows="3" autofocus spellcheck="false"></textarea>
+    <button id="example" class="example"></button>
+    <button id="applyRules" class="primary" data-t="apply"></button>
+  </dialog>
+  <dialog id="batch">
+    <h2 data-icon="layers"><span data-t="batch"></span></h2>
+    <div class="actions">
+      <label><span data-t="quantity"></span><input id="batchCount" type="number" min="2" max="50" value="10"></label>
+      <button id="makeBatch" class="primary" data-t="generate"></button>
+    </div>
+    <div id="batchList" class="items"></div>
+    <button id="copyBatch" data-icon="copy" class="secondary" hidden><span data-t="copyAll"></span></button>
+  </dialog>
+  <dialog id="profiles">
+    <h2 data-icon="bookmark"><span data-t="profiles"></span></h2>
+    <div id="profileList" class="items"></div>
+    <label><span data-t="saveProfile"></span><input id="profileName" maxlength="40" type="text" autocomplete="off"></label>
+    <button id="addProfile" class="primary" data-t="save"></button>
+  </dialog>
+  <dialog id="checker">
+    <h2 data-icon="shield"><span data-t="check"></span></h2>
+    <p data-t="checkHelp"></p>
+    <label><span data-t="password"></span><input type="password" id="testPassword" maxlength="256" autofocus autocomplete="off" spellcheck="false"></label>
+    <strong id="assessment" aria-live="polite"></strong>
+    <ul class="checks" id="indicators"></ul>
+  </dialog>
+  <dialog id="history">
+    <h2 data-icon="history"><span data-t="history"></span></h2>
+    <div id="legacy" class="notice" hidden>
+      <p data-t="oldData"></p>
+      <div class="actions">
+        <button id="moveLegacy" data-t="move" class="secondary"></button>
+        <button id="dropLegacy" data-t="remove"></button>
+      </div>
+    </div>
+    <label><span data-t="storage"></span>
+      <select id="historyMode">
+        <option value="off" data-t="off"></option>
+        <option value="memory" data-t="memory"></option>
+        <option value="vault" data-t="vault"></option>
+      </select>
+    </label>
+    <p data-t="historyNote"></p>
+    <div id="locked" class="stack" hidden>
+      <p data-t="masterHelp"></p>
+      <label><span data-t="master"></span><input type="password" id="master" autocomplete="off" maxlength="256"></label>
+      <label id="confirmLabel"><span data-t="confirmMaster"></span><input type="password" id="confirmMaster" autocomplete="new-password" maxlength="256"></label>
+      <button id="unlock" class="primary"></button>
+      <button id="deleteVault" class="danger" data-t="deleteVault"></button>
+    </div>
+    <div id="entries" class="stack" hidden>
+      <div id="historyList" class="items"></div>
+      <div class="actions">
+        <button id="lock" class="secondary" data-icon="lock"><span data-t="lock"></span></button>
+        <button id="clearHistory" class="danger" data-t="clearHistory"></button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="themes">
+    <h2 data-icon="palette"><span data-t="theme"></span></h2>
+    <div class="theme-grid">
+      <button data-theme="midnight">Midnight</button>
+      <button data-theme="light" data-t="light"></button>
+      <button data-theme="amoled">AMOLED</button>
+      <button data-theme="aurora">Aurora</button>
+    </div>
+  </dialog>
+  <dialog id="preferences">
+    <h2 data-icon="gear"><span data-t="preferences"></span></h2>
+    <label class="switch"><input id="privacy" type="checkbox" checked><span data-t="privacy"></span></label>
+    <label><span data-t="autoClear"></span><input type="number" id="seconds" value="0" min="0" max="300"></label>
+    <p data-t="exportNote"></p>
+    <div class="actions">
+      <button id="export" class="secondary" data-t="export"></button>
+      <button id="import" class="secondary" data-t="import"></button>
+    </div>
+    <textarea id="transfer" maxlength="32000" spellcheck="false" data-tip="json" rows="4" hidden></textarea>
+    <button id="applyJSON" class="primary" data-t="apply" hidden></button>
+    <button id="reset" class="danger" data-t="reset"></button>
+  </dialog>
+  <dialog id="shortcuts">
+    <h2 data-icon="keyboard"><span data-t="keys"></span></h2>
+    <dl>
+      <dt>G</dt><dd data-t="generate"></dd>
+      <dt>C</dt><dd data-t="copy"></dd>
+      <dt>V</dt><dd data-t="toggle"></dd>
+      <dt>H</dt><dd data-t="history"></dd>
+      <dt>?</dt><dd data-t="keys"></dd>
+      <dt>Esc</dt><dd data-t="closeHide"></dd>
+    </dl>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

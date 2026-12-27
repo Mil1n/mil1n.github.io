@@ -1,0 +1,466 @@
+"use strict";
+
+const titles = {
+  home: "Радиостанции", radio: "Моё радио", map: "Радиостанции", search: "Поиск",
+  history: "История", favorites: "Избранное", custom: "Мои станции", queue: "Очередь",
+};
+const emptyMessages = {
+  history: "Здесь появятся станции, которые вы слушали.",
+  favorites: "Нажмите на сердце рядом со станцией, чтобы сохранить её здесь.",
+  queue: "Нажмите «…» на станции и выберите «Добавить в очередь».",
+  custom: "Если знаете прямую ссылку на поток, добавьте его кнопкой «Своя станция».",
+};
+const quickGenres = {
+  "Все": [], "Поп": ["pop", "поп"], "Рок": ["rock", "рок"], "Электроника": ["electro", "dance", "house", "techno", "trance"],
+  "Джаз": ["jazz", "джаз"], "Хип-хоп": ["hip hop", "hip-hop", "rap", "hiphop"], "Чилаут": ["chill", "ambient", "lounge"],
+  "Классика": ["classical", "классик"], "Новости": ["news", "talk", "новости"],
+};
+const presets = {
+  work: ["night", ["jazz", "chill", "ambient"], 64],
+  road: ["day", ["pop", "rock", "dance"], 128],
+  news: ["news", ["news", "talk"], 64],
+  retro: ["retro", ["retro", "oldies", "80s", "90s"], 64],
+  russian: ["day", [], 64],
+  random: ["day", [], 0],
+};
+const isCatalog = () => ["home", "radio", "map", "search"].includes(view);
+const activePlaylist = () => library.playlists[Number(view.split("-")[1])];
+let view = "home", selectedGenre = "Все", preset = "";
+let countries = new Set(starterStations.map(s => s.countrycode));
+let stations = starterStations, visible = [], limit = 36;
+let queryTimer, pending, mapScale = 1;
+let installPrompt;
+const player = new RadioPlayer({
+  onChange: updatePlayer, onPlaying: rememberPlay, onNext: nextStation,
+  onPrevious: previousStation, onMessage: notify,
+});
+player.current = library.history[0] || starterStations[0];
+
+function countryOptions() {
+  const select = $("countrySelect");
+  const code = select.value;
+  select.replaceChildren(new Option("Все страны", ""));
+  [...countries].sort((a, b) => countryName(a).localeCompare(countryName(b), "ru"))
+    .forEach(c => select.add(new Option(countryName(c), c)));
+  select.value = code;
+  highlightMap();
+}
+
+async function loadCountries() {
+  const add = rows => {
+    if (!Array.isArray(rows)) return;
+    for (const country of rows) {
+      const code = country?.iso_3166_1 || country?.countrycode;
+      if (/^[A-Z]{2}$/.test(code)) countries.add(code);
+    }
+    countryOptions();
+  };
+  add(read("countries-cache", {})?.data || []);
+  try {
+    const data = await catalog.request("/countries");
+    add(data);
+    save("countries-cache", { data, savedAt: Date.now() });
+  } catch { /* The starting set and cached countries stay available. */ }
+}
+
+function highlightMap() {
+  $("countryLabel").textContent = countryName($("countrySelect").value) || "Все страны";
+  for (const path of all("#world path")) {
+    path.classList.toggle("available", countries.has(path.dataset.code));
+    path.classList.toggle("selected", path.dataset.code === $("countrySelect").value);
+  }
+}
+
+function loadMap() {
+  if ($("world").childElementCount) return;
+  if (typeof worldPaths === "undefined") {
+    if ($("mapData")) return;
+    const script = document.createElement("script");
+    script.id = "mapData";
+    script.src = "assets/world.js";
+    script.onload = loadMap;
+    script.onerror = () => {
+      script.remove();
+      $("mapTip").textContent = "Не удалось открыть карту. Выберите страну в списке.";
+    };
+    document.head.append(script);
+    return;
+  }
+  for (const [code, d] of Object.entries(worldPaths)) {
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", d);
+    path.dataset.code = code;
+    const title = document.createElementNS(path.namespaceURI, "title");
+    title.textContent = countryName(code);
+    path.append(title);
+    path.onclick = () => {
+      countries.add(code);
+      countryOptions();
+      $("countrySelect").value = code;
+      countryChange();
+    };
+    $("world").append(path);
+  }
+  // City markers for the travel routes, in the same projection as the countries.
+  const cities = [[-122,38], [38,56], [2,49], [0,51.5], [7,47], [16,48], [13,52], [5,52],
+    [-22,64], [-47,-24], [-74,45], [145,-38]];
+  for (const [lon, lat] of cities) {
+    const pin = document.createElementNS($("world").namespaceURI, "circle");
+    pin.setAttribute("class", "pin");
+    pin.setAttribute("cx", (lon + 180) * 5);
+    pin.setAttribute("cy", (85 - lat) * 5);
+    pin.setAttribute("r", 6);
+    $("world").append(pin);
+  }
+  highlightMap();
+}
+
+function scaleMap(scale) {
+  const frame = $("world").parentElement;
+  const x = (frame.scrollLeft + frame.clientWidth / 2) / frame.scrollWidth;
+  const y = (frame.scrollTop + frame.clientHeight / 2) / frame.scrollHeight;
+  mapScale = Math.max(1, Math.min(5, scale));
+  $("world").style.width = `${mapScale * 100}%`;
+  frame.scrollLeft = frame.scrollWidth * x - frame.clientWidth / 2;
+  frame.scrollTop = frame.scrollHeight * y - frame.clientHeight / 2;
+}
+
+function status(message, retry = false) {
+  $("statusLine").textContent = message;
+  $("retry").hidden = !retry;
+}
+
+function fillFilter(id, title, values) {
+  const el = $(id);
+  const old = el.value;
+  const options = [...new Set(values)].sort((a, b) => a.localeCompare(b, "ru"));
+  el.replaceChildren(new Option(title, ""), ...options.map(tag => new Option(tag, tag)));
+  if (options.includes(old)) el.value = old;
+}
+
+function setStations(items) {
+  stations = uniqueStations(items);
+  // Older exports kept favourite IDs separately from station records.
+  const stored = new Set(library.favorites.map(stationId));
+  const recovered = stations.filter(s => favoriteIds.has(stationId(s)) && !stored.has(stationId(s)));
+  if (recovered.length) {
+    library.favorites.push(...recovered);
+    saveFavorites();
+  }
+  fillFilter("genreFilter", "Все жанры", stations.flatMap(s => splitTags(s.tags)));
+  fillFilter("languageFilter", "Все языки", stations.flatMap(s => splitTags(s.language)));
+  renderDirectory();
+}
+
+function refreshCatalog() {
+  clearTimeout(queryTimer);
+  pending?.abort();
+  limit = 36;
+  if (!isCatalog()) return renderDirectory();
+  const controller = new AbortController();
+  pending = controller;
+  const query = $("searchInput").value.trim();
+  const code = $("countrySelect").value;
+  const russian = $("russianGlobal").checked;
+  const params = {};
+  if (query) params.name = query;
+  if (code) params.countrycode = code;
+  if (russian) params.language = "russian";
+  const cacheKey = russian ? "russian" : (code || "world");
+  const cached = catalog.cached(cacheKey);
+  const local = uniqueStations([...starterStations, ...cached, ...(query ? [...library.custom, ...library.favorites] : [])])
+    .filter(s => (!code || s.countrycode === code) &&
+      (!russian || s.language.toLowerCase().includes("russian")) &&
+      (!query || [s.name, s.tags, s.language, locationName(s)].join(" ").toLowerCase().includes(query.toLowerCase())));
+  setStations(local);
+  status("Обновляем каталог…");
+  const load = async () => {
+    try {
+      const remote = await catalog.stations(params, controller.signal);
+      if (controller.signal.aborted) return;
+      if (!query && !code && !russian && !remote.length) throw new Error("Пустой каталог");
+      if (!query) catalog.remember(cacheKey, remote);
+      const starters = local.filter(s => starterStations.includes(s) || query);
+      setStations([...starters, ...remote]);
+      status("Каталог Radio Browser");
+    } catch {
+      if (controller.signal.aborted) return;
+      status(cached.length ? "Каталог недоступен. Используем сохранённые станции." :
+        "Каталог недоступен. Доступны встроенные станции.", true);
+    }
+  };
+  queryTimer = setTimeout(load, query ? 350 : 0);
+}
+
+function filteredStations() {
+  const tags = presets[preset]?.[1] || quickGenres[selectedGenre];
+  const genreTag = $("genreFilter").value;
+  const lang = $("languageFilter").value;
+  const min = Number($("bitrateFilter").value);
+  const list = stations.filter(s => {
+    const genres = splitTags(s.tags);
+    return (!genreTag || genres.includes(genreTag)) &&
+      (!tags.length || tags.some(tag => genres.some(g => g.includes(tag)))) &&
+      (!lang || splitTags(s.language).includes(lang)) && s.bitrate >= min &&
+      (!$("verifiedOnly").checked || s.lastcheckok);
+  });
+  const sort = $("sortSelect").value;
+  const sorts = {
+    votes: (a, b) => (b.votes || 0) - (a.votes || 0),
+    name: (a, b) => a.name.localeCompare(b.name, "ru"),
+    language: (a, b) => a.language.localeCompare(b.language),
+    bitrate: (a, b) => b.bitrate - a.bitrate,
+    stability: (a, b) => Number(!!b.lastcheckok) - Number(!!a.lastcheckok) || (b.votes || 0) - (a.votes || 0),
+  };
+  const ranked = view === "radio" ? recommend(list, library.history, library.favorites) : list;
+  return sorts[sort] ? ranked.sort(sorts[sort]) : ranked;
+}
+
+function libraryControls() {
+  const actions = $("libraryControls");
+  actions.replaceChildren();
+  const add = (symbol, text, click) => actions.append(menuButton(symbol, text, click, "subtle"));
+  if (view === "favorites") {
+    add("download", "Экспорт", exportFavorites);
+    add("upload", "Импорт", importFavorites);
+  } else if (view === "history" || view === "queue") {
+    if (library[view].length) add("trash-2", "Очистить", () => confirmAction("Очистить список?", "Очистить", () => {
+      library[view] = [];
+      save(view, []);
+      renderDirectory();
+    }));
+  } else if (view.startsWith("playlist-")) {
+    add("trash-2", "Удалить", () => confirmAction("Удалить подборку?", "Удалить", () => {
+      library.playlists.splice(library.playlists.indexOf(activePlaylist()), 1);
+      save("playlists", library.playlists);
+      navigate("home");
+    }));
+  } else if (view === "custom") add("plus", "Своя станция", customStation);
+}
+
+function renderDirectory() {
+  const browsing = isCatalog();
+  visible = browsing ? filteredStations() : activePlaylist()?.items || library[view];
+  $("pageTitle").textContent = titles[view] || activePlaylist().name;
+  $("pageNote").hidden = view !== "radio";
+  if (view === "radio") $("pageNote").textContent = library.history.length || library.favorites.length
+    ? "Подобрали по жанрам, языкам и странам из истории и избранного."
+    : "Послушайте пару станций или добавьте их в избранное, чтобы настроить рекомендации.";
+  $("hero").hidden = view !== "home";
+  $("mapPanel").hidden = view !== "map";
+  $("catalogControls").hidden = $("genres").hidden = $("directoryStatus").hidden = !browsing;
+  $("filters").hidden = !browsing || $("advancedModeToggle").getAttribute("aria-expanded") !== "true";
+  for (const el of all("[data-view]")) {
+    if (el !== document.body && el.dataset.view === view) el.setAttribute("aria-current", "page");
+    else el.removeAttribute("aria-current");
+  }
+  all("#genres button").forEach(b => b.setAttribute("aria-pressed", b.textContent === selectedGenre && !preset));
+  all("[data-preset]").forEach(b => b.classList.toggle("on", b.dataset.preset === preset));
+  $("playlists").replaceChildren(...playlistButtons());
+  $("favCount").textContent = library.favorites.length || "";
+  $("queueCount").textContent = library.queue.length || "";
+  libraryControls();
+  $("empty").hidden = !!visible.length;
+  $("empty").textContent = emptyMessages[view] || (browsing ?
+    "Станций нет. Попробуйте другой запрос, страну или жанр." : "Добавляйте станции через меню «…» → «Мои подборки».");
+  $("showMore").hidden = visible.length <= limit;
+  $("stationList").innerHTML = visible.slice(0, limit).map((s, i) => `
+    <li class="station" data-index="${i}">
+      <button class="station-main" data-action="play" aria-label="Слушать ${esc(s.name)}">
+        ${artwork(s, "", true)}
+        <span class="titles"><strong>${esc(s.name)}</strong><small>${esc(summary(s))}</small></span>
+      </button>
+      <button class="round fav" data-action="favorite">${icon("heart")}</button>
+      <button class="round" data-action="more" aria-label="Меню станции ${esc(s.name)}" title="Очередь, подборки и ссылка">${icon("ellipsis")}</button>
+    </li>`).join("");
+  syncCards();
+}
+
+function syncCards() {
+  for (const el of all(".station")) {
+    const id = stationId(visible[el.dataset.index]);
+    const favorite = favoriteIds.has(id);
+    const button = el.querySelector(".fav");
+    button.setAttribute("aria-pressed", favorite);
+    button.title = favorite ? "Убрать из избранного" : "Добавить в избранное";
+    button.setAttribute("aria-label", button.title);
+    el.classList.toggle("failed", player.failed.has(id));
+    el.classList.toggle("active", player.state === "playing" && stationId(player.current) === id);
+  }
+}
+
+function selectStation(index) {
+  const s = view === "queue" ? removeQueue(index) : visible[index];
+  if (stationId(s) === stationId(player.current) && player.active && view !== "queue") player.pause();
+  else tune(s);
+}
+
+function resetFilters() {
+  $("countrySelect").value = $("genreFilter").value = $("languageFilter").value = "";
+  $("bitrateFilter").value = "0";
+  $("sortSelect").value = "default";
+  $("verifiedOnly").checked = $("russianGlobal").checked = false;
+  selectedGenre = "Все";
+  preset = "";
+  highlightMap();
+}
+
+function countryChange() {
+  const code = $("countrySelect").value;
+  resetFilters();
+  $("countrySelect").value = code;
+  highlightMap();
+  refreshCatalog();
+}
+
+function navigate(key) {
+  closeModal();
+  view = key;
+  document.body.dataset.view = key;
+  if (key !== "search") $("searchInput").value = "";
+  resetFilters();
+  if (key === "map") loadMap();
+  refreshCatalog();
+  window.scrollTo(0, 0);
+  if (key === "search") $("searchInput").focus();
+}
+
+function mobileMenu() {
+  const links = [["sparkles", "radio"], ["earth", "map"], ["list-music", "queue"], ["radio", "custom"]]
+    .map(([symbol, key]) => menuButton(symbol, titles[key], () => navigate(key)));
+  openModal("Ещё", [
+    ...links,
+    menuButton("radar", player.mode === "scan" ? "Остановить сканер" : "Сканер эфира", () => startMode("scan")),
+    menuButton("circle-plus", "Создать подборку", () => createPlaylist()),
+    ...playlistButtons(),
+    ...(installPrompt ? [menuButton("download", "Установить", install)] : []),
+  ]);
+}
+
+function install() {
+  if (!installPrompt) return;
+  closeModal();
+  installPrompt.prompt();
+  installPrompt = null;
+  $("installBtn").hidden = true;
+}
+
+all("button[data-view]").forEach(b => { b.onclick = () => navigate(b.dataset.view); });
+$("stationList").onclick = event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  const i = Number(button.closest("li").dataset.index);
+  if (button.dataset.action === "favorite") toggleFavorite(visible[i]);
+  if (button.dataset.action === "more") stationMenu(visible[i], i);
+  if (button.dataset.action === "play") selectStation(i);
+};
+
+$("searchInput").oninput = () => {
+  if (view !== "search") navigate("search");
+  else refreshCatalog();
+};
+$("countrySelect").onchange = countryChange;
+$("russianGlobal").onchange = () => {
+  $("countrySelect").value = "";
+  preset = "";
+  highlightMap();
+  refreshCatalog();
+};
+$("advancedModeToggle").onclick = () => {
+  const expanded = $("filters").hidden;
+  $("filters").hidden = !expanded;
+  $("advancedModeToggle").setAttribute("aria-expanded", expanded);
+  save("advanced-mode", expanded);
+};
+$("resetFilters").onclick = () => { resetFilters(); refreshCatalog(); };
+for (const id of ["genreFilter", "languageFilter", "bitrateFilter", "verifiedOnly", "sortSelect"]) {
+  $(id).onchange = () => {
+    if (id === "genreFilter") {
+      selectedGenre = "Все";
+      preset = "";
+    }
+    limit = 36;
+    renderDirectory();
+  };
+}
+for (const label of Object.keys(quickGenres)) {
+  const button = document.createElement("button");
+  button.textContent = label;
+  button.onclick = () => {
+    limit = 36;
+    selectedGenre = label;
+    $("genreFilter").value = "";
+    preset = "";
+    renderDirectory();
+  };
+  $("genres").append(button);
+}
+all("[data-preset]").forEach(button => {
+  button.onclick = () => {
+    resetFilters();
+    preset = button.dataset.preset;
+    hostMode = presets[preset][0];
+    updateHost(player.current);
+    $("bitrateFilter").value = presets[preset][2];
+    if (preset === "russian") $("russianGlobal").checked = true;
+    if (preset === "random") $("countrySelect").value = random([...countries]);
+    highlightMap();
+    refreshCatalog();
+  };
+});
+$("zoomIn").onclick = () => scaleMap(mapScale + 1);
+$("zoomOut").onclick = () => scaleMap(mapScale - 1);
+$("zoomReset").onclick = () => scaleMap(1);
+$("retry").onclick = () => { loadCountries(); refreshCatalog(); };
+$("showMore").onclick = () => { limit += 36; renderDirectory(); };
+$("addStation").onclick = customStation;
+$("newPlaylist").onclick = () => createPlaylist();
+$("settingsBtn").onclick = settingsMenu;
+$("menuBtn").onclick = mobileMenu;
+$("playPauseBtn").onclick = togglePlayback;
+$("prevStation").onclick = previousStation;
+$("nextStation").onclick = () => nextStation();
+$("shuffleStation").onclick = shuffleStation;
+$("timerBtn").onclick = timerMenu;
+$("muteBtn").onclick = () => player.setVolume(player.volume, !player.muted);
+$("volumeControl").oninput = e => player.setVolume(e.target.value / 100);
+$("expandPlayer").onclick = fullPlayer;
+$("currentFav").onclick = () => toggleFavorite(player.current);
+$("shareBtn").onclick = () => shareStation(player.current);
+$("scanBtn").onclick = () => startMode("scan");
+$("travelBtn").onclick = () => startMode("travel");
+$("stay").onclick = () => player.setMode("");
+$("modeLabel").onclick = () => {
+  if (player.mode === "travel") navigate("home");
+  else fullPlayer();
+};
+$("installBtn").onclick = install;
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  installPrompt = event;
+  $("installBtn").hidden = false;
+});
+window.addEventListener("keydown", event => {
+  if ($("modal").open || event.altKey || event.ctrlKey || event.metaKey ||
+      ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+  if (event.key === " " && document.activeElement.tagName !== "BUTTON") {
+    event.preventDefault();
+    togglePlayback();
+  }
+  if (event.code === "KeyN") nextStation();
+  if (event.key === "/") {
+    event.preventDefault();
+    navigate("search");
+  }
+});
+window.addEventListener("hashchange", readSharedStation);
+document.documentElement.dataset.theme = read("theme", "night");
+$("advancedModeToggle").setAttribute("aria-expanded", !!read("advanced-mode", false));
+navigate("home");
+updatePlayer();
+readSharedStation();
+loadCountries();
+setInterval(updateTimers, 1000);
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+}

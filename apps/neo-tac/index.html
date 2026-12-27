@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>NeoTac · Крестики-нолики</title>
+  <meta name="theme-color" content="#09091c">
+  <meta name="description" content="NeoTac — крестики-нолики с друзьями и ИИ. Девять игровых режимов, задачи дня и разбор партий.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="game-core.js"></script>
+  <script defer src="src/rules.js"></script>
+  <script defer src="src/coach.js"></script>
+  <script defer src="src/profile.js"></script>
+  <script defer src="src/locale.js"></script>
+  <script defer src="src/art.js"></script>
+  <script defer src="src/online.js"></script>
+  <script defer src="src/arena.js"></script>
+  <script defer src="src/menus.js"></script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <div class="universe" aria-hidden="true"><div class="stars"></div><div class="horizon"></div></div>
+  <header><div class="bar" id="bar"></div></header>
+  <main>
+    <aside id="modes" class="panel"></aside>
+    <section class="arena">
+      <div id="quick"></div>
+      <div id="score"></div>
+      <div id="status" role="status"></div>
+      <div id="board" role="group"></div>
+      <div id="controls"></div>
+    </section>
+    <aside id="options"></aside>
+  </main>
+  <dialog id="dialog" aria-labelledby="modal-heading"></dialog>
+  <div id="toast" role="status"></div>
+  <div id="particles" aria-hidden="true"></div>
+  <noscript>Для игры включите JavaScript. Enable JavaScript to play NeoTac.</noscript>
+</body>
+</html>

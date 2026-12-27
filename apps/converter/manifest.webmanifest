@@ -1,0 +1,13 @@
+{
+  "name": "Global Converter",
+  "short_name": "Converter",
+  "description": "Currency, crypto and unit converter with offline fallback.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#6246ee",
+  "theme_color": "#6246ee",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

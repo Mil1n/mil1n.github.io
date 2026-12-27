@@ -1,0 +1,3 @@
+Source: https://github.com/Mil1n/Guess-The-Number-Game/tree/ab47d87c4d9801c8d2796d1f8d72dff97aa6de06
+Snapshot: ab47d87c4d9801c8d2796d1f8d72dff97aa6de06
+Original licenses and notices are retained.

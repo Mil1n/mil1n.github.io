@@ -1,0 +1,3 @@
+Source: https://github.com/Mil1n/Calculator/tree/475f242b86ce85ec32bc08244394ff9589b3ed93
+Snapshot: 475f242b86ce85ec32bc08244394ff9589b3ed93
+Original licenses and notices are retained.

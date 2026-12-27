@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ru" data-theme="neon">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#10101b" />
+    <meta name="description" content="Угадай число по подсказкам, обыграй друга или отдай ход роботу. Восемь режимов, ежедневное задание и личные рекорды." />
+    <title>Guess The Number — Угадай число</title>
+    <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+    <link rel="apple-touch-icon" href="assets/icon-192.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar wrap">
+      <div class="brand"><img src="assets/logo.svg" width="38" height="38" alt="" />Guess The <span>Number</span></div>
+      <nav aria-label="Профиль и настройки">
+        <button id="statsButton" aria-label="Статистика" title="Статистика"><i data-icon="chart"></i><span>Статистика</span></button>
+        <button id="badgesButton" aria-label="Достижения" title="Достижения"><i data-icon="trophy"></i><span>Достижения</span></button>
+        <button id="levelButton" aria-label="Уровень и опыт">
+          <i data-icon="bolt"></i><span id="level"></span><span class="meter"><span id="xp"></span></span>
+        </button>
+        <button id="sound" class="square" aria-label="Звук"><i data-icon="volume"></i></button>
+        <button id="settingsButton" class="square" title="Настройки" aria-label="Настройки"><i data-icon="settings"></i></button>
+      </nav>
+    </header>
+
+    <main class="wrap layout">
+      <section id="game" class="card">
+        <div class="scene">
+          <div class="sky"></div>
+          <div class="robot"><img src="assets/robot.svg" alt="" /><span aria-hidden="true">?</span></div>
+          <div class="game-options">
+            <button id="modeButton" title="Выбрать режим"><i data-icon="gamepad"></i><span id="modeLabel"></span></button>
+            <button id="configButton"><span id="difficultyLabel"></span><i data-icon="down"></i></button>
+          </div>
+          <h1 id="game-title">Угадай число</h1>
+          <p id="intro"></p>
+        </div>
+
+        <div class="play">
+          <div class="row metrics">
+            <span><i data-icon="target"></i>Попытки <strong id="attemptsLabel"></strong></span>
+            <span id="modeStatus"></span>
+          </div>
+
+          <div id="scale">
+            <div class="track"><div id="selection"></div><div id="marker" hidden></div></div>
+            <input id="ruler" type="range" min="1" max="100" aria-label="Выбери число на шкале" />
+            <div id="ticks" aria-hidden="true"></div>
+          </div>
+          <div id="rangeLabel" class="sr-only"></div>
+
+          <form id="guessForm" novalidate>
+            <label class="number-field">
+              <i data-icon="hash"></i>
+              <input id="guessInput" type="number" step="1" inputmode="numeric" required
+                placeholder="Введи число" autocomplete="off" aria-label="Твой ход" aria-describedby="rangeLabel message" />
+            </label>
+            <button class="primary" type="submit">Проверить <i data-icon="enter"></i></button>
+          </form>
+          <button class="primary wide" id="startTimer" hidden><i data-icon="timer"></i>Начать · 30 секунд</button>
+          <div id="reverse" hidden>
+            <p aria-live="polite">Моя догадка <strong id="computerGuess"></strong></p>
+            <div class="row">
+              <button data-answer="-1" class="secondary">Меньше</button>
+              <button data-answer="0" class="primary">Угадал!</button>
+              <button data-answer="1" class="secondary">Больше</button>
+            </div>
+          </div>
+          <button id="showResult" class="primary wide" hidden>Итоги раунда <i data-icon="arrow"></i></button>
+
+          <div class="feedback" role="status">
+            <i id="hintIcon" data-icon="bulb"></i>
+            <div id="message"></div>
+            <div id="heat" aria-hidden="true" hidden><b></b><b></b><b></b><b></b><b></b></div>
+          </div>
+          <div class="row actions">
+            <button id="newGameButton" title="Alt + N"><i data-icon="restart"></i><span>Заново</span></button>
+            <button id="giveUpButton"><i data-icon="flag"></i>Сдаться</button>
+          </div>
+        </div>
+      </section>
+
+      <aside>
+        <section class="card daily">
+          <img src="assets/chest.svg" alt="" />
+          <div class="row">
+            <h2>Число дня</h2>
+            <button id="calendarButton" title="Календарь побед" aria-label="Календарь побед"><i data-icon="calendar"></i></button>
+          </div>
+          <p id="dailyNote">1–100 · 6 попыток</p>
+          <button id="dailyButton" title="Alt + D"><span>Играть</span><i data-icon="arrow"></i></button>
+        </section>
+
+        <section class="card modes" id="modes">
+          <div class="row">
+            <h2>Режимы игры</h2>
+            <button class="square" id="rangeButton" title="Диапазон и сложность" aria-label="Диапазон и сложность"><i data-icon="sliders"></i></button>
+          </div>
+          <div id="modeList">
+            <button data-mode="classic"><i data-icon="gamepad"></i>Классика</button>
+            <button data-mode="timed"><i data-icon="timer"></i>На время<small>30 сек</small></button>
+            <button data-mode="survival"><i data-icon="heart"></i>Выживание<small>3 жизни</small></button>
+            <button data-mode="reverse"><i data-icon="bot"></i>Наоборот</button>
+            <button data-mode="duel"><i data-icon="swords"></i>Дуэль<small>2 игрока</small></button>
+            <button data-mode="endless"><i data-icon="infinity"></i>Бесконечность</button>
+            <button data-mode="chaos"><i data-icon="shuffle"></i>Хаос</button>
+          </div>
+        </section>
+      </aside>
+
+      <section class="card history">
+        <h2><i data-icon="history"></i>История ходов <small id="count">0</small></h2>
+        <p id="emptyHistory">Здесь появятся твои попытки</p>
+        <ol id="historyList" reversed></ol>
+      </section>
+    </main>
+
+    <footer class="wrap row">
+      <span><kbd>Enter</kbd> Проверить <kbd>Esc</kbd> Очистить <kbd>Alt</kbd> + <kbd>N</kbd> Заново</span>
+      <span id="offlineStatus">Guess The Number · 2.0</span>
+    </footer>
+    <p id="storageWarning" role="alert" hidden>Браузер блокирует сохранение. Прогресс доступен только на этой странице.</p>
+
+    <dialog id="config">
+      <h2>Настройка игры</h2>
+      <form id="rangeForm">
+        <label id="difficultyField">Сложность
+          <select id="difficultySelect">
+            <option value="easy">Лёгкий</option>
+            <option value="normal">Обычный</option>
+            <option value="hard">Сложный</option>
+            <option value="expert">Эксперт</option>
+          </select>
+        </label>
+        <div class="row">
+          <label>От<input id="minInput" type="number" required step="1" /></label>
+          <label>До<input id="maxInput" type="number" required step="1" /></label>
+        </div>
+        <p class="muted" id="difficultyHint"></p>
+        <button class="primary wide">Новая игра</button>
+      </form>
+    </dialog>
+    <dialog id="settings">
+      <h2>Настройки</h2>
+      <h3>Тема оформления</h3>
+      <div id="themes"></div>
+      <button id="audioOption" class="secondary wide"></button>
+      <p class="muted">Уровень растёт каждые 100 XP. За победу в одиночном раунде даём 25 XP, за «Число дня» — 50 XP.</p>
+      <p id="installHelp" class="muted">Чтобы установить игру, выбери в меню браузера «Установить приложение» или «На экран Домой».</p>
+      <button id="install" class="primary wide" hidden>Установить игру</button>
+    </dialog>
+    <dialog id="badges">
+      <h2>Достижения</h2>
+      <div id="progress"></div>
+      <div id="awards"></div>
+    </dialog>
+    <dialog id="stats">
+      <h2>Статистика</h2>
+      <dl id="numbers"></dl>
+      <h3>Личные рекорды</h3>
+      <table>
+        <thead><tr><th>Диапазон</th><th>Режим</th><th>Ходы</th></tr></thead>
+        <tbody id="recordsTableBody"></tbody>
+      </table>
+      <p class="muted">Здесь учитываются завершённые одиночные раунды. Дуэль и игра с роботом идут вне зачёта.</p>
+    </dialog>
+    <dialog id="calendar">
+      <h2>Число дня</h2>
+      <p class="muted">Одно число для всех. Новое задание в 00:00 UTC. Подсказки показывают только температуру.</p>
+      <div class="row">
+        <button class="square" id="prev" aria-label="Предыдущий месяц"><i data-icon="back"></i></button>
+        <strong id="month"></strong>
+        <button class="square" id="next" aria-label="Следующий месяц"><i data-icon="arrow"></i></button>
+      </div>
+      <div id="days"></div>
+      <p id="dailyStreak"></p>
+      <button class="primary wide" id="openDaily">К заданию</button>
+    </dialog>
+    <dialog id="result">
+      <div id="resultIcon"></div>
+      <h2 id="outcome"></h2>
+      <p id="summary"></p>
+      <div id="rewards"></div>
+      <button class="primary wide" id="again"></button>
+      <button id="share" class="secondary wide" hidden><i data-icon="share"></i>Поделиться результатом</button>
+      <textarea id="shareFallback" aria-label="Текст для копирования" readonly hidden></textarea>
+      <p id="shareStatus" role="status"></p>
+    </dialog>
+    <div id="confetti" aria-hidden="true"></div>
+    <script src="icons.js"></script>
+    <script src="game-core.js"></script>
+    <script src="profile.js"></script>
+    <script src="script.js"></script>
+    <script src="panels.js"></script>
+  </body>
+</html>

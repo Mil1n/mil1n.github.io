@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#079888">
+    <meta name="description" content="Калькулятор индекса массы тела с историей измерений, графиком и отчётами. Работает без регистрации и офлайн.">
+    <meta property="og:title" content="BMI Calculator">
+    <meta property="og:type" content="website">
+    <title>Калькулятор ИМТ · BMI Calculator</title>
+    <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="assets/icon-192.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="preload" href="assets/manrope.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="src/styles.css">
+  </head>
+  <body id="calculator">
+    <header>
+      <div class="container topbar">
+        <a class="brand" href="#calculator"><img src="assets/logo.svg" width="38" height="38" alt="">BMI Calculator</a>
+        <nav>
+          <a href="#calculator" data-i18n="calculator"></a>
+          <a href="#history" data-i18n="history"></a>
+          <button data-about data-i18n="about"></button>
+        </nav>
+        <div class="settings">
+          <label class="language">
+            <svg><use href="assets/icons.svg#globe"/></svg>
+            <span id="lang-code">RU</span>
+            <svg><use href="assets/icons.svg#chevron"/></svg>
+            <select id="lang" data-label="language">
+              <option value="ru">Русский</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+          <div class="segment themes" role="group" data-label="theme">
+            <button data-theme-choice="system" data-label="system"><svg><use href="assets/icons.svg#system"/></svg></button>
+            <button data-theme-choice="light" data-label="light"><svg><use href="assets/icons.svg#sun"/></svg></button>
+            <button data-theme-choice="dark" data-label="dark"><svg><use href="assets/icons.svg#moon"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main class="container">
+      <noscript>Для расчёта ИМТ включите JavaScript. Enable JavaScript to calculate BMI.</noscript>
+      <section class="intro">
+        <div>
+          <h1 data-i18n="title"></h1>
+          <p data-i18n="subtitle"></p>
+        </div>
+        <img src="assets/trail.svg" alt="" width="620" height="180">
+      </section>
+
+      <div class="workspace">
+        <form class="card" data-bmi-form novalidate>
+          <div class="heading">
+            <h2><svg><use href="assets/icons.svg#user"/></svg><span data-i18n="data"></span></h2>
+            <button class="link" type="reset" data-reset-form><svg><use href="assets/icons.svg#reset"/></svg><span data-i18n="reset"></span></button>
+          </div>
+          <div class="segment units" role="group" data-label="units">
+            <button type="button" data-units="metric" data-i18n="metric"></button>
+            <button type="button" data-units="imperial" data-i18n="imperial"></button>
+          </div>
+          <div class="fields">
+            <div class="field">
+              <label for="height" data-i18n="height"></label>
+              <div class="heights">
+                <div class="control">
+                  <input id="height" name="height" inputmode="decimal" placeholder="175" required aria-describedby="height-help">
+                  <span id="height-unit"></span>
+                </div>
+                <div class="control" id="extra-height" hidden>
+                  <input id="inches" name="inches" inputmode="decimal" placeholder="9" data-label="inches">
+                  <span>in</span>
+                </div>
+              </div>
+              <span class="sr-only" id="height-help"></span>
+            </div>
+            <div class="field">
+              <label for="weight" data-i18n="weight"></label>
+              <div class="control">
+                <input id="weight" name="weight" inputmode="decimal" placeholder="68" required aria-describedby="weight-unit">
+                <span id="weight-unit"></span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="age"><span data-i18n="age"></span> <small data-i18n="optional"></small></label>
+              <div class="control">
+                <input id="age" name="age" inputmode="numeric" placeholder="18+" aria-describedby="age-help">
+                <span data-i18n="years"></span>
+              </div>
+              <span class="sr-only" id="age-help" data-i18n="ageHelp"></span>
+            </div>
+            <div class="field">
+              <label for="gender"><span data-i18n="gender"></span> <small data-i18n="optional"></small></label>
+              <div class="control">
+                <select id="gender" name="gender">
+                  <option value="" data-i18n="none"></option>
+                  <option value="female" data-i18n="female"></option>
+                  <option value="male" data-i18n="male"></option>
+                </select>
+                <svg><use href="assets/icons.svg#chevron"/></svg>
+              </div>
+            </div>
+          </div>
+          <details id="extras">
+            <summary><svg><use href="assets/icons.svg#sliders"/></svg><span data-i18n="more"></span><svg><use href="assets/icons.svg#chevron"/></svg></summary>
+            <div class="fields">
+              <div class="field">
+                <label for="goal" data-i18n="goal"></label>
+                <div class="control">
+                  <select id="goal" name="goal">
+                    <option value="" data-i18n="none"></option>
+                    <option value="maintain" data-i18n="maintain"></option>
+                    <option value="gain" data-i18n="gain"></option>
+                    <option value="lose" data-i18n="lose"></option>
+                    <option value="learn" data-i18n="learn"></option>
+                  </select>
+                  <svg><use href="assets/icons.svg#chevron"/></svg>
+                </div>
+              </div>
+              <div class="field">
+                <label for="activity" data-i18n="activity"></label>
+                <div class="control">
+                  <select id="activity" name="activity">
+                    <option value="" data-i18n="none"></option>
+                    <option value="low" data-i18n="low"></option>
+                    <option value="medium" data-i18n="medium"></option>
+                    <option value="high" data-i18n="high"></option>
+                  </select>
+                  <svg><use href="assets/icons.svg#chevron"/></svg>
+                </div>
+              </div>
+            </div>
+          </details>
+          <p class="error" id="error" role="alert"></p>
+          <button class="primary" type="submit"><span data-i18n="calculate"></span><svg><use href="assets/icons.svg#arrow"/></svg></button>
+        </form>
+
+        <section class="card result" data-result-panel aria-labelledby="result-title">
+          <div class="heading">
+            <h2><svg><use href="assets/icons.svg#pulse"/></svg><span id="result-title" data-i18n="result"></span></h2>
+            <button class="link" data-about data-label="about"><svg><use href="assets/icons.svg#info"/></svg></button>
+            <button class="link accent" id="pdf" hidden><svg><use href="assets/icons.svg#download"/></svg><span>PDF</span></button>
+          </div>
+          <div data-result-content aria-live="polite" tabindex="-1"></div>
+        </section>
+      </div>
+
+      <section class="card" id="guidance" hidden>
+        <h2><svg><use href="assets/icons.svg#book"/></svg><span data-i18n="interpret"></span></h2>
+        <div id="advice"></div>
+      </section>
+      <section class="card" id="history" aria-labelledby="history-title">
+        <div class="heading">
+          <h2><svg><use href="assets/icons.svg#history"/></svg><span id="history-title" data-i18n="measurements"></span></h2>
+          <div class="segment periods" role="group" data-label="period">
+            <button data-period="week" data-i18n="week"></button>
+            <button data-period="month" data-i18n="month"></button>
+            <button data-period="year" data-i18n="year"></button>
+            <button data-period="all" data-i18n="all"></button>
+          </div>
+        </div>
+        <p id="storage-warning" role="status" hidden data-i18n="memory"></p>
+        <div id="history-content" aria-live="polite"></div>
+        <div class="history-actions">
+          <button class="link accent" data-export-history><svg><use href="assets/icons.svg#download"/></svg><span data-i18n="csv"></span></button>
+          <button class="link" data-clear-history><svg><use href="assets/icons.svg#trash"/></svg><span data-i18n="clear"></span></button>
+        </div>
+      </section>
+    </main>
+    <footer class="container">
+      <span><svg><use href="assets/icons.svg#lock"/></svg><span data-i18n="private"></span></span>
+      <button class="link" data-about data-i18n="about"></button>
+      <button class="link accent" id="install"><svg><use href="assets/icons.svg#download"/></svg><span data-i18n="install"></span></button>
+    </footer>
+    <dialog aria-labelledby="dialog-title">
+      <div class="heading">
+        <h2 id="dialog-title"></h2>
+        <button class="link" data-label="close" autofocus><svg><use href="assets/icons.svg#close"/></svg></button>
+      </div>
+      <div id="dialog-copy"></div>
+    </dialog>
+    <script src="src/advice.js"></script>
+    <script src="src/bmi.js"></script>
+    <script src="src/history.js"></script>
+    <script src="src/locale.js"></script>
+    <script src="src/report.js"></script>
+    <script src="src/views.js"></script>
+    <script src="src/app.js"></script>
+  </body>
+</html>

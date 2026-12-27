@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6746ed">
+  <title>Calculator · Калькулятор, графики и блокнот</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <a class="brand" href="#calculator"><img src="icon.svg" width="36" height="36" alt="">Calculator<span>2.0</span></a>
+      <nav aria-label="Инструменты">
+        <a href="#calculator"><i data-icon="calculator"></i>Калькулятор</a>
+        <a href="#graph"><i data-icon="wave"></i>График</a>
+        <a href="#notebook"><i data-icon="book"></i>Блокнот</a>
+        <a href="#finance"><i data-icon="wallet"></i>Финансы</a>
+      </nav>
+      <div class="toolbar">
+        <button data-panel="history" aria-label="История и избранное"><i data-icon="history"></i><span>История</span></button>
+        <div class="divider"></div>
+        <button id="themeBtn" aria-label="Сменить тему"><i data-icon="moon"></i></button>
+        <button data-panel="settings" aria-label="Настройки"><i data-icon="settings"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="calculator" class="dashboard" data-view>
+      <section class="panel calc-panel" aria-label="Калькулятор">
+        <div class="row heading">
+          <div class="switch" id="mode" role="group" aria-label="Клавиатура">
+            <button data-mode="basic">Обычный</button>
+            <button data-mode="scientific">Инженерный</button>
+          </div>
+          <div class="row tools">
+            <label class="angle">
+              <select id="angleMode" aria-label="Режим углов">
+                <option value="rad">RAD</option><option value="deg">DEG</option>
+              </select>
+              <i data-icon="down"></i>
+            </label>
+            <button id="shareBtn" aria-label="Скопировать ссылку"><i data-icon="share"></i></button>
+            <button data-panel="export" aria-label="Экспорт и сохранение"><i data-icon="more"></i></button>
+          </div>
+        </div>
+
+        <div class="display">
+          <div class="expression">
+            <input id="expr" placeholder="Введите выражение" aria-label="Выражение" maxlength="4096" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+            <div id="preview" aria-hidden="true"></div>
+          </div>
+          <div class="row output">
+            <div class="row tools">
+              <button id="favoriteBtn" aria-label="В избранное" aria-pressed="false"><i data-icon="star"></i></button>
+              <button id="copyResultBtn" aria-label="Копировать результат"><i data-icon="copy"></i></button>
+            </div>
+            <output id="result" for="expr">0</output>
+          </div>
+        </div>
+        <div id="error" class="error" role="alert"></div>
+
+        <div id="sciButtons" class="keys" hidden></div>
+        <div class="keys" id="calcButtons">
+          <button data-k="AC" id="clearBtn" aria-label="Очистить">AC</button>
+          <button data-k="(" class="fn">(</button>
+          <button data-k=")" class="fn">)</button>
+          <button data-k="⌫" class="fn" aria-label="Удалить символ"><i data-icon="erase"></i></button>
+          <button data-k="/" class="op" aria-label="Разделить">÷</button>
+
+          <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+          <button data-k="%" class="fn">%</button>
+          <button data-k="*" class="op" aria-label="Умножить">×</button>
+
+          <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+          <button data-k="√(" class="fn" aria-label="Квадратный корень">√</button>
+          <button data-k="-" class="op" aria-label="Вычесть">−</button>
+
+          <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+          <button data-k="^2" class="fn" aria-label="В квадрат">x²</button>
+          <button data-k="+" class="op" aria-label="Прибавить">+</button>
+
+          <button data-k="0">0</button>
+          <button data-k="," id="decimal">,</button>
+          <button data-k="π">π</button>
+          <button data-k="=" id="evalBtn" aria-label="Рассчитать">=</button>
+        </div>
+        <div class="row actions">
+          <button id="stepsBtn" aria-expanded="false" aria-controls="explain"><i data-icon="list"></i>Ход решения<i data-icon="down"></i></button>
+          <button data-panel="variables"><i data-icon="braces"></i>Переменные<span id="varCount"></span></button>
+        </div>
+        <section id="explain" hidden aria-label="Ход решения"></section>
+      </section>
+      <aside>
+        <section class="panel graph-panel" id="miniGraph">
+          <div class="heading row">
+            <h2><i data-icon="wave"></i>График</h2>
+            <a href="#graph" aria-label="Развернуть график" class="icon"><i data-icon="expand"></i></a>
+          </div>
+          <div id="miniPlot" class="plot"></div>
+          <a class="formula row" href="#graph"><b class="dot"></b><span id="miniFormula"></span><i data-icon="edit"></i></a>
+        </section>
+        <section class="panel templates-panel">
+          <div class="heading row">
+            <h2><i data-icon="grid"></i>Шаблоны</h2>
+            <button data-panel="templates" class="link">Все<i data-icon="arrow"></i></button>
+          </div>
+          <div id="quickTemplates"></div>
+        </section>
+      </aside>
+    </div>
+
+    <section class="panel page" id="graph" data-view hidden>
+      <div class="heading row">
+        <h1><i data-icon="wave"></i>График функции</h1>
+        <div class="row tools">
+          <button id="zoomOut" aria-label="Отдалить"><i data-icon="minus"></i></button>
+          <button id="zoomIn" aria-label="Приблизить"><i data-icon="plus"></i></button>
+          <button id="fit" aria-label="Сбросить масштаб"><i data-icon="fit"></i></button>
+        </div>
+      </div>
+      <div class="plot" id="mainPlot"></div>
+      <form class="row" id="graphForm">
+        <label for="function"><b class="dot"></b> y = </label>
+        <input id="function" autocomplete="off" spellcheck="false" maxlength="512" required placeholder="x^2 + 2x">
+        <button type="submit" class="primary">Построить</button>
+      </form>
+      <p class="error" id="plotError" role="alert"></p>
+      <div class="row wrap" id="graphExamples">
+        <button>sin(x)</button><button>x² + 2x</button><button>√x</button><button>1/x</button><button>cos(x) * x</button>
+      </div>
+      <p class="hint">Перетаскивайте график для сдвига. Наведите указатель или коснитесь графика, чтобы узнать координаты.</p>
+    </section>
+
+    <section class="panel page" id="notebook" data-view hidden>
+      <div class="heading row">
+        <h1><i data-icon="book"></i>Блокнот</h1>
+        <button id="loadExample" class="link">Добавить пример</button>
+      </div>
+      <p class="hint">Задайте значение (a = 150) и используйте его ниже (a * 2). ans — последний числовой результат. Изменения сохраняются в этом браузере.</p>
+      <div id="lines"></div>
+      <button id="newLine" class="primary"><i data-icon="plus"></i>Новая строка</button>
+    </section>
+
+    <section class="panel page" id="finance" data-view hidden>
+      <h1><i data-icon="wallet"></i>Финансы</h1>
+      <div class="switch" id="finModes" role="group" aria-label="Расчёт">
+        <button data-kind="loan">Кредит</button>
+        <button data-kind="deposit">Вклад</button>
+        <button data-kind="vat">НДС</button>
+      </div>
+      <form id="finForm">
+        <h2 id="finTitle"></h2>
+        <div class="fields">
+          <label><span id="amountLabel"></span><input id="amount" type="number" step="any" min="0.01" required></label>
+          <label><span id="rateLabel"></span><input id="rate" type="number" min="0" step="any" required></label>
+          <label id="termLabel">Срок, мес.<input id="months" type="number" min="1" step="1" required></label>
+        </div>
+        <button class="primary">Рассчитать</button>
+      </form>
+      <div id="finResult" aria-live="polite"></div>
+    </section>
+    <footer class="row">
+      <span id="offline" hidden><b></b>Доступно офлайн</span>
+      <button data-panel="help"><i data-icon="keyboard"></i>Ввод и горячие клавиши</button>
+    </footer>
+  </main>
+
+  <dialog id="drawer" aria-labelledby="panelTitle">
+    <div class="heading row">
+      <h2 id="panelTitle"></h2>
+      <button id="close" aria-label="Закрыть"><i data-icon="close"></i></button>
+    </div>
+    <section id="historyPanel" hidden>
+      <div class="switch">
+        <button id="recentTab">История</button>
+        <button id="favoritesTab"><i data-icon="star"></i>Избранное</button>
+      </div>
+      <input id="historySearch" type="search" placeholder="Поиск по записям" aria-label="Поиск по записям">
+      <div id="history"></div>
+      <div class="row wrap" id="historyTools">
+        <button id="exportBtn">CSV</button><button id="exportJsonBtn">JSON</button>
+        <button id="clearHistoryBtn">Очистить историю</button>
+      </div>
+    </section>
+    <section id="templatesPanel" hidden>
+      <button class="primary" id="newTemplate"><i data-icon="plus"></i>Новый шаблон</button>
+      <div id="templates"></div>
+      <div class="row wrap">
+        <button id="exportTemplatesBtn">Экспорт JSON</button>
+        <button id="importTemplatesBtn">Импорт JSON</button>
+        <input type="file" id="importTemplatesFile" hidden accept=".json,application/json">
+      </div>
+    </section>
+    <section id="editPanel" hidden>
+      <form id="templateForm">
+        <label>Название<input id="templateName" placeholder="Цена со скидкой" required></label>
+        <label>Формула<input id="templateExpr" placeholder="{цена} - {скидка}% от {цена}" maxlength="4096" required></label>
+        <p class="hint">Обведите параметры фигурными скобками, например {цена}. Для повторяющегося параметра будет одно поле.</p>
+        <label>Категория<select id="templateCategory"><option>Мои</option><option>Финансы</option><option>Быт</option><option>Учёба</option><option>Единицы</option></select></label>
+        <button class="primary">Сохранить</button>
+      </form>
+    </section>
+    <section id="fillPanel" hidden>
+      <p id="templateFormula" class="hint"></p>
+      <form id="fillForm"><div id="params"></div><button class="primary">Рассчитать</button></form>
+    </section>
+    <section id="variablesPanel" hidden>
+      <p class="hint">Введите a = 150 в калькуляторе или задайте значение здесь. Имена доступны в формулах, графиках и блокноте. Имя x оставлено для уравнений и графиков.</p>
+      <form id="variableForm">
+        <label>Имя<input id="varName" placeholder="a" maxlength="40" required></label>
+        <label>Значение или выражение<input id="varValue" placeholder="150" required></label>
+        <button class="primary">Сохранить</button>
+      </form>
+      <div id="variables"></div>
+    </section>
+    <section id="settingsPanel" hidden>
+      <label>Оформление<select id="theme"><option value="light">Светлая</option><option value="dark">Тёмная</option><option value="amoled">AMOLED</option></select></label>
+      <label>Формат чисел<select id="locale"><option value="ru-RU">Русский · 1 234,56</option><option value="en-US">English · 1,234.56</option></select></label>
+      <label>Углы<select id="angles"><option value="rad">Радианы</option><option value="deg">Градусы</option></select></label>
+      <button id="installBtn" class="primary" hidden>Установить приложение</button>
+    </section>
+    <section id="exportPanel" hidden>
+      <button id="shareMenu"><i data-icon="share"></i>Скопировать ссылку</button>
+      <button id="saveTemplateBtn"><i data-icon="grid"></i>Сохранить как шаблон</button>
+      <button id="copyMarkdownBtn"><i data-icon="copy"></i>Копировать Markdown</button>
+      <button id="exportImageBtn"><i data-icon="image"></i>Скачать SVG</button>
+      <button id="printBtn"><i data-icon="print"></i>Печать или PDF</button>
+    </section>
+    <section id="helpPanel" hidden>
+      <p><kbd>Enter</kbd> Рассчитать или добавить строку блокнота</p>
+      <p><kbd>Esc</kbd> Очистить поле или закрыть панель</p>
+      <p><kbd>/</kbd> Перейти к полю калькулятора</p>
+      <h3>Попробуйте</h3>
+      <div id="examples"></div>
+      <p class="hint">Используйте запятую или точку для дробей и точку с запятой между аргументами. Для уравнения введите знак = в самом поле.</p>
+    </section>
+    <p id="panelError" class="error" role="alert"></p>
+  </dialog>
+  <div id="toast" hidden role="status"></div>
+  <pre id="printResult"></pre>
+</body>
+</html>

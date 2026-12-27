@@ -1,0 +1,3 @@
+Source: https://github.com/Mil1n/To-Do/tree/8b7ad7236e61951737b8639d12e370be8763506a
+Snapshot: 8b7ad7236e61951737b8639d12e370be8763506a
+Original licenses and notices are retained.

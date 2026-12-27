@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6254d9">
+  <title>To-Do · Мой план</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <button id="shade" hidden aria-label="Закрыть меню"></button>
+  <aside id="sidebar" aria-label="Боковая панель">
+    <div class="brand"><img src="./icon.svg" alt="" width="34" height="34"> To-Do
+      <button class="mobile icon" data-icon="close" id="hide-menu" aria-label="Закрыть меню"></button>
+    </div>
+    <nav id="views" aria-label="Разделы"></nav>
+    <div class="section-title">Категории
+      <button id="add-category" class="icon" data-icon="plus" aria-label="Добавить категорию"></button>
+    </div>
+    <nav id="categories" aria-label="Категории"></nav>
+    <div class="foot">
+      <button id="settings-button"><i data-icon="settings"></i>Настройки</button>
+      <button id="account-button"><span class="avatar" data-icon="user"></span><span><b id="profile">Гость</b><small id="status"></small></span></button>
+    </div>
+  </aside>
+
+  <main>
+    <header>
+      <button id="menu" class="icon mobile" data-icon="menu" aria-label="Открыть меню" aria-controls="sidebar" aria-expanded="false"></button>
+      <label class="search"><i data-icon="search"></i><input id="search-input" type="search" aria-label="Поиск задач" placeholder="Поиск задач"><kbd>Ctrl K</kbd></label>
+      <button class="focus-button" id="focus" aria-label="Таймер фокуса"><i data-icon="timer"></i><span id="focus-status">Фокус</span></button>
+      <button class="icon" id="theme-toggle" aria-label="Переключить тему"></button>
+    </header>
+    <p id="offline" hidden>Вы офлайн. Изменения хранятся на этом устройстве.</p>
+    <button class="text-btn" id="update" hidden>Доступно обновление · Перезагрузить</button>
+    <section class="banner" aria-labelledby="heading">
+      <div id="date-label"></div>
+      <h1 id="heading">Все задачи</h1>
+      <div class="progress"><progress id="progress" max="100" value="0" aria-label="Прогресс"></progress><span id="summary"></span></div>
+    </section>
+    <section id="analytics" hidden aria-label="Продуктивность"></section>
+    <div id="workspace">
+      <section id="calendar" hidden aria-label="Календарь"></section>
+      <form id="task-form" autocomplete="off">
+        <div class="quick">
+          <i data-icon="plus"></i>
+          <input id="task-input" aria-label="Новая задача" required maxlength="160" placeholder="Добавить задачу…">
+          <button type="button" class="icon" id="details" aria-expanded="false" aria-controls="parameters" title="Параметры" aria-label="Параметры задачи" data-icon="settings"></button>
+          <button class="primary" type="submit" aria-label="Добавить задачу"><span>Добавить</span><i data-icon="send"></i></button>
+        </div>
+        <div id="parsed" hidden></div>
+        <div id="parameters" hidden>
+          <div class="fields" id="new-fields"></div>
+          <label class="line"><input type="checkbox" id="smart" checked> Распознавать параметры в названии</label>
+          <small>Например, «Купить продукты завтра в 18:00 #Покупки !важно»</small>
+        </div>
+      </form>
+      <div class="tools">
+        <div class="tabs" id="filters">
+          <button data-filter="all">Все</button><button data-filter="active">Активные</button><button data-filter="completed">Готовые</button>
+        </div>
+        <label class="sort"><i data-icon="sort"></i><select id="sort-select" aria-label="Сортировка">
+          <option value="manual">Вручную</option><option value="newest">Сначала новые</option><option value="oldest">Сначала старые</option>
+          <option value="deadline">По сроку</option><option value="priority">По приоритету</option>
+        </select></label>
+        <button id="select" class="icon" data-icon="select" title="Выбрать несколько задач" aria-label="Выбрать несколько задач" aria-pressed="false"></button>
+      </div>
+      <div class="row wrap" id="bulk" hidden>
+        <b id="selection"></b><button class="secondary" id="bulk-complete">Выполнить</button><button id="bulk-delete" class="danger">Удалить</button>
+        <button id="finish-select" class="text-btn">Готово</button>
+      </div>
+      <ul id="task-list" aria-live="polite"></ul>
+      <div id="empty" hidden></div>
+      <button id="clear-done" class="text-btn" hidden>Очистить выполненные</button>
+    </div>
+  </main>
+
+  <dialog id="edit" aria-labelledby="edit-heading">
+    <form id="edit-form">
+      <h2 id="edit-heading">Задача</h2>
+      <label>Название<input id="edit-title" required maxlength="160" autofocus></label>
+      <div id="edit-fields" class="fields"></div>
+      <label>Заметки<textarea id="edit-notes" rows="3" placeholder="Детали и ссылки"></textarea></label>
+      <div id="steps"></div>
+      <button id="new-step" class="text-btn" type="button">+ Подзадача</button>
+      <div class="row wrap">
+        <label class="line"><input type="checkbox" id="edit-pinned">Закрепить</label>
+        <label class="line"><input type="checkbox" id="edit-planned">В мой день</label>
+      </div>
+      <div class="row">
+        <button type="button" id="delete-task" class="icon danger" data-icon="trash" aria-label="Удалить задачу"></button>
+        <button type="button" class="secondary" id="focus-task">Фокус</button>
+        <button class="primary end">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="category" aria-labelledby="cat-title">
+    <form id="category-form">
+      <h2 id="cat-title">Новая категория</h2>
+      <label>Название<input id="category-name" maxlength="32" required autofocus placeholder="Например, Спорт"></label>
+      <button class="primary">Добавить категорию</button>
+    </form>
+  </dialog>
+  <dialog id="timer" aria-labelledby="timer-heading">
+    <h2 id="timer-heading">Таймер Pomodoro</h2>
+    <label>Задача<select id="timer-task"></select></label>
+    <div id="mode" class="tabs"><button data-mode="focus">Фокус</button><button data-mode="break">Перерыв</button></div>
+    <div id="digits" role="timer">25:00</div>
+    <div class="row center"><button id="reset-timer" class="secondary">Сбросить</button><button id="run" class="primary">Начать</button></div>
+  </dialog>
+  <dialog id="settings" aria-labelledby="settings-heading">
+    <h2 id="settings-heading">Настройки</h2>
+    <label class="line">Цвет акцента<input id="accent-input" type="color" value="#6254d9"></label>
+    <label>Напоминать о сроке<select id="reminder">
+      <option value="-1">Не напоминать</option><option value="0">В момент срока</option>
+      <option value="15">За 15 минут</option><option value="60">За час</option>
+    </select></label>
+    <small>Напоминания работают при открытом приложении. Если время не указано, срок наступает в 09:00.</small>
+    <button id="notify" class="secondary">Включить системные уведомления</button>
+    <h3>Резервная копия</h3>
+    <small>JSON включает задачи, заметки, категории и историю завершений.</small>
+    <div class="row"><button id="export" class="secondary">Экспорт JSON</button>
+      <button id="import" class="secondary">Импорт JSON</button>
+      <input type="file" id="import-file" hidden accept="application/json,.json">
+    </div>
+  </dialog>
+  <dialog id="account" aria-labelledby="account-heading">
+    <h2 id="account-heading">Аккаунт</h2>
+    <p id="account-state"></p>
+    <div id="session" hidden>
+      <div class="row"><button id="sync" class="secondary">Синхронизировать</button><button id="logout" class="text-btn">Выйти</button></div>
+      <div id="conflict" hidden>
+        <p>Оба устройства изменили список. Сохраните копию перед выбором версии.</p>
+        <button id="backup" class="text-btn">Скачать локальную копию</button>
+        <div class="row wrap"><button class="secondary" id="keep-local">Оставить мою</button><button class="secondary" id="keep-remote">Взять с сервера</button></div>
+      </div>
+    </div>
+    <form id="auth">
+      <label>Логин<input id="login" required autocomplete="username" minlength="3" maxlength="32" pattern="[a-zA-Z0-9_\-]{3,32}" placeholder="Латиница, цифры, дефис или _"></label>
+      <label>Пароль<input id="password" type="password" required autocomplete="current-password" minlength="10" maxlength="128" placeholder="Минимум 10 символов"></label>
+      <label id="copy-option" class="line"><input type="checkbox" id="copy">При регистрации скопировать гостевые задачи</label>
+      <div class="row wrap"><button value="login" class="primary">Войти</button><button value="register" class="secondary" id="register">Регистрация</button></div>
+    </form>
+    <small>Гостевой список остаётся в этом браузере. Для синхронизации войдите на одном сервере с обоих устройств.</small>
+  </dialog>
+  <div id="toast" role="status" hidden><span id="message"></span><button id="undo">Отменить</button><button id="dismiss" class="icon" data-icon="close" aria-label="Закрыть"></button></div>
+  <noscript>Для работы списка задач включите JavaScript.</noscript>
+</body>
+</html>

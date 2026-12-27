@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Radio Online">
+  <defs><linearGradient id="wave" x2="1" y2="1"><stop stop-color="#ffbf77"/><stop offset="1" stop-color="#ff457f"/></linearGradient></defs>
+  <rect width="64" height="64" rx="17" fill="#17151e"/>
+  <path d="M12 28v8m10-17v26m10-34v42m10-31v20m10-14v8" fill="none" stroke="url(#wave)" stroke-width="6" stroke-linecap="round"/>
+</svg>

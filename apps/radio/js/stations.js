@@ -1,0 +1,43 @@
+// Public streams. Keeping the starting set local also makes travel independent of the directory.
+const destinations = {
+  US: ["Сан-Франциско", "America/Los_Angeles", "Канатные трамваи Сан-Франциско ходят с 1873 года."],
+  RU: ["Москва", "Europe/Moscow", "С Шуховской башни на Шаболовке начали передавать радиосигналы в 1922 году."],
+  FR: ["Париж", "Europe/Paris", "Одной из причин сохранить Эйфелеву башню стала её работа в качестве радиоантенны."],
+  GB: ["Лондон", "Europe/London", "В Гринвиче можно встать одной ногой в западном полушарии, другой в восточном."],
+  CH: ["Берн", "Europe/Zurich", "В старом городе Берна около шести километров крытых галерей."],
+  AT: ["Вена", "Europe/Vienna", "В Доме музыки в Вене можно дирижировать виртуальным оркестром."],
+  DE: ["Берлин", "Europe/Berlin", "Берлинская телебашня поднимается на 368 метров над городом."],
+  NL: ["Амстердам", "Europe/Amsterdam", "В Амстердаме больше тысячи мостов, и у многих есть собственные имена."],
+  IS: ["Рейкьявик", "Atlantic/Reykjavik", "В Исландии действует одно и то же время круглый год."],
+  BR: ["Сан-Паулу", "America/Sao_Paulo", "В Сан-Паулу живёт одна из крупнейших японских общин за пределами Японии."],
+  CA: ["Монреаль", "America/Toronto", "Каждое лето центр Монреаля превращается в площадку международного джазового фестиваля."],
+  AU: ["Мельбурн", "Australia/Melbourne", "В Мельбурне одна из крупнейших трамвайных сетей мира."],
+};
+
+const starterStations = [
+  ["paradise", "Radio Paradise", "US", "Rock, Eclectic", 192, "https://stream.radioparadise.com/mp3-192"],
+  ["record", "Радио Рекорд", "RU", "Dance, Electronic", 96, "https://radiorecord.hostingradio.ru/rr_main96.aacp"],
+  ["fip", "FIP", "FR", "Jazz, Eclectic", 128, "https://icecast.radiofrance.fr/fip-midfi.mp3"],
+  ["europa", "Европа Плюс", "RU", "Pop, Dance", 256, "https://ep256.hostingradio.ru:8052/europaplus256.mp3"],
+  ["groove", "Groove Salad", "US", "Chill, Ambient", 128, "https://ice2.somafm.com/groovesalad-128-mp3"],
+  ["nts", "NTS Radio 1", "GB", "Electronic, Hip Hop", 128, "https://stream-relay-geo.ntslive.net/stream"],
+  ["swiss", "Radio Swiss Jazz", "CH", "Jazz, Blues", 128, "https://stream.srg-ssr.ch/m/rsj/mp3_128"],
+  ["nashe", "Наше Радио", "RU", "Rock, Russian", 128, "https://nashe1.hostingradio.ru/nashe-128.mp3"],
+  ["kexp", "KEXP", "US", "Indie, Rock", 128, "https://kexp-mp3-128.streamguys1.com/kexp128.mp3"],
+  ["fm4", "FM4", "AT", "Alternative, Indie", 128, "https://orf-live.ors-shoutcast.at/fm4-q2a"],
+  ["france", "France Info", "FR", "News, Talk", 128, "https://icecast.radiofrance.fr/franceinfo-midfi.mp3"],
+  ["3fm", "NPO 3FM", "NL", "Pop, Rock", 192, "https://icecast.omroep.nl/3fm-bb-mp3"],
+  ["classic", "Radio Swiss Classic", "CH", "Classical", 128, "https://stream.srg-ssr.ch/m/rsc_de/mp3_128"],
+  ["ras", "Rás 2", "IS", "Pop, Talk", 128, "https://icecast.ruv.is/ras2.mp3"],
+  ["alpha", "Alpha FM", "BR", "Pop, Soft Rock", 128, "https://playerservices.streamtheworld.com/api/livestream-redirect/ALPHA_FM_SP.mp3"],
+  ["dlf", "Deutschlandfunk", "DE", "News, Talk", 128, "https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3"],
+  ["cliq", "Cliqhop IDM", "US", "Electronic, IDM", 128, "https://ice2.somafm.com/cliqhop-128-mp3"],
+  ["retro", "Ретро FM", "RU", "Retro, 80s, 90s", 128, "https://retro.hostingradio.ru:8043/retro128.mp3"],
+  ["ckut", "CKUT", "CA", "Hip Hop, Community", 128, "https://delray.ckut.ca:8000/ckut-live-128"],
+  ["rrr", "Triple R", "AU", "Alternative, Rock", 128, "https://ondemand.rrr.org.au/stream/ws-hq"],
+  ["drone", "Drone Zone", "US", "Ambient, Chill", 128, "https://ice2.somafm.com/dronezone-128-mp3"],
+].map(([key, name, countrycode, tags, bitrate, url_resolved]) => ({
+  stationuuid: `local-${key}`, name, countrycode, tags, bitrate, url_resolved,
+  language: { RU: "Russian", US: "English", GB: "English", FR: "French", AT: "German",
+    DE: "German", NL: "Dutch", BR: "Portuguese", IS: "Icelandic", AU: "English" }[countrycode] || "",
+}));

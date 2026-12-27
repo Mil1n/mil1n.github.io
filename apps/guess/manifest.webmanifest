@@ -1,0 +1,16 @@
+{
+  "name": "Guess The Number — Угадай число",
+  "short_name": "Угадай число",
+  "description": "Угадай число по подсказкам, сыграй с другом или испытай робота.",
+  "lang": "ru",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#10101b",
+  "background_color": "#10101b",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,302 @@
+[
+  {
+    "repo": "Calculator",
+    "title": "Calculator",
+    "category": "Инструменты",
+    "slug": "calculator",
+    "description": "Научный калькулятор, графики, история и конвертация.",
+    "kind": "web",
+    "logo": "apps/calculator/icon.svg",
+    "branch": "master"
+  },
+  {
+    "repo": "Global-Converter",
+    "title": "Global Converter",
+    "category": "Инструменты",
+    "slug": "converter",
+    "description": "Валюты, единицы, часовые пояса и быстрые вычисления.",
+    "kind": "web",
+    "logo": "apps/converter/icons/icon.svg",
+    "branch": "master"
+  },
+  {
+    "repo": "Password-Generator",
+    "title": "MilinPass",
+    "category": "Инструменты",
+    "slug": "password",
+    "description": "Генератор паролей, кодовых фраз и PIN-кодов.",
+    "kind": "web",
+    "logo": "apps/password/icon.svg",
+    "branch": "master"
+  },
+  {
+    "repo": "Ultimate-Timer",
+    "title": "Ultimate Timer",
+    "category": "Инструменты",
+    "slug": "timer",
+    "description": "Таймеры, секундомер, Pomodoro и сценарии.",
+    "kind": "web",
+    "logo": "apps/timer/icons/icon.svg",
+    "branch": "master"
+  },
+  {
+    "repo": "Weather-Pulse",
+    "title": "WeatherPulse",
+    "category": "Инструменты",
+    "slug": "weather",
+    "description": "Прогноз погоды, карта, качество воздуха и погода на неделю.",
+    "kind": "web",
+    "logo": "apps/weather/icon.svg",
+    "branch": "master"
+  },
+  {
+    "repo": "Calculator-BMI",
+    "title": "BMI Calculator",
+    "category": "Инструменты",
+    "slug": "bmi",
+    "description": "Расчёт индекса массы тела и история измерений.",
+    "kind": "web",
+    "logo": "apps/bmi/assets/logo.svg",
+    "branch": "master"
+  },
+  {
+    "repo": "To-Do",
+    "title": "To-Do",
+    "category": "Продуктивность",
+    "slug": "todo",
+    "description": "Задачи, календарь и фокус. Синхронизация требует сервер.",
+    "kind": "local",
+    "logo": "apps/todo/icon.svg",
+    "branch": "master"
+  },
+  {
+    "repo": "Habit-Tracker",
+    "title": "better.",
+    "category": "Продуктивность",
+    "slug": "habits",
+    "description": "Трекер привычек, целей и ежедневных отметок; данные локально.",
+    "kind": "local",
+    "logo": "apps/habits/icon.svg",
+    "branch": "master"
+  },
+  {
+    "repo": "Mini-Blog-Notes",
+    "title": "Mini Blog / Notes",
+    "category": "Продуктивность",
+    "slug": null,
+    "description": "Заметки, Markdown и аккаунты. Нужен backend.",
+    "kind": "server",
+    "logo": null,
+    "branch": "master"
+  },
+  {
+    "repo": "Radio-Online",
+    "title": "Radio Online",
+    "category": "Медиа",
+    "slug": "radio",
+    "description": "Интернет-радио, подбор станций и карта мира.",
+    "kind": "web",
+    "logo": "apps/radio/icon.svg",
+    "branch": "master"
+  },
+  {
+    "repo": "Snake-Game",
+    "title": "Neon Snake",
+    "category": "Игры",
+    "slug": "snake",
+    "description": "Змейка с режимами и локальным прогрессом.",
+    "kind": "local",
+    "logo": "apps/snake/192.png",
+    "branch": "master"
+  },
+  {
+    "repo": "Tic-Tac-Toe-Game",
+    "title": "NeoTac",
+    "category": "Игры",
+    "slug": "neo-tac",
+    "description": "Крестики-нолики с ботом и локальными режимами; онлайн требует сервер.",
+    "kind": "local",
+    "logo": "apps/neo-tac/icon.svg",
+    "branch": "master"
+  },
+  {
+    "repo": "Guess-The-Number-Game",
+    "title": "Guess the Number",
+    "category": "Игры",
+    "slug": "guess",
+    "description": "Угадай число, подсказки, уровни и награды.",
+    "kind": "web",
+    "logo": "apps/guess/assets/logo.svg",
+    "branch": "master"
+  },
+  {
+    "repo": "Checkers",
+    "title": "Grandmaster",
+    "category": "Игры",
+    "slug": "checkers",
+    "description": "Русские шашки, разбор партии и локальная игра.",
+    "kind": "local",
+    "logo": null,
+    "branch": "master"
+  },
+  {
+    "repo": "Chess",
+    "title": "Chess Prime",
+    "category": "Игры",
+    "slug": "chess",
+    "description": "Шахматы, бот Stockfish и анализ; сетевые партии требуют сервер.",
+    "kind": "local",
+    "logo": "apps/chess/knight.svg",
+    "branch": "master"
+  },
+  {
+    "repo": "3D-Game-Vector",
+    "title": "VECTOR//NULL",
+    "category": "Игры",
+    "slug": "vector",
+    "description": "Браузерный sci-fi FPS на Three.js.",
+    "kind": "web",
+    "logo": null,
+    "branch": "master"
+  },
+  {
+    "repo": "MAISON-ROYALE",
+    "title": "Maison Royale",
+    "category": "Игры",
+    "slug": "maison",
+    "description": "Коллекция 16 браузерных мини-игр.",
+    "kind": "web",
+    "logo": null,
+    "branch": "master"
+  },
+  {
+    "repo": "Chat-Bot",
+    "title": "Milo",
+    "category": "AI и разработка",
+    "slug": "milo",
+    "description": "Локальный чат с базой знаний. Серверные модели недоступны на Pages.",
+    "kind": "local",
+    "logo": "apps/milo/milo.svg",
+    "branch": "master"
+  },
+  {
+    "repo": "Chat-Bot-Hacker",
+    "title": "CyberSec AI",
+    "category": "AI и разработка",
+    "slug": "cybersec",
+    "description": "Учебный помощник по защитной кибербезопасности; локальная база знаний.",
+    "kind": "local",
+    "logo": null,
+    "branch": "master"
+  },
+  {
+    "repo": "URL-Shortener",
+    "title": "LinkOS",
+    "category": "AI и разработка",
+    "slug": null,
+    "description": "Сокращение ссылок и аналитика. Нужен Python-сервер.",
+    "kind": "server",
+    "logo": null,
+    "branch": "master"
+  },
+  {
+    "repo": "Social-Network",
+    "title": "Сфера",
+    "category": "Веб-сервисы",
+    "slug": null,
+    "description": "Социальная сеть, аккаунты и общение. Нужен Node.js-сервер.",
+    "kind": "server",
+    "logo": null,
+    "branch": "master"
+  },
+  {
+    "repo": "Dummy-Site",
+    "title": "MilinCloud",
+    "category": "Веб-сервисы",
+    "slug": null,
+    "description": "Сайт и серверный прототип. Нужен Flask-сервер.",
+    "kind": "server",
+    "logo": null,
+    "branch": "master"
+  },
+  {
+    "repo": "Steam-Achievement-Manager",
+    "title": "Steam Achievement Manager",
+    "category": "Windows",
+    "slug": null,
+    "description": "Менеджер достижений Steam для Windows.",
+    "kind": "download",
+    "logo": null,
+    "branch": "master"
+  },
+  {
+    "repo": "Win11Tweaker",
+    "title": "Win11 Tweaker",
+    "category": "Windows",
+    "slug": null,
+    "description": "Настройка Windows 11 и системных параметров.",
+    "kind": "download",
+    "logo": null,
+    "branch": "master"
+  },
+  {
+    "repo": "zapret-discord-youtube",
+    "title": "Zapret",
+    "category": "Windows",
+    "slug": null,
+    "description": "Инструменты для Windows; инструкция и версии в репозитории.",
+    "kind": "download",
+    "logo": null,
+    "branch": "master"
+  },
+  {
+    "repo": "Telegram-Media-Downloader",
+    "title": "Telegram Media Downloader",
+    "category": "Медиа",
+    "slug": null,
+    "description": "Пользовательский скрипт для Telegram Web.",
+    "kind": "download",
+    "logo": null,
+    "branch": "master"
+  },
+  {
+    "repo": "Win10Tweaker",
+    "title": "Win10 Tweaker",
+    "category": "Заготовки",
+    "slug": null,
+    "description": "Репозиторий будущего проекта.",
+    "kind": "source",
+    "logo": null,
+    "branch": "master"
+  },
+  {
+    "repo": "backend-project-lvl1",
+    "title": "Backend Project LVL1",
+    "category": "Заготовки",
+    "slug": null,
+    "description": "Учебный репозиторий Hexlet.",
+    "kind": "source",
+    "logo": null,
+    "branch": "main"
+  },
+  {
+    "repo": "my-project",
+    "title": "My Project",
+    "category": "Заготовки",
+    "slug": null,
+    "description": "Начальная заготовка.",
+    "kind": "source",
+    "logo": null,
+    "branch": "master"
+  },
+  {
+    "repo": "captcha",
+    "title": "Captcha",
+    "category": "Заготовки",
+    "slug": null,
+    "description": "Репозиторий без опубликованного приложения.",
+    "kind": "source",
+    "logo": null,
+    "branch": "master"
+  }
+]

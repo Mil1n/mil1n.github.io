@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Weather Pulse — подробный прогноз погоды, советы по одежде, UV, осадки, ветер и погодный ассистент." />
+  <meta name="theme-color" content="#071526" />
+  <title>Weather Pulse — Подробная погода по городам</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="theme-clear">
+  <div class="app-bg"></div>
+  <main class="container">
+    <header class="hero">
+      <h1><img src="icon.svg" width="44" height="44" alt=""> Weather<span>Pulse</span></h1>
+      <div class="unit-toggle" role="group" aria-label="Единицы измерения">
+        <button id="metricBtn" class="unit-btn active" type="button">°C · км/ч</button>
+        <button id="imperialBtn" class="unit-btn" type="button">°F · mph</button>
+      </div>
+    </header>
+
+    <div class="welcome panorama">
+      <p class="eyebrow">Прогноз на 7 дней</p>
+      <h2>Когда лучше выйти<br>на прогулку?</h2>
+      <p>Проверь погоду, узнай, как одеться<br>и в какие часы возможен дождь.</p>
+    </div>
+
+    <section class="search-card" aria-label="Выбор города">
+      <div class="search-row">
+        <div class="search-stack">
+          <input id="cityInput" type="text" aria-label="Город или вопрос о погоде" placeholder="Введи город или спроси о погоде" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions" />
+          <div id="suggestions" class="suggestions hidden" role="listbox"></div>
+        </div>
+        <button id="searchBtn" type="button">Показать погоду</button>
+        <button id="geoBtn" class="secondary-btn" type="button">📍 Моё место</button>
+        <button id="voiceBtn" class="secondary-btn" type="button">🎙️ Голос</button>
+      </div>
+      <div id="examples" class="examples">
+        <span>Например</span>
+        <button class="chip">Москва</button>
+        <button class="chip">Санкт-Петербург</button>
+        <button class="chip">Сочи</button>
+        <button class="chip">Казань</button>
+      </div>
+      <div class="quick-row">
+        <div>
+          <p class="mini-title">Недавние</p>
+          <div id="recentCities" class="chip-list"></div>
+        </div>
+        <div>
+          <p class="mini-title">Избранное</p>
+          <div id="favoriteCities" class="chip-list"></div>
+        </div>
+      </div>
+      <p id="status" role="status" class="status"></p>
+    </section>
+
+    <section id="weatherCard" class="weather-card hidden" aria-label="Прогноз">
+      <div class="panorama now">
+        <div class="weather-top">
+          <h2 id="cityName">—</h2>
+          <button id="favoriteBtn" class="icon-btn" type="button" aria-label="Добавить город в избранное">☆</button>
+        </div>
+        <p id="localTime"></p>
+        <div class="temp-block">
+          <span id="temperature">0°C</span>
+          <div class="condition">
+            <div><span id="weatherIcon" aria-hidden="true"></span> <span id="weatherDescription"></span></div>
+            <p id="feelsLike"></p>
+          </div>
+        </div>
+        <p id="summary"></p>
+      </div>
+
+      <div class="tools">
+        <button id="refreshBtn" class="secondary-btn" type="button">Обновить</button>
+        <button id="shareBtn" class="secondary-btn" type="button">Поделиться</button>
+        <button id="png" class="secondary-btn" type="button">Скачать PNG</button>
+        <button id="notifyBtn" class="secondary-btn" type="button">Уведомления</button>
+      </div>
+      <output id="subscription" aria-live="polite"></output>
+      <div id="alerts" class="alerts hidden" aria-live="polite"></div>
+
+      <div class="advice-card">
+        <div class="card-heading">
+          <h3>💡 Совет от WeatherPulse</h3>
+          <label class="context-label" for="contextSelect">Сценарий
+            <select id="contextSelect">
+              <option value="walk">Прогулка</option>
+              <option value="run">Пробежка</option>
+              <option value="kids">С ребёнком</option>
+              <option value="bike">Велосипед</option>
+              <option value="dog">С собакой</option>
+            </select>
+          </label>
+        </div>
+        <p id="weatherAdvice">—</p>
+      </div>
+
+      <div class="best-time-card">
+        <h3>🚶 Лучшее время для прогулки</h3>
+        <p id="bestTime">—</p>
+      </div>
+
+      <div class="details-grid">
+        <article><h3>💧 Влажность</h3><p id="humidity">—</p></article>
+        <article><h3>🌬️ Ветер</h3><p id="wind">—</p></article>
+        <article><h3>🧭 Направление ветра</h3><p id="windDirection">—</p></article>
+        <article><h3>⏱️ Давление</h3><p id="pressure">—</p></article>
+        <article><h3>👁️ Видимость</h3><p id="visibility">—</p></article>
+        <article><h3>☁️ Облачность</h3><p id="cloudCover">—</p></article>
+        <article><h3>🌧️ Осадки</h3><p id="precipitation">—</p></article>
+        <article><h3>☀️ UV-индекс</h3><p id="uvIndex">—</p></article>
+        <article><h3>🏭 Качество воздуха</h3><p id="airQuality">—</p></article>
+        <article><h3>🌅 Восход / Закат</h3><p id="sunCycle">—</p></article>
+      </div>
+
+      <div class="day-plan-card">
+        <h3>🗓️ План дня</h3>
+        <div id="dayPlan" class="plan-list"></div>
+      </div>
+
+      <details id="map">
+        <summary>Карта осадков и ветра</summary>
+        <div class="map-body">
+          <div id="points" role="group" aria-label="Прогноз в девяти точках"></div>
+          <div class="map-controls">
+            <p class="mini-title">Север ↑ · шаг около 15 км</p>
+            <button id="layer" class="secondary-btn" type="button">Показать ветер</button>
+            <label for="mapTime">Время в городе</label>
+            <output id="mapClock" for="mapTime"></output>
+            <input id="mapTime" type="range" min="0" max="11" value="0" step="1">
+            <output id="reading"></output>
+            <p class="hint">Выбери точку на схеме. В центре находится выбранный город.</p>
+          </div>
+        </div>
+      </details>
+      <div class="chart-block">
+        <div class="card-heading">
+          <h3>📈 Температура и осадки</h3>
+          <div class="range-toggle" role="group" aria-label="Диапазон графика">
+            <button id="chart24Btn" class="unit-btn active" type="button">24 часа</button>
+            <button id="chart7Btn" class="unit-btn" type="button">7 дней</button>
+          </div>
+        </div>
+        <div id="chart" class="chart" aria-label="График температуры и осадков"></div>
+      </div>
+
+      <div class="hourly-block">
+        <h3>🕒 Прогноз на ближайшие часы</h3>
+        <div id="hourlyList" class="hourly-list"></div>
+      </div>
+
+      <div class="weekly-block">
+        <h3>📆 Прогноз на 7 дней</h3>
+        <div id="weeklyList" class="weekly-list"></div>
+      </div>
+
+      <div class="compare-card">
+        <div class="card-heading">
+          <h3>⚖️ Сравнение избранных</h3>
+          <button id="compareBtn" class="secondary-btn" type="button">Сравнить</button>
+        </div>
+        <div id="compareList" class="compare-list"></div>
+      </div>
+
+      <div class="chat-card">
+        <div class="card-heading">
+          <h3>💬 Погодный ассистент</h3>
+        </div>
+        <div id="chatLog" class="chat-log" aria-live="polite"></div>
+        <div class="chat-row">
+          <input id="chatInput" type="text" aria-label="Вопрос о погоде" placeholder="Спроси: нужен ли зонт? как одеться? когда гулять?" />
+          <button id="chatBtn" type="button">Спросить</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>Данные о погоде — <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></footer>
+  </main>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>

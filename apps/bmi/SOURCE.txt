@@ -1,0 +1,3 @@
+Source: https://github.com/Mil1n/Calculator-BMI/tree/3283d4da3c70f580b235d18bed407cc41b2bdde8
+Snapshot: 3283d4da3c70f580b235d18bed407cc41b2bdde8
+Original licenses and notices are retained.

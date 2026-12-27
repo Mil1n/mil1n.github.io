@@ -1,0 +1,3 @@
+Source: https://github.com/Mil1n/Global-Converter/tree/26b9804a27ee6fab4e195a7242032a89b58d31c3
+Snapshot: 26b9804a27ee6fab4e195a7242032a89b58d31c3
+Original licenses and notices are retained.

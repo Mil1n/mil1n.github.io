@@ -1,0 +1,3 @@
+Source: https://github.com/Mil1n/Password-Generator/tree/87b7df4cbf8316b22e9930e5c489d78f87cdd4a9
+Snapshot: 87b7df4cbf8316b22e9930e5c489d78f87cdd4a9
+Original licenses and notices are retained.

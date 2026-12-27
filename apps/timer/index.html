@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1019">
+  <meta name="description" content="Ultimate Timer — таймеры, Pomodoro, интервалы и собственные сценарии с задачами и статистикой. Работает офлайн.">
+  <title>Ultimate Timer</title>
+  <link rel="icon" href="icons/icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header id="header"></header>
+  <main id="app"></main>
+  <dialog id="dialog"></dialog>
+  <div id="toast" role="status" hidden></div>
+  <div id="update" hidden></div>
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+  <noscript>Для работы таймера включите JavaScript. Enable JavaScript to run Ultimate Timer.</noscript>
+</body>
+</html>

@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#6246ee" />
+    <meta
+      name="description"
+      content="Переводите валюты, криптовалюты и единицы измерения в одной строке. Графики, комиссии, сравнение и офлайн-режим."
+    />
+    <title>Global Converter</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap header-inner">
+        <a href="#currency" class="brand"
+          ><img src="icons/icon.svg" width="38" height="38" alt="" />Global Converter</a
+        >
+        <nav>
+          <a href="#currency"><i data-icon="exchange"></i><span data-i18n="currencies"></span></a>
+          <a href="#units"><i data-icon="ruler"></i><span data-i18n="units"></span></a>
+          <a href="#history"><i data-icon="history"></i><span data-i18n="history"></span></a>
+        </nav>
+        <div class="tools">
+          <label class="locale"
+            ><i data-icon="globe"></i><span id="languageCode">RU</span><i data-icon="down"></i>
+            <select id="languageSelect" data-label="language">
+              <option value="ru">Русский</option>
+              <option value="en">English</option>
+              <option value="uk">Українська</option>
+            </select>
+          </label>
+          <button id="themeToggle" class="square" data-label="darkTheme"><i data-icon="moon"></i></button>
+          <button id="openSettings" class="square" data-label="settings"><i data-icon="settings"></i></button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="hero">
+        <div class="wrap">
+          <div class="planet" aria-hidden="true">
+            <div class="earth"></div>
+            <svg viewBox="0 0 480 300" fill="none">
+              <path
+                d="M16 214C120 38 346 4 444 185M83 61Q231 280 444 116"
+                stroke="currentColor"
+                stroke-width="1.2"
+                stroke-dasharray="5 6"
+              />
+              <ellipse cx="244" cy="148" rx="236" ry="64" transform="rotate(-17 244 148)" stroke="currentColor" />
+              <circle cx="113" cy="239" r="4" />
+              <circle cx="367" cy="57" r="4" />
+              <circle cx="216" cy="76" r="3" />
+            </svg>
+            <span>$</span><span>€</span><span>¥</span>
+          </div>
+          <h1 id="pageTitle">Конвертер валют</h1>
+          <form id="smartForm" role="search">
+            <div class="smart">
+              <i data-icon="spark"></i>
+              <input
+                id="query"
+                data-label="smart"
+                data-placeholder="placeholder"
+                maxlength="180"
+                autocomplete="off"
+                spellcheck="false"
+                aria-describedby="queryPreview"
+              />
+              <kbd>/</kbd>
+              <button type="submit" class="primary square" data-label="calculate">
+                <i data-icon="right"></i>
+              </button>
+            </div>
+            <div id="examples" class="chips"></div>
+            <output id="queryPreview" hidden></output>
+          </form>
+        </div>
+      </div>
+      <div class="wrap views">
+        <section id="currency" class="layout">
+          <article class="card exchange">
+            <div class="row heading">
+              <h2 data-i18n="exchange"></h2>
+              <div class="actions">
+                <button id="resetBtn" class="square" data-label="reset"><i data-icon="reset"></i></button>
+                <button id="favoriteBtn" class="square" data-label="favorite"><i data-icon="star"></i></button>
+              </div>
+            </div>
+            <div class="pair">
+              <div class="field">
+                <label for="amount" data-i18n="send"></label>
+                <input id="amount" value="1000" inputmode="decimal" maxlength="19" autocomplete="off" />
+                <button id="fromCurrency" class="picker" aria-haspopup="dialog"></button>
+              </div>
+              <button id="swapBtn" class="swap" data-label="swap"><i data-icon="swap"></i></button>
+              <div class="field">
+                <span data-i18n="receive"></span>
+                <div class="output">
+                  <output id="currencyResult"></output>
+                  <button id="copyCurrencyBtn" class="square" data-label="copy"><i data-icon="copy"></i></button>
+                </div>
+                <button id="toCurrency" class="picker" aria-haspopup="dialog"></button>
+              </div>
+            </div>
+            <p id="currencyError" class="warning" role="status" hidden></p>
+            <div class="row fee">
+              <span id="oneRate"></span>
+              <label
+                ><span data-i18n="fee"></span
+                ><span class="percent"
+                  ><input id="fee" inputmode="decimal" maxlength="7" value="0" />%</span
+                ></label
+              >
+            </div>
+            <div class="row status">
+              <div><span id="dataStatus" role="status"></span> <span id="ratesInfo"></span></div>
+              <button id="refreshRatesBtn" class="square" data-label="refresh"><i data-icon="refresh"></i></button>
+            </div>
+          </article>
+          <article class="card chart">
+            <div class="row heading">
+              <h2 data-i18n="chart"></h2>
+              <button id="openAlert" data-label="alert" class="text-button">
+                <i data-icon="bell"></i><span data-i18n="alert"></span>
+              </button>
+            </div>
+            <div class="row chart-summary">
+              <strong id="chartPair"></strong><span id="change" hidden></span>
+              <div id="periods" class="segments">
+                <button data-days="1" data-i18n="day"></button>
+                <button data-days="7" data-i18n="week"></button>
+                <button data-days="30" data-i18n="month" aria-pressed="true"></button>
+                <button data-days="365" data-i18n="year"></button>
+              </div>
+            </div>
+            <div id="chartMessage" role="status"></div>
+            <div id="plotWrap" hidden>
+              <div id="plot" tabindex="0" role="group">
+                <svg viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="wash" x1="0" y1="0" x2="0" y2="1">
+                      <stop stop-color="currentColor" stop-opacity=".24" />
+                      <stop offset="1" stop-color="currentColor" stop-opacity=".01" />
+                    </linearGradient>
+                  </defs>
+                  <path id="area" fill="url(#wash)" />
+                  <path
+                    id="line"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    vector-effect="non-scaling-stroke"
+                  />
+                </svg>
+                <span id="endDot"></span><span id="marker" hidden></span>
+                <output id="chartTooltip" hidden></output>
+              </div>
+              <div id="yAxis"></div>
+              <div id="xAxis"></div>
+            </div>
+            <div id="chartSource"></div>
+          </article>
+          <article class="card wide">
+            <div class="row heading">
+              <h2 data-i18n="compare"></h2>
+              <button class="text-button" id="editCompare">
+                <i data-icon="edit"></i><span data-i18n="edit"></span>
+              </button>
+            </div>
+            <div id="compareTable"></div>
+          </article>
+          <article class="card">
+            <h2 data-i18n="favorites"></h2>
+            <div id="favoritesList" class="chips"></div>
+          </article>
+          <article class="card" id="quickRatesPanel">
+            <h2 data-i18n="popular"></h2>
+            <div id="quickRates" class="chips"></div>
+          </article>
+        </section>
+        <section id="units" class="layout" hidden>
+          <article class="card">
+            <div class="row heading">
+              <h2 data-i18n="conversion"></h2>
+              <select id="unitCategory" data-label="category"></select>
+            </div>
+            <div class="pair">
+              <div class="field">
+                <label for="unitAmount" data-i18n="value"></label>
+                <input id="unitAmount" maxlength="257" autocomplete="off" />
+                <select id="fromUnit" data-label="from"></select>
+              </div>
+              <button class="swap" id="swapUnits" data-label="swap"><i data-icon="swap"></i></button>
+              <div class="field">
+                <span data-i18n="result"></span>
+                <div class="output">
+                  <output id="unitResult"></output>
+                  <button id="copyUnitBtn" class="square" data-label="copy"><i data-icon="copy"></i></button>
+                </div>
+                <select id="toUnit" data-label="to"></select>
+              </div>
+            </div>
+            <p id="unitError" role="status" class="warning" hidden></p>
+            <div id="colorPreview" hidden></div>
+            <p id="unitHint" class="subtle"></p>
+            <div id="unitShortcuts" class="chips"></div>
+          </article>
+          <article class="card">
+            <h2 data-i18n="categories"></h2>
+            <div id="unitCategoryCards"></div>
+          </article>
+        </section>
+        <section id="history" class="layout" hidden>
+          <article class="card wide">
+            <div class="row heading">
+              <h2 data-i18n="recent"></h2>
+              <div class="actions">
+                <button class="text-button" id="exportHistoryBtn"><i data-icon="export"></i>CSV</button>
+                <button id="clearHistoryBtn" class="square" data-label="clear"><i data-icon="trash"></i></button>
+              </div>
+            </div>
+            <ol id="historyList"></ol>
+          </article>
+        </section>
+      </div>
+    </main>
+    <footer class="wrap">
+      <span>Global Converter · 2.0</span>
+      <a href="https://www.exchangerate-api.com" rel="noopener" target="_blank">Rates by ExchangeRate-API</a>
+      <time id="liveClock"></time>
+    </footer>
+    <dialog id="settingsDialog" aria-labelledby="settingsTitle">
+      <div class="row">
+        <h2 id="settingsTitle" data-i18n="settings"></h2>
+        <button class="square" data-close data-label="close"><i data-icon="close"></i></button>
+      </div>
+      <label
+        ><span data-i18n="theme"></span
+        ><select id="themeSelect">
+          <option value="light" data-i18n="lightTheme"></option>
+          <option value="dark" data-i18n="darkTheme"></option>
+          <option value="sand" data-i18n="sand"></option></select
+      ></label>
+      <label
+        ><span data-i18n="accent"></span
+        ><select id="accentSelect">
+          <option value="violet" data-i18n="violet"></option>
+          <option value="blue" data-i18n="blue"></option>
+          <option value="teal" data-i18n="teal"></option>
+          <option value="rose" data-i18n="rose"></option></select
+      ></label>
+      <label
+        ><span data-i18n="precision"></span
+        ><select id="precisionSelect">
+          <option>2</option>
+          <option>4</option>
+          <option>6</option>
+          <option>8</option>
+        </select></label
+      >
+      <label
+        ><span data-i18n="defaultCurrency"></span
+        ><select id="defaultCurrencyInput"></select
+      ></label>
+      <label
+        ><span data-i18n="historyLimit"></span><input id="historyLimitInput" type="number" min="1" max="50"
+      /></label>
+      <label><span data-i18n="showQuickRates"></span><input id="showQuickRatesToggle" type="checkbox" /></label>
+      <button class="danger" id="clearAllDataBtn" data-i18n="clearAll"></button>
+    </dialog>
+    <dialog id="currencyDialog" aria-labelledby="pickerTitle">
+      <div class="row">
+        <h2 id="pickerTitle"></h2>
+        <button class="square" data-close data-label="close"><i data-icon="close"></i></button>
+      </div>
+      <input
+        autofocus
+        type="search"
+        id="currencySearch"
+        data-label="search"
+        data-placeholder="search"
+        autocomplete="off"
+      />
+      <div class="segments" id="filters">
+        <button data-filter="all" data-i18n="all"></button>
+        <button data-filter="fiat" data-i18n="currencies"></button>
+        <button data-filter="crypto" data-i18n="crypto"></button>
+      </div>
+      <div id="currencyList"></div>
+    </dialog>
+    <dialog id="compareDialog" aria-labelledby="compareTitle">
+      <div class="row">
+        <h2 id="compareTitle" data-i18n="compare"></h2>
+        <button class="square" data-close data-label="close"><i data-icon="close"></i></button>
+      </div>
+      <form id="compareForm">
+        <label for="compareCurrencies" data-i18n="codes"></label>
+        <input id="compareCurrencies" maxlength="60" required autocomplete="off" />
+        <div class="chips" id="compareOptions"></div>
+        <p class="warning" id="compareError" role="status"></p>
+        <button class="primary" data-i18n="save"></button>
+      </form>
+    </dialog>
+    <dialog id="alertDialog" aria-labelledby="alertTitle">
+      <div class="row">
+        <h2 id="alertTitle" data-i18n="alerts"></h2>
+        <button class="square" data-close data-label="close"><i data-icon="close"></i></button>
+      </div>
+      <p class="subtle" data-i18n="alertHint"></p>
+      <form id="alertForm">
+        <strong id="alertPair"></strong>
+        <label
+          ><span data-i18n="condition"></span
+          ><select id="direction">
+            <option value="above" data-i18n="above"></option>
+            <option value="below" data-i18n="below"></option></select
+        ></label>
+        <label><span data-i18n="target"></span><input id="targetRate" required inputmode="decimal" /></label>
+        <button class="primary" data-i18n="addAlert"></button>
+        <p id="alertError" class="warning" role="status"></p>
+      </form>
+      <div id="alertList"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>

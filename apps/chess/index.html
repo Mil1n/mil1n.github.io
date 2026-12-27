@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#10141b" />
+    <meta
+      name="description"
+      content="Chess Prime — играйте с другом или ботом, разбирайте партии со Stockfish и решайте задачи из своих ошибок."
+    />
+    <title>Chess Prime · Шахматы</title>
+    <link rel="icon" href="/apps/chess/knight.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/apps/chess/main.css" />
+    <script defer src="/apps/chess/main.js"></script>
+  </head>
+  <body>
+    <header id="mobile"></header>
+    <aside id="sidebar" aria-label="Навигация"></aside>
+    <div id="veil"></div>
+    <main>
+      <div id="table">
+        <div id="top" class="player"></div>
+        <div id="surface">
+          <div id="board" aria-label="Шахматная доска"></div>
+          <svg id="arrows" viewBox="0 0 800 800" aria-hidden="true"></svg>
+          <div id="evaluation" hidden>
+            <div></div>
+            <b></b>
+          </div>
+        </div>
+        <div id="bottom" class="player"></div>
+        <div id="toolbar"></div>
+      </div>
+      <section id="panel" aria-label="Управление"></section>
+    </main>
+    <dialog id="modal"></dialog>
+    <div id="toast" role="status" hidden></div>
+    <noscript>Включите JavaScript для игры.</noscript>
+  </body>
+</html>

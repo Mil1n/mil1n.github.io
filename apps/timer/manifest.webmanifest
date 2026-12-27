@@ -1,0 +1,46 @@
+{
+  "name": "Ultimate Timer",
+  "short_name": "Timer",
+  "description": "Таймеры, задачи, интервалы и конструктор сценариев. Работает офлайн.",
+  "lang": "ru",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0c1019",
+  "theme_color": "#0c1019",
+  "categories": [
+    "productivity",
+    "health",
+    "utilities"
+  ],
+  "shortcuts": [
+    {
+      "name": "Pomodoro 25",
+      "url": "./index.html#pomodoro",
+      "description": "Быстрый запуск Pomodoro"
+    },
+    {
+      "name": "Секундомер",
+      "url": "./index.html#stopwatch",
+      "description": "Открыть секундомер"
+    },
+    {
+      "name": "Интервалы",
+      "url": "./index.html#interval",
+      "description": "Открыть интервальный тренер"
+    },
+    {
+      "name": "Сценарии",
+      "url": "./index.html#scenarios"
+    }
+  ],
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

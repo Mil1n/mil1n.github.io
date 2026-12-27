@@ -1,0 +1,3 @@
+Source: https://github.com/Mil1n/MAISON-ROYALE/tree/c185995382b07abd613f6c74d252fe53dae9e026
+Snapshot: c185995382b07abd613f6c74d252fe53dae9e026
+Original licenses and notices are retained.

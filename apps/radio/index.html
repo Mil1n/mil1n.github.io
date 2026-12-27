@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="night">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101014">
+  <meta name="description" content="Слушайте станции со всего мира, собирайте подборки и путешествуйте по радио. Без регистрации.">
+  <title>Radio Online — радио со всего мира</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="assets/icons.js"></script>
+  <script defer src="js/stations.js"></script>
+  <script defer src="js/catalog.js"></script>
+  <script defer src="js/metadata.js"></script>
+  <script defer src="js/player.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/library.js"></script>
+  <script defer src="js/dial.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div id="ambient" aria-hidden="true"></div>
+  <header class="top">
+    <button class="brand" data-view="home" aria-label="Radio Online, главная">
+      <svg viewBox="0 0 42 42" aria-hidden="true">
+        <defs><linearGradient id="wave" x2="1" y2="1"><stop stop-color="#ffbf77"/><stop offset="1" stop-color="#ff457f"/></linearGradient></defs>
+        <path d="M3 17v8m9-16v24m9-30v36m9-27v18m9-13v8" fill="none" stroke="url(#wave)" stroke-width="5.5" stroke-linecap="round"/>
+      </svg>Radio<span>Online</span>
+    </button>
+    <div class="top-actions">
+      <label id="searchBox" class="search">
+        <i data-icon="search"></i>
+        <input id="searchInput" type="search" placeholder="Поиск станций по всему миру" aria-label="Поиск станций по всему миру" autocomplete="off" maxlength="100">
+        <kbd>/</kbd>
+      </label>
+      <button id="addStation" class="subtle" aria-label="Своя станция"><i data-icon="plus"></i><span>Своя станция</span></button>
+      <button class="round" id="settingsBtn" aria-label="Настройки" title="Настройки"><i data-icon="settings"></i></button>
+    </div>
+  </header>
+
+  <aside id="sidebar">
+    <nav aria-label="Обзор">
+      <button data-view="home"><i data-icon="house"></i>Главная</button>
+      <button data-view="radio"><i data-icon="sparkles"></i>Моё радио</button>
+      <button data-view="map"><i data-icon="earth"></i>Карта мира</button>
+      <button id="scanBtn"><i data-icon="radar"></i>Сканер эфира</button>
+    </nav>
+    <nav aria-label="Библиотека">
+      <h2>Библиотека</h2>
+      <button data-view="favorites"><i data-icon="heart"></i>Избранное<span id="favCount"></span></button>
+      <button data-view="history"><i data-icon="history"></i>История</button>
+      <button data-view="queue"><i data-icon="list-music"></i>Очередь<span id="queueCount"></span></button>
+      <button data-view="custom"><i data-icon="radio"></i>Мои станции</button>
+    </nav>
+    <nav aria-label="Подборки">
+      <h2>Подборки</h2>
+      <div id="playlists"></div>
+      <button id="newPlaylist"><i data-icon="circle-plus"></i>Создать подборку</button>
+    </nav>
+    <button class="install" id="installBtn" hidden><i data-icon="download"></i>Установить</button>
+  </aside>
+
+  <main>
+    <section class="hero" id="hero">
+      <div class="eyebrow"><i data-icon="earth"></i> Радиопутешествие</div>
+      <h1 id="heroTitle">Вокруг света</h1>
+      <p id="heroText">Новая страна и станция каждые 3 минуты</p>
+      <button class="primary" id="travelBtn"><i data-icon="play"></i>Начать путешествие</button>
+    </section>
+    <section id="mapPanel" hidden>
+      <div class="section-head">
+        <h1>Карта мира</h1>
+        <div class="actions">
+          <button id="zoomOut" aria-label="Отдалить" class="round"><i data-icon="minus"></i></button>
+          <button id="zoomIn" aria-label="Приблизить" class="round"><i data-icon="plus"></i></button>
+          <button id="zoomReset" aria-label="Сбросить масштаб" class="round"><i data-icon="rotate-ccw"></i></button>
+        </div>
+      </div>
+      <div class="map-frame">
+        <svg id="world" viewBox="0 0 1800 750" aria-label="Выберите страну на карте"></svg>
+      </div>
+      <p class="hint" id="mapTip">Точки отмечают города радиопутешествия. Нажмите на страну или выберите её в списке.</p>
+    </section>
+    <section id="shared" class="notice" hidden>
+      <div><small>Станция по ссылке</small><strong id="sharedName"></strong><small id="sharedHost"></small></div>
+      <button id="openShared" class="primary"><i data-icon="play"></i>Слушать</button>
+      <button id="closeShared" class="round" aria-label="Закрыть"><i data-icon="x"></i></button>
+    </section>
+    <section class="directory">
+      <div class="section-head">
+        <h1 id="pageTitle">Радиостанции</h1>
+        <div class="actions" id="catalogControls">
+          <label class="country">
+            <i data-icon="earth"></i>
+            <span id="countryLabel">Все страны</span>
+            <select id="countrySelect" aria-label="Страна"><option value="">Все страны</option></select>
+            <i data-icon="chevron-down"></i>
+          </label>
+          <button id="advancedModeToggle" aria-label="Фильтры" class="subtle" aria-expanded="false" aria-controls="filters"><i data-icon="sliders-horizontal"></i><span>Фильтры</span></button>
+        </div>
+        <div class="actions" id="libraryControls"></div>
+      </div>
+      <div id="filters" hidden>
+        <div class="form-grid">
+          <label>Жанр<select id="genreFilter"><option value="">Все жанры</option></select></label>
+          <label>Язык<select id="languageFilter"><option value="">Все языки</option></select></label>
+          <label>Качество<select id="bitrateFilter"><option value="0">Любое</option><option value="64">64+ кбит/с</option><option value="128">128+ кбит/с</option><option value="192">192+ кбит/с</option></select></label>
+          <label>Сортировка<select id="sortSelect"><option value="default">По умолчанию</option><option value="votes">Популярные</option><option value="bitrate">Качество</option><option value="name">Название</option><option value="language">Язык</option><option value="stability">Стабильность</option></select></label>
+        </div>
+        <div class="actions">
+          <label><input id="verifiedOnly" type="checkbox"> Проверены каталогом</label>
+          <label><input id="russianGlobal" type="checkbox"> Русскоязычные со всего мира</label>
+          <button class="text-btn" id="resetFilters">Сбросить</button>
+        </div>
+        <div id="presets" class="actions">
+          <b>По настроению</b>
+          <button data-preset="work">Для работы</button>
+          <button data-preset="road">В дорогу</button>
+          <button data-preset="news">Новости</button>
+          <button data-preset="retro">Ретро</button>
+          <button data-preset="russian">Русский эфир</button>
+          <button data-preset="random">Случайная страна</button>
+        </div>
+      </div>
+      <div id="genres" class="chips" aria-label="Быстрый выбор жанра"></div>
+      <p class="hint" id="pageNote" hidden></p>
+      <ul id="stationList" aria-label="Радиостанции"></ul>
+      <div id="empty" hidden></div>
+      <button id="showMore" class="subtle" hidden>Показать ещё</button>
+      <div id="directoryStatus">
+        <span id="statusLine" role="status"></span>
+        <button id="retry" class="text-btn" hidden>Попробовать снова</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="bottom">
+    <div id="modeBar" hidden>
+      <button id="modeLabel"></button><span id="modeTime"></span>
+      <button id="stay">Остаться на волне</button>
+    </div>
+    <footer class="player" aria-label="Плеер">
+      <div class="playing-info">
+        <button id="expandPlayer" aria-label="Открыть плеер">
+          <span id="cover"></span>
+          <span class="titles"><strong id="currentName"></strong><small id="currentInfo"></small></span>
+        </button>
+        <button id="currentFav" class="round" aria-label="Избранное"><i data-icon="heart"></i></button>
+      </div>
+      <div class="transport">
+        <button id="shuffleStation" class="round" aria-label="Случайная станция"><i data-icon="shuffle"></i></button>
+        <button id="prevStation" class="round" aria-label="Предыдущая станция"><i data-icon="skip-back"></i></button>
+        <button id="playPauseBtn" class="primary round" aria-label="Включить"><i data-icon="play"></i></button>
+        <button id="nextStation" class="round" aria-label="Следующая станция"><i data-icon="skip-forward"></i></button>
+        <button id="timerBtn" class="round" aria-label="Таймер сна"><i data-icon="moon"></i></button>
+      </div>
+      <div class="audio-controls">
+        <button id="shareBtn" class="round" aria-label="Поделиться"><i data-icon="share-2"></i></button>
+        <button class="round" data-view="queue" aria-label="Очередь"><i data-icon="list-music"></i></button>
+        <button id="muteBtn" class="round" aria-label="Выключить звук"><i data-icon="volume-2"></i></button>
+        <input id="volumeControl" type="range" min="0" max="100" value="85" aria-label="Громкость">
+      </div>
+    </footer>
+    <nav class="tabs" aria-label="Основное меню">
+      <button data-view="home"><i data-icon="house"></i>Главная</button>
+      <button data-view="search"><i data-icon="search"></i>Поиск</button>
+      <button data-view="favorites"><i data-icon="heart"></i>Избранное</button>
+      <button data-view="history"><i data-icon="history"></i>История</button>
+      <button id="menuBtn"><i data-icon="menu"></i>Ещё</button>
+    </nav>
+  </div>
+  <div id="toast" role="status" hidden></div>
+  <dialog id="modal" aria-labelledby="modalTitle">
+    <div class="section-head"><h2 id="modalTitle"></h2><button class="round" id="closeModal" aria-label="Закрыть"><i data-icon="x"></i></button></div>
+    <div id="modalContent"></div>
+  </dialog>
+</body>
+</html>

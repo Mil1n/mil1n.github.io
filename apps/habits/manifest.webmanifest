@@ -1,0 +1,55 @@
+{
+  "name": "better. Habit Tracker",
+  "short_name": "better.",
+  "description": "Привычки, цели и дневник прогресса",
+  "lang": "ru",
+  "id": "/apps/habits/",
+  "start_url": "/apps/habits/",
+  "scope": "/apps/habits/",
+  "display": "standalone",
+  "background_color": "#f5f6fa",
+  "theme_color": "#7567e8",
+  "icons": [
+    {
+      "src": "/apps/habits/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/apps/habits/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/apps/habits/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Быстрые отметки",
+      "short_name": "Виджет",
+      "url": "/apps/habits/#widget",
+      "icons": [
+        {
+          "src": "/apps/habits/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Календарь",
+      "url": "/apps/habits/#calendar",
+      "icons": [
+        {
+          "src": "/apps/habits/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}
