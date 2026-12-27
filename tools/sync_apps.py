@@ -136,6 +136,23 @@ def build(p,sha):
   if target.exists():shutil.rmtree(target)
   shutil.copytree(dst,target)
   return version
+def sync_offline_manifest():
+ # A derived allowlist for the optional static offline cache. Do not retain old
+ # file names if a browser build's structure changes.
+ target=ROOT/'offline-assets.json'
+ if not target.is_file():return
+ exts={'.html','.js','.css','.svg','.png','.webp','.jpg','.jpeg','.woff','.woff2','.ttf','.webmanifest','.ico','.mp3','.wav','.json'}
+ out={}
+ for slug in ('calculator','snake','guess','checkers','todo','timer'):
+  folder=ROOT/'apps'/slug
+  paths=[]
+  for file in folder.rglob('*'):
+   if not file.is_file() or file.suffix.lower() not in exts:continue
+   rel=file.relative_to(ROOT).as_posix()
+   if any(x in file.parts for x in ('tests','test','docs','node_modules','api')) or file.name in ('package.json','package-lock.json','server.js','server.mjs'):continue
+   if re.fullmatch(r'apps/(?:calculator|snake|guess|checkers|todo|timer)/(?:[A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+',rel) and '..' not in rel and '/server' not in rel and '/test' not in rel:paths.append('/'+rel)
+  out[slug]=['/apps/'+slug+'/']+sorted(paths)
+ target.write_text(json.dumps(out,indent=2)+'\n')
 def main():
  ap=argparse.ArgumentParser();g=ap.add_mutually_exclusive_group(required=True);g.add_argument('--plan',action='store_true');g.add_argument('--apply',action='store_true');ap.add_argument('--repo',action='append');ap.add_argument('--public-repos-json',help='Fresh repository metadata from authenticated GitHub connector');ap.add_argument('--force',action='store_true',help='Rebuild selected app even if SHA has not changed');args=ap.parse_args()
  vfile=ROOT/'versions.json';data=json.loads(vfile.read_text());selected=[p for p in data['apps'] if not args.repo or p['repo'] in args.repo]
@@ -151,5 +168,6 @@ def main():
   if len(selected)==len(data['apps']):data['lastCheckedAt']=now
   if version:p['packageVersion']=str(version)
   vfile.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
+  sync_offline_manifest()
   print('STAGED '+p['repo']+' '+sha,flush=True)
 if __name__=='__main__':main()

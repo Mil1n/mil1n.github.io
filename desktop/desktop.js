@@ -8,6 +8,11 @@ const clamps=(x,min,max)=>Math.max(min,Math.min(x,Math.max(min,max)));
 const safeName=n=>typeof n==='string'&&/^[A-Za-z0-9._-]{1,100}$/.test(n);
 const safeSlug=n=>typeof n==='string'&&/^[a-z0-9-]{1,40}$/.test(n);
 const sys=[
+ {repo:'@studio',title:'MIL1N Studio',category:'Система',description:'Редактор кода, Markdown и JSON',system:'studio',glyph:'</>'},
+ {repo:'@widgets',title:'Виджеты',category:'Система',description:'Календарь, задачи и статистика проектов',system:'widgets',glyph:'◷'},
+ {repo:'@search',title:'Поиск',category:'Система',description:'Глобальный локальный поиск',system:'search',glyph:'⌕'},
+ {repo:'@backup',title:'Резервные копии',category:'Система',description:'Перенос настроек и поддерживаемых данных',system:'backup',glyph:'⇅'},
+ {repo:'@offline',title:'Офлайн-режим',category:'Система',description:'Подготовка приложений к работе без сети',system:'offline',glyph:'◉'},
  {repo:'@games',title:'Game Center',category:'Система',description:'Достижения и локальная игровая статистика',system:'games',glyph:'◆'},
  {repo:'@settings',title:'Настройки',category:'Система',description:'Обои и порядок ярлыков',system:'settings',glyph:'⚙'},
  {repo:'@id',title:'MIL1N ID',category:'Система',description:'Локальный профиль',system:'id',glyph:'ID'},
@@ -102,15 +107,20 @@ function profileBadge(){const name=typeof profile.name==='string'?profile.name.t
 function panelHeading(p,title,description){p.replaceChildren(node('h2','panel-title',title),node('p','panel-sub',description))}
 function block(parent,title,description){let c=node('section','panel-card');c.append(node('h3','',title),node('p','',description));parent.append(c);return c}
 function renderSystem(state){const parent=state.panel;const kind=state.p.system;
+ if(kind==='studio'){showStudio(state);return}
+ if(kind==='widgets'){showWidgets(state);return}
+ if(kind==='search'){showSearch(state);return}
+ if(kind==='backup'){showBackup(state);return}
+ if(kind==='offline'){showOffline(state);return}
  if(kind==='games'){fillGameCenter(state);return}
  if(kind==='store'){showStore(state);return}
  if(kind==='notice'){showNotifications(state);return}
  if(kind==='drive'){panelHeading(parent,'MIL1N Drive','Личное хранилище требует отдельный защищённый сервер.');const c=block(parent,'Не подключено','Файлы не загружаются на GitHub Pages. Когда защищённая часть Raspberry Pi будет настроена, здесь появятся личные папки, поиск и загрузка файлов.');c.append(node('span','panel-status','Ожидает подключения'));return}
  if(kind==='settings'){
   panelHeading(parent,'Настройки рабочего стола','Обои, ярлыки и параметры сохраняются только в текущем браузере.');
-  const c=block(parent,'Обои','Выбери атмосферу рабочего пространства.');const choices=node('div','wallpapers');for(const [key,label] of [['aurora','Аврора'],['violet','Сумерки'],['ember','Закат'],['mono','Графит']]){const btn=node('button','wall-choice');btn.type='button';btn.setAttribute('aria-pressed',String(wallpaper===key));btn.append(node('div','wall-preview '+key),node('b','',label));btn.addEventListener('click',()=>{wallpaper=key;saveWorkspace();document.body.dataset.wallpaper=key;renderSystem(state)});choices.append(btn)}c.append(choices);
+  const c=block(parent,'Обои','Выбери атмосферу рабочего пространства.');const choices=node('div','wallpapers');for(const [key,label] of [['aurora','Аврора'],['violet','Сумерки'],['ember','Закат'],['mono','Графит']]){const btn=node('button','wall-choice');btn.type='button';btn.setAttribute('aria-pressed',String(wallpaper===key));btn.append(node('div','wall-preview '+key),node('b','',label));btn.addEventListener('click',()=>{wallpaper=key;saveWorkspace();document.body.dataset.wallpaper=key;const perf=extraPrefs();if(perf.wall?.[currentSpaceId]){delete perf.wall[currentSpaceId];storage.write('appearance-v1',perf);appearance()}renderSystem(state)});choices.append(btn)}c.append(choices);
   const layout=block(parent,'Порядок ярлыков','Перетаскивай ярлыки на свободные места или верни исходную сетку.');const reset=button('Восстановить порядок','Восстановить порядок ярлыков','btn-secondary');reset.addEventListener('click',()=>{positions={};saveWorkspace();applyIconPositions();toast('Ярлыки восстановлены')});layout.append(reset);
-  const pinned=block(parent,'Dock','Закрепляй и открепляй приложения звёздочкой в библиотеке.');const library=button('Открыть библиотеку','Открыть библиотеку приложений','btn-secondary');library.addEventListener('click',showLibrary);pinned.append(library);
+  const pinned=block(parent,'Dock','Закрепляй и открепляй приложения звёздочкой в библиотеке.');const library=button('Открыть библиотеку','Открыть библиотеку приложений','btn-secondary');library.addEventListener('click',showLibrary);pinned.append(library);appearancePanel(parent,state);
  }else if(kind==='id'){
   panelHeading(parent,'MIL1N ID','Профиль рабочего стола. Сейчас доступен локальный режим; серверная синхронизация не настроена.');
   const c=block(parent,'Локальное имя','Это имя сохраняется на этом устройстве. Пароль не нужен и не запрашивается.');const form=node('form','profile-form');const input=document.createElement('input');input.type='text';input.maxLength=32;input.required=true;input.placeholder='Имя профиля';input.setAttribute('aria-label','Имя профиля');input.value=profile.name||'Mil1n';const submit=node('button','btn-primary','Сохранить');submit.type='submit';form.append(input,submit);form.addEventListener('submit',e=>{e.preventDefault();profile={name:input.value.trim().slice(0,32)||'Mil1n'};storage.write('profile',profile);profileBadge();toast('Локальный профиль сохранён')});c.append(form);
@@ -137,5 +147,5 @@ function networkStatus(){const off=!navigator.onLine;$('sys-status').classList.t
 window.addEventListener('online',networkStatus);window.addEventListener('offline',networkStatus);networkStatus();
 window.addEventListener('resize',()=>{applyIconPositions();for(const state of win.values())if(!state.maximized&&!compact()&&!state.minimized)geometry(state)});
 profileBadge();
-(async()=>{try{const r=await fetch('/projects.json');if(!r.ok)throw Error('catalog unavailable');const list=await r.json();apps=list.filter(p=>safeName(p.repo)&&typeof p.title==='string'&&(!p.slug||safeSlug(p.slug)));for(const p of apps)map.set(p.repo,p);bootSpaces();renderIcons();renderDock();initNotifications()}catch(e){toast('Не удалось загрузить каталог. Попробуй обновить страницу.');renderIcons();renderDock()}})();
+(async()=>{try{const r=await fetch('/projects.json');if(!r.ok)throw Error('catalog unavailable');const list=await r.json();apps=list.filter(p=>safeName(p.repo)&&typeof p.title==='string'&&(!p.slug||safeSlug(p.slug)));for(const p of apps)map.set(p.repo,p);bootSpaces();renderIcons();renderDock();initNotifications();initPlus()}catch(e){toast('Не удалось загрузить каталог. Попробуй обновить страницу.');renderIcons();renderDock()}})();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{}));

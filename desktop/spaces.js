@@ -34,7 +34,7 @@ function saveWorkspace(){
  storage.write('spaces-v1',{current:currentSpaceId,spaces:workspaceList})
 }
 function updateWorkspaceLabel(){const a=activeWorkspace();if(a)$('space-name').textContent=a.name;$('local-label').textContent=a?.name||'локальный режим'}
-function applyWorkspace(a){positions=validObj(a.positions);geometries=validObj(a.geometries);pins=cleanAppList(a.pins);wallpaper=validWall.includes(a.wallpaper)?a.wallpaper:'aurora';document.body.dataset.wallpaper=wallpaper;active=a.active||null;updateWorkspaceLabel()}
+function applyWorkspace(a){positions=validObj(a.positions);geometries=validObj(a.geometries);pins=cleanAppList(a.pins);wallpaper=validWall.includes(a.wallpaper)?a.wallpaper:'aurora';document.body.dataset.wallpaper=wallpaper;active=a.active||null;updateWorkspaceLabel();appearance()}
 function restoreSessions(a){
  const saved=cleanSessions(a.sessions),savedActive=a.active;restoringWorkspace=true;
  for(const entry of saved){const p=map.get(entry.repo);if(!p)continue;open(p);const state=win.get(p.repo);if(!state)continue;if(entry.maximized)maximize(state);if(entry.minimized)minimize(state)}
@@ -69,7 +69,7 @@ function switchSpace(id){
 // localStorage-backed task list or game save. Opening it in another workspace moves
 // the existing window without reloading the iframe.
 function adoptWindow(p){
- if(!p.slug)return false;
+ if(!p.slug&&p.system!=='studio')return false;
  for(const [id,other] of runtimeSpaces){
   if(id===currentSpaceId||!other.has(p.repo))continue;
   if(restoringWorkspace)return true;
@@ -138,7 +138,7 @@ function scanNotices(){
   const modes={countdown:'Таймер',pomodoro:'Pomodoro',scenario:'Сценарий',stopwatch:'Секундомер',multi:'Таймер',interval:'Интервалы'};const label=modes[h.mode]||'Таймер';
   changed=addNotice('timer:'+h.at+':'+String(h.mode).slice(0,20),label+': завершённая сессия',Number.isFinite(h.duration)?'Длительность: '+Math.round(Math.max(0,h.duration)/60)+' мин.':'Сессия сохранена в истории','Ultimate-Timer',h.at)||changed;
  }
- const pending=currentUpdateCount();if(pending){const v=workspaceReadyVersion?.portalVersion||'2.2';const signature=workspaceReadyVersion?.apps?.map(x=>x.publishedSha).join('').slice(0,80)||'';changed=addNotice('updates:'+v+':'+pending+':'+signature,'Доступны обновления приложений',pending+' веб-версий имеют новые коммиты. Подробности в центре обновлений.','@updates',now)||changed}
+ const pending=currentUpdateCount();if(pending){const v=workspaceReadyVersion?.portalVersion||'2.3';const signature=workspaceReadyVersion?.apps?.map(x=>x.publishedSha).join('').slice(0,80)||'';changed=addNotice('updates:'+v+':'+pending+':'+signature,'Доступны обновления приложений',pending+' веб-версий имеют новые коммиты. Подробности в центре обновлений.','@updates',now)||changed}
  updateNoticeBadge();const activeNotice=win.get('@notice');if(changed&&activeNotice&&!activeNotice.minimized)activeNotice.refreshNotices?.()
 }
 async function refreshVersions(){
@@ -151,7 +151,7 @@ async function refreshVersions(){
 async function initNotifications(){
  if(noticeInit)return;noticeInit=true;notices=storage.read('notices-v1',[]);if(!Array.isArray(notices))notices=[];notices=notices.filter(n=>n&&typeof n.id==='string'&&typeof n.title==='string'&&typeof n.detail==='string'&&typeof n.source==='string'&&Number.isFinite(n.at)).slice(0,60);
  await refreshVersions()
- const version=workspaceReadyVersion?.portalVersion||'2.2.0';addNotice('portal:'+version,'MIL1N OS '+version,'Рабочие пространства, магазин и центр уведомлений готовы.','@news');
+ const version=workspaceReadyVersion?.portalVersion||'2.3.0';addNotice('portal:'+version,'MIL1N OS '+version,'Studio, виджеты, локальный поиск, резервные копии и персонализация готовы.','@news');
  scanNotices();updateNoticeBadge();noticeTimer=setInterval(scanNotices,8000);setInterval(refreshVersions,300000);window.addEventListener('storage',e=>{if(['todo.v4.local','ultimateTimer.v3','mil1n-os:version-check-v1'].includes(e.key))scanNotices()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)scanNotices()});
  for(const state of win.values())if(state.p.repo==='@store')state.refreshStore?.()
 }
