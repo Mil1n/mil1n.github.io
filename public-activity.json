@@ -1,0 +1,368 @@
+{
+  "checkedAt": "2026-12-27T21:03:27.472Z",
+  "repos": [
+    {
+      "name": "Mil1n",
+      "language": null,
+      "stars": 2,
+      "forks": 0,
+      "pushed_at": "2026-12-16T20:39:56Z",
+      "branch": "master",
+      "description": "Config files for my GitHub profile."
+    },
+    {
+      "name": "mil1n.github.io",
+      "language": "JavaScript",
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-12-27T20:56:33Z",
+      "branch": "main",
+      "description": ""
+    },
+    {
+      "name": "backend-project-lvl1",
+      "language": null,
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2022-05-06T21:49:22Z",
+      "branch": "main",
+      "description": ""
+    },
+    {
+      "name": "my-project",
+      "language": null,
+      "stars": 1,
+      "forks": 0,
+      "pushed_at": "2026-08-12T15:45:29Z",
+      "branch": "master",
+      "description": ""
+    },
+    {
+      "name": "Radio-Online",
+      "language": "JavaScript",
+      "stars": 2,
+      "forks": 0,
+      "pushed_at": "2026-12-27T18:57:18Z",
+      "branch": "master",
+      "description": ""
+    },
+    {
+      "name": "Tic-Tac-Toe-Game",
+      "language": "JavaScript",
+      "stars": 2,
+      "forks": 0,
+      "pushed_at": "2026-12-27T18:59:12Z",
+      "branch": "master",
+      "description": ""
+    },
+    {
+      "name": "Password-Generator",
+      "language": "JavaScript",
+      "stars": 2,
+      "forks": 0,
+      "pushed_at": "2026-12-27T18:57:05Z",
+      "branch": "master",
+      "description": ""
+    },
+    {
+      "name": "Snake-Game",
+      "language": "JavaScript",
+      "stars": 2,
+      "forks": 0,
+      "pushed_at": "2026-12-27T18:57:20Z",
+      "branch": "master",
+      "description": ""
+    },
+    {
+      "name": "Weather-Pulse",
+      "language": "JavaScript",
+      "stars": 2,
+      "forks": 0,
+      "pushed_at": "2026-12-27T18:57:13Z",
+      "branch": "master",
+      "description": "Weather PWA powered by Open-Meteo with 7-day forecasts, air quality, favorites, smart advice and offline support."
+    },
+    {
+      "name": "URL-Shortener",
+      "language": "Python",
+      "stars": 2,
+      "forks": 0,
+      "pushed_at": "2026-12-27T18:57:30Z",
+      "branch": "master",
+      "description": "Python URL shortener with SQLite analytics, scoped API keys, A/B routing, webhooks, rate limits and tests."
+    },
+    {
+      "name": "To-Do",
+      "language": "JavaScript",
+      "stars": 2,
+      "forks": 0,
+      "pushed_at": "2026-12-27T18:57:35Z",
+      "branch": "master",
+      "description": ""
+    },
+    {
+      "name": "Ultimate-Timer",
+      "language": "JavaScript",
+      "stars": 2,
+      "forks": 0,
+      "pushed_at": "2026-12-27T18:57:26Z",
+      "branch": "master",
+      "description": ""
+    },
+    {
+      "name": "Chat-Bot",
+      "language": "JavaScript",
+      "stars": 2,
+      "forks": 0,
+      "pushed_at": "2026-12-27T18:57:33Z",
+      "branch": "master",
+      "description": ""
+    },
+    {
+      "name": "Calculator",
+      "language": "JavaScript",
+      "stars": 2,
+      "forks": 0,
+      "pushed_at": "2026-12-27T18:57:28Z",
+      "branch": "master",
+      "description": ""
+    },
+    {
+      "name": "Global-Converter",
+      "language": "JavaScript",
+      "stars": 2,
+      "forks": 0,
+      "pushed_at": "2026-12-27T18:57:43Z",
+      "branch": "master",
+      "description": ""
+    },
+    {
+      "name": "Guess-The-Number-Game",
+      "language": "JavaScript",
+      "stars": 2,
+      "forks": 0,
+      "pushed_at": "2026-12-27T18:57:45Z",
+      "branch": "master",
+      "description": ""
+    },
+    {
+      "name": "Mini-Blog-Notes",
+      "language": "TypeScript",
+      "stars": 2,
+      "forks": 0,
+      "pushed_at": "2026-12-27T18:57:47Z",
+      "branch": "master",
+      "description": "Full-stack notes and mini-blog app with React, TypeScript, Express, Prisma, SQLite, JWT authentication, Markdown and tests."
+    },
+    {
+      "name": "Calculator-BMI",
+      "language": "JavaScript",
+      "stars": 2,
+      "forks": 0,
+      "pushed_at": "2026-12-27T18:59:10Z",
+      "branch": "master",
+      "description": ""
+    },
+    {
+      "name": "Steam-Achievement-Manager",
+      "language": "C#",
+      "stars": 2,
+      "forks": 0,
+      "pushed_at": "2026-12-27T19:05:23Z",
+      "branch": "master",
+      "description": "A manager for game achievements in Steam."
+    },
+    {
+      "name": "Chat-Bot-Hacker",
+      "language": "CSS",
+      "stars": 2,
+      "forks": 0,
+      "pushed_at": "2026-12-27T18:57:50Z",
+      "branch": "master",
+      "description": "Defensive-security assistant with local knowledge retrieval, command and log analysis, an optional OpenAI backend and rate limiting."
+    },
+    {
+      "name": "Chess",
+      "language": "JavaScript",
+      "stars": 2,
+      "forks": 0,
+      "pushed_at": "2026-12-27T18:59:14Z",
+      "branch": "master",
+      "description": ""
+    },
+    {
+      "name": "zapret-discord-youtube",
+      "language": "Lua",
+      "stars": 1,
+      "forks": 0,
+      "pushed_at": "2026-12-27T19:05:33Z",
+      "branch": "master",
+      "description": ""
+    },
+    {
+      "name": "Social-Network",
+      "language": "JavaScript",
+      "stars": 1,
+      "forks": 0,
+      "pushed_at": "2026-12-27T18:57:38Z",
+      "branch": "master",
+      "description": ""
+    },
+    {
+      "name": "Checkers",
+      "language": "JavaScript",
+      "stars": 1,
+      "forks": 0,
+      "pushed_at": "2026-12-27T18:57:52Z",
+      "branch": "master",
+      "description": "Russian checkers engine with forced captures, alpha-beta search, explainable analysis, Web Worker execution and tests."
+    },
+    {
+      "name": "Dummy-Site",
+      "language": "HTML",
+      "stars": 1,
+      "forks": 0,
+      "pushed_at": "2026-12-27T18:58:04Z",
+      "branch": "master",
+      "description": ""
+    },
+    {
+      "name": "3D-Game-Vector",
+      "language": "JavaScript",
+      "stars": 1,
+      "forks": 0,
+      "pushed_at": "2026-12-27T18:58:00Z",
+      "branch": "master",
+      "description": ""
+    },
+    {
+      "name": "Win11Tweaker",
+      "language": "C#",
+      "stars": 1,
+      "forks": 0,
+      "pushed_at": "2026-12-27T19:05:28Z",
+      "branch": "master",
+      "description": ""
+    },
+    {
+      "name": "Win10Tweaker",
+      "language": null,
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-08-24T18:56:33Z",
+      "branch": "master",
+      "description": ""
+    },
+    {
+      "name": "Habit-Tracker",
+      "language": "TypeScript",
+      "stars": 1,
+      "forks": 0,
+      "pushed_at": "2026-12-27T18:57:55Z",
+      "branch": "master",
+      "description": ""
+    },
+    {
+      "name": "MAISON-ROYALE",
+      "language": "HTML",
+      "stars": 1,
+      "forks": 0,
+      "pushed_at": "2026-12-27T18:58:06Z",
+      "branch": "master",
+      "description": ""
+    },
+    {
+      "name": "Telegram-Media-Downloader",
+      "language": "JavaScript",
+      "stars": 1,
+      "forks": 0,
+      "pushed_at": "2026-12-27T19:05:20Z",
+      "branch": "master",
+      "description": ""
+    },
+    {
+      "name": "captcha",
+      "language": null,
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-12-27T09:30:02Z",
+      "branch": "master",
+      "description": ""
+    }
+  ],
+  "commits": [
+    {
+      "sha": "23e938493ceb10d25cec552b1c4778482262d782",
+      "date": "2026-12-27T20:56:30Z",
+      "message": "MIL1N OS 2.3: Studio, desktop widgets, portable backups and offline mode"
+    },
+    {
+      "sha": "327529e5a959059a587f8ec0e3fbe5944d78c17e",
+      "date": "2026-12-27T20:45:19Z",
+      "message": "Showcase MIL1N OS with branded README, real screenshots and use-only license"
+    },
+    {
+      "sha": "948d6549e4dfae0bf856910932930a93dde56467",
+      "date": "2026-12-27T20:38:19Z",
+      "message": "MIL1N OS 2.2: saved workspaces, app store shortcuts and local notification center"
+    },
+    {
+      "sha": "aa8b7cfd30e2829667dbdb7a7c47ea75c2e27acf",
+      "date": "2026-12-27T20:25:03Z",
+      "message": "MIL1N OS 2.1: virtual desktop, app windows, customizable Dock and local Game Center"
+    },
+    {
+      "sha": "089f37f81e6755607d1b4757dff96e77696baf57",
+      "date": "2026-12-27T20:11:47Z",
+      "message": "MIL1N OS 2.0: installable PWA, quick launcher, recent apps and version center"
+    },
+    {
+      "sha": "6b3d095dec312f5b96a2a08ab055bfbd0eb7fb69",
+      "date": "2026-12-27T19:56:09Z",
+      "message": "Launch MIL1N project hub with 18 browser apps and live public repository catalog"
+    },
+    {
+      "sha": "0ccccf8b6d0c46b7efa26ec20f60baf8985811ad",
+      "date": "2026-05-10T00:40:42Z",
+      "message": "Update README.md"
+    },
+    {
+      "sha": "cb5c0a7a0b6d48b993ff35bc3969ca5afcf3a79c",
+      "date": "2023-01-05T16:41:45Z",
+      "message": "Update README.md"
+    },
+    {
+      "sha": "0e1b24896a1966e2fb4cc7f982da6769b075bb4d",
+      "date": "2022-05-04T16:16:35Z",
+      "message": "Initial commit"
+    }
+  ],
+  "releasesSAM": [
+    {
+      "tag": "10.0.0",
+      "title": "Steam Achievement Manager 10.0.0 — Mil1n Build",
+      "date": "2026-12-27T08:59:09Z",
+      "url": "https://github.com/Mil1n/Steam-Achievement-Manager/releases/tag/10.0.0"
+    },
+    {
+      "tag": "7.3.0",
+      "title": "Steam Achievement Manager 7.3.0 — Mil1n Build",
+      "date": "2026-12-26T21:35:19Z",
+      "url": "https://github.com/Mil1n/Steam-Achievement-Manager/releases/tag/7.3.0"
+    },
+    {
+      "tag": "7.2.0",
+      "title": "Steam Achievement Manager 7.2.0 — Mil1n Build",
+      "date": "2026-12-19T22:42:37Z",
+      "url": "https://github.com/Mil1n/Steam-Achievement-Manager/releases/tag/7.2.0"
+    }
+  ],
+  "releasesTweaker": [
+    {
+      "tag": "v2.0.1",
+      "title": "Win11 Tweaker v2.0.1",
+      "date": "2026-12-20T15:27:44Z",
+      "url": "https://github.com/Mil1n/Win11Tweaker/releases/tag/v2.0.1"
+    }
+  ]
+}

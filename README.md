@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 2.3.0" src="https://img.shields.io/badge/version-2.3.0-84efbc?style=flat-square&labelColor=142334">
+  <img alt="Version 2.4.0" src="https://img.shields.io/badge/version-2.4.0-84efbc?style=flat-square&labelColor=142334">
   <img alt="18 Web apps" src="https://img.shields.io/badge/web_apps-18-84efbc?style=flat-square&labelColor=142334">
   <img alt="Platform Web and PWA" src="https://img.shields.io/badge/platform-Web%20%2F%20PWA-9dabe9?style=flat-square&labelColor=142334">
   <img alt="License use only" src="https://img.shields.io/badge/license-Use%20Only-e5b95f?style=flat-square&labelColor=142334">
@@ -47,6 +47,9 @@
 | **Backup** | Выборочный перенос пространств, профиля, Studio, To-Do и прогресса Guess через JSON. Без паролей и серверных сессий; файл хранится у пользователя. |
 | **Personalization** | Цвет акцента, анимации, собственные обои пространства. |
 | **Offline** | Подготовка статических файлов шести совместимых приложений; сетевые функции требуют интернета. |
+| **Showcase** | Витрина с настоящими скриншотами шести приложений, публичная статистика GitHub, история коммитов и релизов. |
+| **Terminal** | Безопасные команды навигации по порталу: help, ls, open, repo, search, desktop, stats, theme, lang и clear. Нет доступа к компьютеру или серверу. |
+| **RU / EN** | Общий язык интерфейса главной страницы и оболочки рабочего стола; самостоятельные приложения используют собственные настройки. |
 | **Project Hub** | Публичный каталог GitHub с категориями, поиском, избранным и ссылками на исходники. |
 | **Update Center** | Сравнение опубликованных веб-версий с коммитами исходных репозиториев. |
 | **PWA** | Установка на ПК и телефоны. Оболочка каталога и рабочего стола доступна офлайн после первого открытия. |
@@ -68,7 +71,7 @@
 
 ## Приложения
 
-На момент выпуска **2.3.0** каталог насчитывает 30 публичных проектов, из них **18** запускаются прямо в браузере:
+На момент выпуска **2.4.0** каталог насчитывает 30 публичных проектов, из них **18** запускаются прямо в браузере:
 
 | Инструменты и работа | Игры, AI и медиа |
 | --- | --- |

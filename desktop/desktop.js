@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const storage={read(k,d){try{return JSON.parse(localStorage.getItem('mil1n-desktop:'+k))??d}catch{return d}},write(k,v){try{localStorage.setItem('mil1n-desktop:'+k,JSON.stringify(v))}catch{}}};
 const viewport=()=>({w:$('workspace').clientWidth,h:$('workspace').clientHeight});
 const compact=()=>viewport().w<750||viewport().h<390;
-const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
+const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=T(text);return e};
 const clamps=(x,min,max)=>Math.max(min,Math.min(x,Math.max(min,max)));
 const safeName=n=>typeof n==='string'&&/^[A-Za-z0-9._-]{1,100}$/.test(n);
 const safeSlug=n=>typeof n==='string'&&/^[a-z0-9-]{1,40}$/.test(n);
@@ -24,10 +24,10 @@ const sys=[
 let apps=[],map=new Map(sys.map(p=>[p.repo,p])),win=new Map(),seq=0,active=null,positions=storage.read('positions',{}),geometries=storage.read('windows',{}),pins=storage.read('pins',['Calculator','To-Do','Weather-Pulse','Chat-Bot','Snake-Game','Chess']),launches=storage.read('launches',{}),profile=storage.read('profile',{name:'Mil1n'}),wallpaper=storage.read('wallpaper','aurora'),selectedLibrary=0,libraryRows=[],toastTimer,statsRendering=false;
 const validWall=['aurora','violet','ember','mono'];if(!validWall.includes(wallpaper))wallpaper='aurora';
 document.body.dataset.wallpaper=wallpaper;
-function toast(message){$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true},2300)}
+function toast(message){$('toast').textContent=T(message);$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true},2300)}
 function icon(p,small=false){
- const el=node('span',small?'mini-logo':'app-logo');if(p.logo&&/^apps\/[a-z0-9-]+\/[A-Za-z0-9_./-]+$/.test(p.logo)&&!p.logo.includes('..')){let img=document.createElement('img');img.src='/'+p.logo;img.alt='';img.draggable=false;img.addEventListener('error',()=>el.replaceChildren(node('span','fallback',(p.glyph||p.title.slice(0,2)).toUpperCase())),{once:true});el.append(img)}
- else el.append(node('span','fallback',p.glyph||p.title.slice(0,2).toUpperCase()));return el
+ const el=node('span',small?'mini-logo':'app-logo');if(p.logo&&/^apps\/[a-z0-9-]+\/[A-Za-z0-9_./-]+$/.test(p.logo)&&!p.logo.includes('..')){let img=document.createElement('img');img.src='/'+p.logo;img.alt='';img.draggable=false;img.addEventListener('error',()=>el.replaceChildren(vectorIcon(p)),{once:true});el.append(img)}
+ else el.append(vectorIcon(p));return el
 }
 const launchHref=p=>p.slug?'/apps/'+encodeURIComponent(p.slug)+'/':'https://github.com/Mil1n/'+encodeURIComponent(p.repo);
 function validPos(p){return p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.y>=0}
@@ -38,7 +38,7 @@ function applyIconPositions(){const {w,h}=viewport();$('icons').classList.toggle
 }
 function desktopItems(){return [...apps.filter(p=>p.slug&&shortcutInstalled(p.repo)),...sys]}
 function renderIcons(){const items=desktopItems();$('icons').replaceChildren(...items.map(p=>{
- const el=node('button','desktop-icon');el.type='button';el.dataset.repo=p.repo;el.setAttribute('aria-label','Открыть '+p.title);el.title=p.title+' · перетащи ярлык для изменения расположения';el.append(icon(p),node('span','app-label',p.title));
+ const el=node('button','desktop-icon');el.type='button';el.dataset.repo=p.repo;el.setAttribute('aria-label',T('Открыть '+T(p.title)));el.title=T(T(p.title)+' · перетащи ярлык для изменения расположения');el.append(icon(p),node('span','app-label',p.title));
  let dragged=false;el.addEventListener('click',e=>{if(dragged){e.preventDefault();dragged=false;return}open(p)});
  el.addEventListener('pointerdown',e=>{
   if(compact()||e.button!==0||e.pointerType==='touch')return;
@@ -47,10 +47,10 @@ function renderIcons(){const items=desktopItems();$('icons').replaceChildren(...
   const end=()=>{el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',end);el.removeEventListener('pointercancel',end);el.classList.remove('dragging');if(moved){const dest=snapPos(el.offsetLeft,el.offsetTop);const occupied=[...$('icons').children].find(x=>x!==el&&Math.abs(x.offsetLeft-dest.x)<45&&Math.abs(x.offsetTop-dest.y)<45);if(occupied)positions[occupied.dataset.repo]=snapPos(orig.x,orig.y);positions[p.repo]=dest;saveWorkspace();applyIconPositions();setTimeout(()=>{dragged=false},150)}};
   el.addEventListener('pointermove',move);el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)
  });
- el.addEventListener('contextmenu',e=>{e.preventDefault();if(p.slug){togglePin(p);toast(pins.includes(p.repo)?p.title+' закреплено':p.title+' откреплено')}});
+ el.addEventListener('contextmenu',e=>shortcutContext(e,p));
  return el
  }));applyIconPositions()}
-function button(text,label,cls='win-button'){const b=node('button',cls,text);b.type='button';b.setAttribute('aria-label',label);b.title=label;return b}
+function button(text,label,cls='win-button'){const b=node('button',cls,text);b.type='button';b.setAttribute('aria-label',T(label));b.title=T(label);return b}
 function togglePin(p){if(!p.slug)return;if(pins.includes(p.repo))pins=pins.filter(x=>x!==p.repo);else pins.push(p.repo);saveWorkspace();renderDock();if($('library').open)renderLibrary()}
 function isBrowser(p){return Boolean(p.slug)}
 function tally(){return Object.values(launches).reduce((a,b)=>a+(Number.isFinite(b)&&b>=0?b:0),0)}
@@ -79,7 +79,7 @@ function open(p){
  if(adoptWindow(p))return;
  if(win.size>=7||totalWindowCount()>=12){toast('Достигнут лимит окон. Закрой одно из открытых приложений.');return}
  if(p.slug&&!restoringWorkspace){launches[p.repo]=(Number(launches[p.repo])||0)+1;storage.write('launches',launches)}
- const el=node('section','app-window');el.dataset.repo=p.repo;el.setAttribute('aria-label','Окно '+p.title);const title=node('div','window-titlebar');title.append(icon(p,true),node('span','window-title',p.title));const controls=node('div','window-controls');
+ const el=node('section','app-window');el.dataset.repo=p.repo;el.setAttribute('aria-label',T('Окно '+T(p.title)));const title=node('div','window-titlebar');title.append(icon(p,true),node('span','window-title',p.title));const controls=node('div','window-controls');
  const state={p,el,spaceId:currentSpaceId,minimized:false,maximized:false,restore:null};
  if(p.slug){const ext=button('↗','Открыть в отдельной вкладке');ext.addEventListener('click',()=>window.open(launchHref(p),'_blank','noopener,noreferrer'));controls.append(ext)}
  const min=button('−','Свернуть');const max=button('□','Развернуть или восстановить','win-button max-control');const cls=button('×','Закрыть окно','win-button close');min.addEventListener('click',()=>minimize(state));max.addEventListener('click',()=>maximize(state));cls.addEventListener('click',()=>close(state));controls.append(min,max,cls);title.append(controls);el.append(title);
@@ -91,7 +91,7 @@ function open(p){
  win.set(p.repo,state);geometry(state);dragWindow(state,title);dragWindow(state,res,true);title.addEventListener('dblclick',e=>{if(!e.target.closest('.window-controls'))maximize(state)});el.addEventListener('pointerdown',()=>{if(active!==p.repo)focus(state)},true);focus(state);
  if(p.system)renderSystem(state)
 }
-function renderLibrary(){const q=$('library-search').value.toLowerCase().trim();const entries=[...sys,...apps].filter(p=>!q||[p.title,p.repo,p.category,p.description].some(s=>String(s||'').toLowerCase().includes(q)));libraryRows=entries;selectedLibrary=clamps(selectedLibrary,0,entries.length-1);
+function renderLibrary(){const q=$('library-search').value.toLowerCase().trim();const entries=[...sys,...apps].filter(p=>!q||[p.title,p.repo,p.category,p.description,T(p.title),T(p.category),T(p.description)].some(s=>String(s||'').toLowerCase().includes(q)));if(q){const exact=p=>[p.title,T(p.title),p.repo].some(x=>String(x).toLowerCase()===q);entries.sort((a,b)=>Number(exact(b))-Number(exact(a)))}libraryRows=entries;selectedLibrary=clamps(selectedLibrary,0,entries.length-1);
  $('library-list').replaceChildren(...entries.map((p,i)=>{
  const r=node('div','library-card'+(i===selectedLibrary?' selected':''));const b=node('button','library-open');b.type='button';b.setAttribute('aria-label','Запустить '+p.title);
  const text=node('span','');text.append(node('b','',p.title),node('small','',p.system?'Системное окно':p.slug?p.category+' · В браузере':p.category+' · GitHub'));b.append(icon(p),text);b.addEventListener('click',()=>open(p));r.append(b);
@@ -119,11 +119,11 @@ function renderSystem(state){const parent=state.panel;const kind=state.p.system;
  if(kind==='settings'){
   panelHeading(parent,'Настройки рабочего стола','Обои, ярлыки и параметры сохраняются только в текущем браузере.');
   const c=block(parent,'Обои','Выбери атмосферу рабочего пространства.');const choices=node('div','wallpapers');for(const [key,label] of [['aurora','Аврора'],['violet','Сумерки'],['ember','Закат'],['mono','Графит']]){const btn=node('button','wall-choice');btn.type='button';btn.setAttribute('aria-pressed',String(wallpaper===key));btn.append(node('div','wall-preview '+key),node('b','',label));btn.addEventListener('click',()=>{wallpaper=key;saveWorkspace();document.body.dataset.wallpaper=key;const perf=extraPrefs();if(perf.wall?.[currentSpaceId]){delete perf.wall[currentSpaceId];storage.write('appearance-v1',perf);appearance()}renderSystem(state)});choices.append(btn)}c.append(choices);
-  const layout=block(parent,'Порядок ярлыков','Перетаскивай ярлыки на свободные места или верни исходную сетку.');const reset=button('Восстановить порядок','Восстановить порядок ярлыков','btn-secondary');reset.addEventListener('click',()=>{positions={};saveWorkspace();applyIconPositions();toast('Ярлыки восстановлены')});layout.append(reset);
+  const layout=block(parent,'Порядок ярлыков','Перетаскивай ярлыки на свободные места или верни исходную сетку.');const reset=button('Восстановить порядок','Восстановить порядок ярлыков','btn-secondary');reset.addEventListener('click',()=>{positions={};saveWorkspace();applyIconPositions();toast('Ярлыки восстановлены')});layout.append(reset);const organize=button(uiLanguage==='en'?'Group by category':'По группам','Организовать ярлыки по категориям','btn-secondary');organize.onclick=()=>{const rows=desktopItems().slice().sort((a,b)=>a.category.localeCompare(b.category,locale)||a.title.localeCompare(b.title,locale));positions=Object.fromEntries(rows.map((p,i)=>[p.repo,defaultIconPos(i)]));saveWorkspace();applyIconPositions();toast(uiLanguage==='en'?'Shortcuts grouped':'Ярлыки сгруппированы')};layout.append(organize);
   const pinned=block(parent,'Dock','Закрепляй и открепляй приложения звёздочкой в библиотеке.');const library=button('Открыть библиотеку','Открыть библиотеку приложений','btn-secondary');library.addEventListener('click',showLibrary);pinned.append(library);appearancePanel(parent,state);
  }else if(kind==='id'){
   panelHeading(parent,'MIL1N ID','Профиль рабочего стола. Сейчас доступен локальный режим; серверная синхронизация не настроена.');
-  const c=block(parent,'Локальное имя','Это имя сохраняется на этом устройстве. Пароль не нужен и не запрашивается.');const form=node('form','profile-form');const input=document.createElement('input');input.type='text';input.maxLength=32;input.required=true;input.placeholder='Имя профиля';input.setAttribute('aria-label','Имя профиля');input.value=profile.name||'Mil1n';const submit=node('button','btn-primary','Сохранить');submit.type='submit';form.append(input,submit);form.addEventListener('submit',e=>{e.preventDefault();profile={name:input.value.trim().slice(0,32)||'Mil1n'};storage.write('profile',profile);profileBadge();toast('Локальный профиль сохранён')});c.append(form);
+  const c=block(parent,'Локальное имя','Это имя сохраняется на этом устройстве. Пароль не нужен и не запрашивается.');const form=node('form','profile-form');const input=document.createElement('input');input.type='text';input.maxLength=32;input.required=true;input.placeholder=T('Имя профиля');input.setAttribute('aria-label',T('Имя профиля'));input.value=profile.name||'Mil1n';const submit=node('button','btn-primary','Сохранить');submit.type='submit';form.append(input,submit);form.addEventListener('submit',e=>{e.preventDefault();profile={name:input.value.trim().slice(0,32)||'Mil1n'};storage.write('profile',profile);profileBadge();toast('Локальный профиль сохранён')});c.append(form);
   const account=block(parent,'Синхронизация между устройствами','Для общего аккаунта потребуется защищённый сервер с аутентификацией. Локальные данные не отправляются на сервер.');account.append(node('span','panel-status','Сервер не подключён'));
  }else if(kind==='office'){
   panelHeading(parent,'AI Office','Будущая личная панель MIL1N. Фактических данных Raspberry Pi сейчас нет.');
@@ -141,11 +141,11 @@ async function fillGameCenter(state){if(statsRendering||!state?.panel||!win.has(
   const go=button('Играть ↗','Играть в '+r.title,'btn-secondary');go.addEventListener('click',()=>open(map.get(r.repo)));box.append(go);grid.append(box)}parent.append(grid);parent.scrollTop=oldScroll
  }finally{statsRendering=false}}
 window.addEventListener('storage',()=>{if(win.has('@games')&&!win.get('@games').minimized)fillGameCenter(win.get('@games'))});setInterval(()=>{const s=win.get('@games');if(s&&!s.minimized&&active==='@games')fillGameCenter(s)},5000);
-function startClock(){const date=new Date();$('clock').textContent=new Intl.DateTimeFormat('ru-RU',{hour:'2-digit',minute:'2-digit'}).format(date);$('clock').dateTime=date.toISOString();$('clock').title=new Intl.DateTimeFormat('ru-RU',{dateStyle:'full',timeStyle:'short'}).format(date)}
+function startClock(){const date=new Date();$('clock').textContent=new Intl.DateTimeFormat(locale,{hour:'2-digit',minute:'2-digit'}).format(date);$('clock').dateTime=date.toISOString();$('clock').title=new Intl.DateTimeFormat(locale,{dateStyle:'full',timeStyle:'short'}).format(date)}
 setInterval(startClock,1000);startClock();
-function networkStatus(){const off=!navigator.onLine;$('sys-status').classList.toggle('offline',off);$('status-text').textContent=off?'Офлайн':'Онлайн';$('status-dot').style.background=off?'#e5b95f':'';const widget=document.querySelector('.online-chip');if(widget)widget.replaceChildren(node('i',''),document.createTextNode(off?' OFFLINE':' ONLINE'))}
+function networkStatus(){const off=!navigator.onLine;$('sys-status').classList.toggle('offline',off);$('status-text').textContent=T(off?'Офлайн':'Онлайн');$('status-dot').style.background=off?'#e5b95f':'';const widget=document.querySelector('.online-chip');if(widget)widget.replaceChildren(node('i',''),document.createTextNode(off?' OFFLINE':' ONLINE'))}
 window.addEventListener('online',networkStatus);window.addEventListener('offline',networkStatus);networkStatus();
 window.addEventListener('resize',()=>{applyIconPositions();for(const state of win.values())if(!state.maximized&&!compact()&&!state.minimized)geometry(state)});
 profileBadge();
-(async()=>{try{const r=await fetch('/projects.json');if(!r.ok)throw Error('catalog unavailable');const list=await r.json();apps=list.filter(p=>safeName(p.repo)&&typeof p.title==='string'&&(!p.slug||safeSlug(p.slug)));for(const p of apps)map.set(p.repo,p);bootSpaces();renderIcons();renderDock();initNotifications();initPlus()}catch(e){toast('Не удалось загрузить каталог. Попробуй обновить страницу.');renderIcons();renderDock()}})();
+(async()=>{try{const r=await fetch('/projects.json');if(!r.ok)throw Error('catalog unavailable');const list=await r.json();apps=list.filter(p=>safeName(p.repo)&&typeof p.title==='string'&&(!p.slug||safeSlug(p.slug)));for(const p of apps)map.set(p.repo,p);bootSpaces();renderIcons();renderDock();for(const [id,repo] of [['dock-game','@games'],['dock-store','@store'],['dock-settings','@settings']])$(id).replaceChildren(icon(map.get(repo)));initNotifications();initPlus()}catch(e){toast('Не удалось загрузить каталог. Попробуй обновить страницу.');renderIcons();renderDock()}})();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{}));

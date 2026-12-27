@@ -13,7 +13,7 @@ const releases={
  'Win11Tweaker':{url:'https://github.com/Mil1n/Win11Tweaker/releases/tag/v2.0.1',version:'v2.0.1'}
 };
 function svg(category){const el=document.createElement('span');el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(icons[category]||icons['Новые'])+'</svg>';return el.firstElementChild;}
-function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=T(text);return e}
 function anchor(label,href,cls,external=false){const e=node('a',cls,label);e.href=href;if(external){e.target='_blank';e.rel='noopener noreferrer'}return e}
 function card(p){
  const el=node('article','card');el.style.setProperty('--card-color',palettes[p.category]||palettes['Новые']);
@@ -27,18 +27,18 @@ function card(p){
  else if(p.kind==='server')actions.append(anchor('Инструкция ↗',repoUrl(p.repo)+'#readme','secondary',true));
  else if(p.kind==='download')actions.append(anchor('Установка ↗',repoUrl(p.repo)+'#readme','secondary',true));
  const source=anchor('GitHub ↗',repoUrl(p.repo),'secondary',true);actions.append(source);
- const fav=node('button','iconbtn'+(favs.has(p.repo)?' favorited':''),favs.has(p.repo)?'★':'☆');fav.type='button';fav.title='Избранное';fav.setAttribute('aria-label',(favs.has(p.repo)?'Убрать из избранного: ':'В избранное: ')+p.title);fav.setAttribute('aria-pressed',String(favs.has(p.repo)));
+ const fav=node('button','iconbtn'+(favs.has(p.repo)?' favorited':''),favs.has(p.repo)?'★':'☆');fav.type='button';fav.title=T('Избранное');fav.setAttribute('aria-label',T((favs.has(p.repo)?'Убрать из избранного: ':'В избранное: ')+p.title));fav.setAttribute('aria-pressed',String(favs.has(p.repo)));
  fav.addEventListener('click',()=>{if(favs.has(p.repo))favs.delete(p.repo);else favs.add(p.repo);storage.write('mil1n-hub:favs',[...favs]);render()});actions.append(fav);el.append(actions);return el
 }
 function filters(){const groups=['Все','В браузере',...new Set(projects.map(p=>p.category))];if(!groups.includes(cat))cat='Все';$('filters').replaceChildren(...groups.map(c=>{const btn=node('button','filter',c);btn.type='button';btn.setAttribute('aria-pressed',String(cat===c));btn.addEventListener('click',()=>{cat=c;render()});return btn}))}
 function render(){
  filters();const query=$('search').value.toLowerCase().trim();
- let list=projects.filter(p=>(cat==='Все'||(cat==='В браузере'&&p.slug)||p.category===cat)&&(!onlyFav||favs.has(p.repo))&&(!query||[p.title,p.repo,p.description,p.category].some(s=>s.toLowerCase().includes(query))));
- if($('sort').value==='az')list.sort((a,b)=>a.title.localeCompare(b.title,'ru'));if($('sort').value==='new')list.sort((a,b)=>(updated.get(b.repo)||'').localeCompare(updated.get(a.repo)||''));
+ let list=projects.filter(p=>(cat==='Все'||(cat==='В браузере'&&p.slug)||p.category===cat)&&(!onlyFav||favs.has(p.repo))&&(!query||[p.title,p.repo,p.description,p.category,T(p.description),T(p.category)].some(s=>s.toLowerCase().includes(query))));
+ if($('sort').value==='az')list.sort((a,b)=>a.title.localeCompare(b.title,locale));if($('sort').value==='new')list.sort((a,b)=>(updated.get(b.repo)||'').localeCompare(updated.get(a.repo)||''));
  $('cards').replaceChildren(...list.map(card));$('empty').hidden=list.length>0;
- $('results').textContent='Показано '+list.length+' из '+projects.length;
+ $('results').textContent=T('Показано '+list.length+' из '+projects.length);
  $('total').textContent=projects.length;$('webcount').textContent=projects.filter(p=>p.slug).length;$('downloadcount').textContent=projects.filter(p=>p.kind==='download').length;
- $('favorites').setAttribute('aria-pressed',String(onlyFav));$('favorites').textContent=(onlyFav?'★':'☆')+' Избранное'+(favs.size?' ('+favs.size+')':'');
+ $('favorites').setAttribute('aria-pressed',String(onlyFav));$('favorites').textContent=T((onlyFav?'★':'☆')+' Избранное'+(favs.size?' ('+favs.size+')':''));
 }
 function applyRemote(rows){
  const byName=new Map(snapshot.map(x=>[x.repo.toLowerCase(),x]));
@@ -50,20 +50,20 @@ function applyRemote(rows){
  render()
 }
 async function loadRemote(force=false){
- $('refresh').disabled=true;$('syncstate').textContent='Обновление';
+ $('refresh').disabled=true;$('syncstate').textContent=T('Обновление');
  try{
   let saved=storage.read('mil1n-hub:repos',null);
-  if(!force&&saved&&Array.isArray(saved.rows)&&Date.now()-saved.time<900000){applyRemote(saved.rows);$('syncstate').textContent='Синхр.';$('synclabel').textContent='Каталог GitHub · кеш';return}
+  if(!force&&saved&&Array.isArray(saved.rows)&&Date.now()-saved.time<900000){applyRemote(saved.rows);if(typeof profileDataFromCatalog==='function')profileDataFromCatalog(saved.rows,saved.time,false);$('syncstate').textContent=T('Синхр.');$('synclabel').textContent=T('Каталог GitHub · кеш');return}
   let rows=[];for(let page=1;page<=10;page++){
    let response=await fetch('https://api.github.com/users/Mil1n/repos?type=owner&per_page=100&page='+page,{headers:{Accept:'application/vnd.github+json'},signal:AbortSignal.timeout(8000)});
    if(!response.ok)throw Error('GitHub HTTP '+response.status);let batch=await response.json();if(!Array.isArray(batch))throw Error('Unexpected GitHub response');rows.push(...batch);if(batch.length<100)break;
   }
   if(!rows.length)throw Error('Empty response');
-  applyRemote(rows);storage.write('mil1n-hub:repos',{rows,time:Date.now()});$('syncstate').textContent='Синхр.';$('synclabel').textContent='Обновлено из GitHub';
- }catch(e){$('syncstate').textContent='Локально';$('synclabel').textContent='Сохранённый каталог';render()}finally{$('refresh').disabled=false}
+  applyRemote(rows);if(typeof profileDataFromCatalog==='function')profileDataFromCatalog(rows,Date.now(),true);storage.write('mil1n-hub:repos',{rows,time:Date.now()});$('syncstate').textContent=T('Синхр.');$('synclabel').textContent=T('Обновлено из GitHub');
+ }catch(e){$('syncstate').textContent=T('Локально');$('synclabel').textContent=T('Сохранённый каталог');render()}finally{$('refresh').disabled=false}
 }
 function setTheme(t){document.documentElement.dataset.theme=t;storage.write('mil1n-hub:theme',t);$('theme').setAttribute('aria-pressed',String(t==='light'))}
 $('theme').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='light'?'dark':'light'));setTheme(storage.read('mil1n-hub:theme','dark'));
 $('search').addEventListener('input',render);$('sort').addEventListener('change',render);$('favorites').addEventListener('click',()=>{onlyFav=!onlyFav;render()});$('reset').addEventListener('click',()=>{$('search').value='';cat='Все';onlyFav=false;render()});$('refresh').addEventListener('click',()=>loadRemote(true));
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();$('search').focus()}});
-(async()=>{try{let r=await fetch('projects.json');if(!r.ok)throw Error('Catalog missing');snapshot=await r.json();projects=[...snapshot];render();await loadRemote()}catch(e){$('results').textContent='Не удалось загрузить каталог. Обновите страницу.';$('syncstate').textContent='Ошибка'}})();
+(async()=>{try{let r=await fetch('projects.json');if(!r.ok)throw Error('Catalog missing');snapshot=await r.json();projects=[...snapshot];render();await loadRemote()}catch(e){$('results').textContent=T('Не удалось загрузить каталог. Обновите страницу.');$('syncstate').textContent=T('Ошибка')}})();

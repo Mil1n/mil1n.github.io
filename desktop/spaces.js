@@ -33,7 +33,7 @@ function saveWorkspace(){
  a.sessions=[...win.values()].sort((a,b)=>Number(a.el.style.zIndex)-Number(b.el.style.zIndex)).map(s=>({repo:s.p.repo,minimized:s.minimized,maximized:s.maximized}));
  storage.write('spaces-v1',{current:currentSpaceId,spaces:workspaceList})
 }
-function updateWorkspaceLabel(){const a=activeWorkspace();if(a)$('space-name').textContent=a.name;$('local-label').textContent=a?.name||'локальный режим'}
+function updateWorkspaceLabel(){const a=activeWorkspace();if(a)$('space-name').textContent=a.builtin?T(a.name):a.name;$('local-label').textContent=a?(a.builtin?T(a.name):a.name):T('локальный режим')}
 function applyWorkspace(a){positions=validObj(a.positions);geometries=validObj(a.geometries);pins=cleanAppList(a.pins);wallpaper=validWall.includes(a.wallpaper)?a.wallpaper:'aurora';document.body.dataset.wallpaper=wallpaper;active=a.active||null;updateWorkspaceLabel();appearance()}
 function restoreSessions(a){
  const saved=cleanSessions(a.sessions),savedActive=a.active;restoringWorkspace=true;
@@ -86,7 +86,7 @@ function renderSpaceList(){
  $('spaces-list').replaceChildren(...workspaceList.map(a=>{
   const r=node('div','space-card'+(a.id===currentSpaceId?' current':''));
   const preview=node('div','space-preview '+a.wallpaper);preview.append(node('span','space-mini-mark','M.'),node('span','space-mini-dock','•••'));
-  const body=node('div','space-card-body');body.append(node('b','',a.name),node('small','',a.label),node('span','space-details',(a.shortcuts===null?knownAppIds().length:a.shortcuts.length)+' ярлыков · '+(runtimeSpaces.get(a.id)?.size??a.sessions.length)+' окон'));
+  const body=node('div','space-card-body');body.append(rawNode('b','',a.builtin?T(a.name):a.name),node('small','',a.label),node('span','space-details',(a.shortcuts===null?knownAppIds().length:a.shortcuts.length)+' ярлыков · '+(runtimeSpaces.get(a.id)?.size??a.sessions.length)+' окон'));
   const action=button(a.id===currentSpaceId?'Текущее':'Открыть','Открыть пространство '+a.name,'btn-secondary');action.addEventListener('click',()=>switchSpace(a.id));r.append(preview,body,action);
   if(!a.builtin&&a.id!==currentSpaceId){const remove=button('Удалить','Удалить пространство '+a.name,'btn-secondary danger-space');remove.addEventListener('click',()=>{if(!confirm('Удалить пространство «'+a.name+'»? Его окна закроются, ярлыки и обои будут удалены; данные приложений останутся.'))return;for(const s of runtimeSpaces.get(a.id)?.values()||[])s.el.remove();runtimeSpaces.delete(a.id);workspaceList=workspaceList.filter(x=>x.id!==a.id);saveWorkspace();renderSpaceList();toast('Пространство удалено')});r.append(remove)}
   return r
@@ -100,15 +100,15 @@ function setShortcut(repo,installed){
 // Store: shortcuts are workspace-local; no package installation or deleting app data.
 function showStore(state){
  const parent=state.panel;panelHeading(parent,'MIL1N Store','Устанавливай ярлыки в текущее пространство. Все приложения уже доступны в портале; удаление ярлыка не удаляет данные.');
- const scope=node('div','store-scope');scope.append(node('span','eyebrow','ПРОСТРАНСТВО'),node('b','',activeWorkspace()?.name||'Личный'));parent.append(scope);
- const toolbar=node('div','store-toolbar');const input=document.createElement('input');input.type='search';input.placeholder='Найти приложение…';input.setAttribute('aria-label','Поиск в магазине');const select=document.createElement('select');select.setAttribute('aria-label','Фильтр магазина');for(const [v,l] of [['all','Все'],['installed','Установленные'],['available','Доступные']]){const opt=node('option','',l);opt.value=v;select.append(opt)}toolbar.append(input,select);parent.append(toolbar);
+ const scope=node('div','store-scope');scope.append(node('span','eyebrow','ПРОСТРАНСТВО'),rawNode('b','',activeWorkspace()?.builtin?T(activeWorkspace().name):(activeWorkspace()?.name||T('Личный'))));parent.append(scope);
+ const toolbar=node('div','store-toolbar');const input=document.createElement('input');input.type='search';input.placeholder=T('Найти приложение…');input.setAttribute('aria-label',T('Поиск в магазине'));const select=document.createElement('select');select.setAttribute('aria-label',T('Фильтр магазина'));for(const [v,l] of [['all','Все'],['installed','Установленные'],['available','Доступные']]){const opt=node('option','',l);opt.value=v;select.append(opt)}toolbar.append(input,select);parent.append(toolbar);
  const grid=node('div','store-grid');parent.append(grid);
  function render(){
-  const q=input.value.toLowerCase().trim();const rows=apps.filter(p=>p.slug&&(!q||[p.title,p.repo,p.category,p.description].some(s=>String(s||'').toLowerCase().includes(q)))&&(select.value==='all'||(select.value==='installed'?shortcutInstalled(p.repo):!shortcutInstalled(p.repo))));
+  const q=input.value.toLowerCase().trim();const rows=apps.filter(p=>p.slug&&(!q||[p.title,p.repo,p.category,p.description,T(p.title),T(p.category),T(p.description)].some(s=>String(s||'').toLowerCase().includes(q)))&&(select.value==='all'||(select.value==='installed'?shortcutInstalled(p.repo):!shortcutInstalled(p.repo))));
   grid.replaceChildren(...rows.map(p=>{const installed=shortcutInstalled(p.repo);const card=node('article','store-card');let title=node('div','store-head');title.append(icon(p));const text=node('div','');text.append(node('b','',p.title),node('small','muted',p.category));title.append(text);card.append(title,node('p','',p.description));
    const v=workspaceReadyVersion?.apps?.find(a=>a.repo===p.repo);card.append(node('span','store-version',v?'Сборка '+String(v.publishedSha).slice(0,8):'Браузерная версия'));
    const actions=node('div','store-actions');let install=button(installed?'✓ Установлено':'＋ Установить',installed?'Убрать ярлык '+p.title:'Установить ярлык '+p.title,installed?'btn-secondary installed-btn':'btn-primary');
-   if(installed){install.textContent='Убрать ярлык';install.title='Удалить только ярлык из пространства';}install.addEventListener('click',()=>{setShortcut(p.repo,!installed);render()});
+   if(installed){install.textContent=T('Убрать ярлык');install.title=T('Удалить только ярлык из пространства');}install.addEventListener('click',()=>{setShortcut(p.repo,!installed);render()});
    let launch=button('Открыть ↗','Открыть '+p.title,'btn-secondary');launch.addEventListener('click',()=>open(p));actions.append(install,launch);card.append(actions);return card}));
   if(!rows.length)grid.append(node('p','muted','Нет приложений по выбранному фильтру.'))
  }
@@ -138,7 +138,7 @@ function scanNotices(){
   const modes={countdown:'Таймер',pomodoro:'Pomodoro',scenario:'Сценарий',stopwatch:'Секундомер',multi:'Таймер',interval:'Интервалы'};const label=modes[h.mode]||'Таймер';
   changed=addNotice('timer:'+h.at+':'+String(h.mode).slice(0,20),label+': завершённая сессия',Number.isFinite(h.duration)?'Длительность: '+Math.round(Math.max(0,h.duration)/60)+' мин.':'Сессия сохранена в истории','Ultimate-Timer',h.at)||changed;
  }
- const pending=currentUpdateCount();if(pending){const v=workspaceReadyVersion?.portalVersion||'2.3';const signature=workspaceReadyVersion?.apps?.map(x=>x.publishedSha).join('').slice(0,80)||'';changed=addNotice('updates:'+v+':'+pending+':'+signature,'Доступны обновления приложений',pending+' веб-версий имеют новые коммиты. Подробности в центре обновлений.','@updates',now)||changed}
+ const pending=currentUpdateCount();if(pending){const v=workspaceReadyVersion?.portalVersion||'2.4';const signature=workspaceReadyVersion?.apps?.map(x=>x.publishedSha).join('').slice(0,80)||'';changed=addNotice('updates:'+v+':'+pending+':'+signature,'Доступны обновления приложений',pending+' веб-версий имеют новые коммиты. Подробности в центре обновлений.','@updates',now)||changed}
  updateNoticeBadge();const activeNotice=win.get('@notice');if(changed&&activeNotice&&!activeNotice.minimized)activeNotice.refreshNotices?.()
 }
 async function refreshVersions(){
@@ -151,7 +151,7 @@ async function refreshVersions(){
 async function initNotifications(){
  if(noticeInit)return;noticeInit=true;notices=storage.read('notices-v1',[]);if(!Array.isArray(notices))notices=[];notices=notices.filter(n=>n&&typeof n.id==='string'&&typeof n.title==='string'&&typeof n.detail==='string'&&typeof n.source==='string'&&Number.isFinite(n.at)).slice(0,60);
  await refreshVersions()
- const version=workspaceReadyVersion?.portalVersion||'2.3.0';addNotice('portal:'+version,'MIL1N OS '+version,'Studio, виджеты, локальный поиск, резервные копии и персонализация готовы.','@news');
+ const version=workspaceReadyVersion?.portalVersion||'2.4.0';addNotice('portal:'+version,'MIL1N OS '+version,'Новая витрина, английский язык и обновлённые ярлыки готовы.','@news');
  scanNotices();updateNoticeBadge();noticeTimer=setInterval(scanNotices,8000);setInterval(refreshVersions,300000);window.addEventListener('storage',e=>{if(['todo.v4.local','ultimateTimer.v3','mil1n-os:version-check-v1'].includes(e.key))scanNotices()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)scanNotices()});
  for(const state of win.values())if(state.p.repo==='@store')state.refreshStore?.()
 }
@@ -161,8 +161,8 @@ function showNotifications(state){
  const list=node('div','notice-list');parent.append(list);
  const extra=block(parent,'AI Office','Уведомления от агентов появятся после подключения приватного сервера.');extra.append(node('span','panel-status','Сервер не подключён'));
  const refresh=()=>{
-  const unread=notices.filter(x=>!x.read).length;counter.textContent=unread+' непрочитанных';list.replaceChildren(...notices.map(n=>{
-   const row=node('article','notice-row'+(!n.read?' unread':''));const badge=node('span','notice-source',n.source==='@updates'?'↻':n.source==='@news'?'M.':n.source==='To-Do'?'✓':'◷');const content=node('div','notice-content');content.append(node('b','',n.title),node('p','',n.detail),node('small','muted',new Date(n.at).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})));row.append(badge,content);
+  const unread=notices.filter(x=>!x.read).length;counter.textContent=T(unread+' непрочитанных');list.replaceChildren(...notices.map(n=>{
+   const row=node('article','notice-row'+(!n.read?' unread':''));const badge=node('span','notice-source',n.source==='@updates'?'↻':n.source==='@news'?'M.':n.source==='To-Do'?'✓':'◷');const content=node('div','notice-content');content.append(node('b','',n.title),node('p','',n.detail),node('small','muted',new Date(n.at).toLocaleString(locale,{dateStyle:'short',timeStyle:'short'})));row.append(badge,content);
    if(!n.read){const b=button('✓','Отметить прочитанным','btn-secondary');b.addEventListener('click',()=>{n.read=true;persistNotices();updateNoticeBadge();refresh()});row.append(b)}
    if(n.source==='@updates'||n.source==='@news'){const b=button('↗','Открыть центр версий','btn-secondary');b.addEventListener('click',()=>window.open('/#updates','_blank','noopener,noreferrer'));row.append(b)}else if(map.has(n.source)){const b=button('↗','Открыть '+n.source,'btn-secondary');b.addEventListener('click',()=>open(map.get(n.source)));row.append(b)}
    return row}));if(!notices.length)list.append(node('p','muted','Уведомлений пока нет.'));
