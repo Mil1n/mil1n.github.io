@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-labelledby="title desc">
   <title id="title">MIL1N OS — Personal Operating Hub</title>
-  <desc id="desc">Dark green and navy cover with an abstract browser desktop and 18 web apps, 30 projects, four workspaces.</desc>
+  <desc id="desc">Dark green and navy cover with an abstract browser desktop, an evolving project catalog, web apps and personal workspaces.</desc>
   <defs>
     <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#0b1321"/><stop offset="1" stop-color="#15332e"/></linearGradient>
     <radialGradient id="glow"><stop stop-color="#66e5ae" stop-opacity=".2"/><stop offset="1" stop-color="#66e5ae" stop-opacity="0"/></radialGradient>
@@ -20,9 +20,9 @@
     <text x="52" y="224" font-family="system-ui,sans-serif" font-size="23" font-weight="600" fill="#d0e0e9">One workspace. A whole ecosystem.</text>
     <text x="52" y="255" font-family="system-ui,sans-serif" font-size="15" fill="#9fb4c5">Apps, games, windows, and everything in between.</text>
     <g font-family="ui-monospace,Consolas,monospace">
-      <g transform="translate(52 290)"><rect width="167" height="59" rx="11" fill="#19313e" stroke="#345460"/><text x="14" y="24" font-size="20" font-weight="800" fill="#eaf3f9">30</text><text x="14" y="43" font-size="11" fill="#aac0cd">PUBLIC PROJECTS</text></g>
-      <g transform="translate(230 290)"><rect width="167" height="59" rx="11" fill="#19313e" stroke="#345460"/><text x="14" y="24" font-size="20" font-weight="800" fill="#84efbc">18</text><text x="14" y="43" font-size="11" fill="#aac0cd">WEB APPS</text></g>
-      <g transform="translate(408 290)"><rect width="167" height="59" rx="11" fill="#19313e" stroke="#345460"/><text x="14" y="24" font-size="20" font-weight="800" fill="#84efbc">2.2</text><text x="14" y="43" font-size="11" fill="#aac0cd">RELEASE</text></g>
+      <g transform="translate(52 290)"><rect width="167" height="59" rx="11" fill="#19313e" stroke="#345460"/><text x="14" y="24" font-size="20" font-weight="800" fill="#eaf3f9">PROJECTS</text><text x="14" y="43" font-size="11" fill="#aac0cd">LIVE CATALOG</text></g>
+      <g transform="translate(230 290)"><rect width="167" height="59" rx="11" fill="#19313e" stroke="#345460"/><text x="14" y="24" font-size="20" font-weight="800" fill="#84efbc">WEB APPS</text><text x="14" y="43" font-size="11" fill="#aac0cd">LAUNCH &amp; PLAY</text></g>
+      <g transform="translate(408 290)"><rect width="167" height="59" rx="11" fill="#19313e" stroke="#345460"/><text x="14" y="24" font-size="20" font-weight="800" fill="#84efbc">WORKSPACE</text><text x="14" y="43" font-size="11" fill="#aac0cd">YOUR DIGITAL DESK</text></g>
     </g>
     <g transform="translate(657 49)">
       <rect x="0" y="0" width="573" height="318" rx="20" fill="#10212a" stroke="#87c7b3" stroke-opacity=".45" stroke-width="1.5"/>
@@ -34,7 +34,7 @@
       <g fill="#203d4b" stroke="#3c6872">
         <rect x="25" y="61" width="44" height="44" rx="12"/><rect x="25" y="120" width="44" height="44" rx="12"/><rect x="25" y="179" width="44" height="44" rx="12"/>
       </g>
-      <g font-family="ui-monospace,Consolas,monospace" font-weight="700" fill="#98efc3" text-anchor="middle"><text x="47" y="89" font-size="18">⌘</text><text x="47" y="148" font-size="15">AI</text><text x="47" y="207" font-size="15">ID</text></g>
+      <g font-family="ui-monospace,Consolas,monospace" font-weight="700" fill="#98efc3" text-anchor="middle"><text x="47" y="89" font-size="18">⌘</text><text x="47" y="148" font-size="15">DEV</text><text x="47" y="207" font-size="15">TXT</text></g>
       <g transform="translate(89 72)">
         <rect width="294" height="198" rx="12" fill="#0c1c28" stroke="#7ab0a6" stroke-opacity=".5"/>
         <path d="M12 0h270a12 12 0 0 1 12 12v18H0V12A12 12 0 0 1 12 0Z" fill="#263e4d"/>
@@ -51,7 +51,7 @@
       <g transform="translate(397 72)">
         <rect width="146" height="198" rx="12" fill="#1a3440" stroke="#56867f" stroke-opacity=".55"/>
         <text x="13" y="25" font-family="ui-monospace,monospace" font-size="10" fill="#84efbc" letter-spacing="1">PROJECT HUB</text>
-        <text x="13" y="64" font-family="system-ui,sans-serif" font-size="33" font-weight="800" fill="#e8f4eb">18<tspan font-size="12" fill="#a5bec9"> apps</tspan></text>
+        <text x="13" y="48" font-family="system-ui,sans-serif" font-size="20" font-weight="800" fill="#e8f4eb">Ready to<tspan x="13" dy="20" font-size="16" fill="#84efbc">launch</tspan></text>
         <g stroke="#c1e0e1" opacity=".22"><path d="M13 83h120M13 122h120M13 161h120"/></g>
         <g fill="#84efbc"><circle cx="18" cy="101" r="4"/><circle cx="18" cy="140" r="4"/></g>
         <g font-family="system-ui,sans-serif" font-size="11" fill="#d0e1e9"><text x="29" y="105">Game Center</text><text x="29" y="144">App Store</text><text x="13" y="184" fill="#9eb7c2">Workspaces</text></g>
