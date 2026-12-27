@@ -17,3 +17,7 @@ Run `python tools/sync_apps.py --plan` to see changed source commits. `--apply -
 ## Desktop 2.1
 
 Open /desktop/ for the windowed workspace, draggable snapped shortcuts, customizable wallpapers and Dock. Browser app windows embed the existing same-origin builds. Preferences are stored locally. Game Center reads documented local game progress fields without transferring them; the local profile is not a server account. The Raspberry Pi backend and account synchronization require separate authenticated deployment and are not linked to this public static site yet.
+
+## Desktop 2.2
+
+Workspaces store their own shortcuts, Dock, wallpaper, window layout and open-window list independently. Existing live windows are preserved while switching spaces; a browser app uses one live frame globally to prevent two stale instances overwriting shared local saves. Opening an already live app in another workspace transfers its window; reloading restores the saved window list, not unsaved changes inside apps. The Store installs/removes desktop shortcuts only; it does not delete applications or their data. Notification Center uses local To-Do deadlines, Timer history and known version comparisons; no private data is transmitted to a server. MIL1N Drive remains disconnected until a private backend is deployed.

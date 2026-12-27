@@ -12,6 +12,9 @@ const sys=[
  {repo:'@settings',title:'Настройки',category:'Система',description:'Обои и порядок ярлыков',system:'settings',glyph:'⚙'},
  {repo:'@id',title:'MIL1N ID',category:'Система',description:'Локальный профиль',system:'id',glyph:'ID'},
  {repo:'@office',title:'AI Office',category:'Система',description:'Защищённое подключение Raspberry Pi',system:'office',glyph:'AI'},
+ {repo:'@store',title:'MIL1N Store',category:'Система',description:'Установка ярлыков и версии приложений',system:'store',glyph:'▦'},
+ {repo:'@notice',title:'Уведомления',category:'Система',description:'Задачи, таймеры и обновления',system:'notice',glyph:'●'},
+ {repo:'@drive',title:'MIL1N Drive',category:'Система',description:'Личное хранилище · сервер не подключён',system:'drive',glyph:'DR'},
 ];
 let apps=[],map=new Map(sys.map(p=>[p.repo,p])),win=new Map(),seq=0,active=null,positions=storage.read('positions',{}),geometries=storage.read('windows',{}),pins=storage.read('pins',['Calculator','To-Do','Weather-Pulse','Chat-Bot','Snake-Game','Chess']),launches=storage.read('launches',{}),profile=storage.read('profile',{name:'Mil1n'}),wallpaper=storage.read('wallpaper','aurora'),selectedLibrary=0,libraryRows=[],toastTimer,statsRendering=false;
 const validWall=['aurora','violet','ember','mono'];if(!validWall.includes(wallpaper))wallpaper='aurora';
@@ -28,7 +31,7 @@ function snapPos(x,y){const {w,h}=viewport();return {x:clamps(18+Math.round((x-1
 function applyIconPositions(){const {w,h}=viewport();$('icons').classList.toggle('compact-icons',compact());$('widget-stack').classList.toggle('compact-widgets',compact());
  const items=[...$('icons').children];for(let i=0;i<items.length;i++){const e=items[i],repo=e.dataset.repo;let p=validPos(positions[repo])?positions[repo]:defaultIconPos(i);e.style.left=clamps(p.x,0,w-92)+'px';e.style.top=clamps(p.y,0,h-92)+'px'}
 }
-function desktopItems(){return [...apps.filter(p=>p.slug),...sys]}
+function desktopItems(){return [...apps.filter(p=>p.slug&&shortcutInstalled(p.repo)),...sys]}
 function renderIcons(){const items=desktopItems();$('icons').replaceChildren(...items.map(p=>{
  const el=node('button','desktop-icon');el.type='button';el.dataset.repo=p.repo;el.setAttribute('aria-label','Открыть '+p.title);el.title=p.title+' · перетащи ярлык для изменения расположения';el.append(icon(p),node('span','app-label',p.title));
  let dragged=false;el.addEventListener('click',e=>{if(dragged){e.preventDefault();dragged=false;return}open(p)});
@@ -36,24 +39,24 @@ function renderIcons(){const items=desktopItems();$('icons').replaceChildren(...
   if(compact()||e.button!==0||e.pointerType==='touch')return;
   dragged=false;const start={x:e.clientX,y:e.clientY},orig={x:el.offsetLeft,y:el.offsetTop};let moved=false;el.setPointerCapture(e.pointerId);
   const move=x=>{const dx=x.clientX-start.x,dy=x.clientY-start.y;if(!moved&&Math.hypot(dx,dy)>6){moved=true;dragged=true;el.classList.add('dragging')}if(moved){const {w,h}=viewport();el.style.left=clamps(orig.x+dx,0,w-92)+'px';el.style.top=clamps(orig.y+dy,0,h-92)+'px'}};
-  const end=()=>{el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',end);el.removeEventListener('pointercancel',end);el.classList.remove('dragging');if(moved){const dest=snapPos(el.offsetLeft,el.offsetTop);const occupied=[...$('icons').children].find(x=>x!==el&&Math.abs(x.offsetLeft-dest.x)<45&&Math.abs(x.offsetTop-dest.y)<45);if(occupied)positions[occupied.dataset.repo]=snapPos(orig.x,orig.y);positions[p.repo]=dest;storage.write('positions',positions);applyIconPositions();setTimeout(()=>{dragged=false},150)}};
+  const end=()=>{el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',end);el.removeEventListener('pointercancel',end);el.classList.remove('dragging');if(moved){const dest=snapPos(el.offsetLeft,el.offsetTop);const occupied=[...$('icons').children].find(x=>x!==el&&Math.abs(x.offsetLeft-dest.x)<45&&Math.abs(x.offsetTop-dest.y)<45);if(occupied)positions[occupied.dataset.repo]=snapPos(orig.x,orig.y);positions[p.repo]=dest;saveWorkspace();applyIconPositions();setTimeout(()=>{dragged=false},150)}};
   el.addEventListener('pointermove',move);el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)
  });
  el.addEventListener('contextmenu',e=>{e.preventDefault();if(p.slug){togglePin(p);toast(pins.includes(p.repo)?p.title+' закреплено':p.title+' откреплено')}});
  return el
  }));applyIconPositions()}
 function button(text,label,cls='win-button'){const b=node('button',cls,text);b.type='button';b.setAttribute('aria-label',label);b.title=label;return b}
-function togglePin(p){if(!p.slug)return;if(pins.includes(p.repo))pins=pins.filter(x=>x!==p.repo);else pins.push(p.repo);storage.write('pins',pins);renderDock();if($('library').open)renderLibrary()}
+function togglePin(p){if(!p.slug)return;if(pins.includes(p.repo))pins=pins.filter(x=>x!==p.repo);else pins.push(p.repo);saveWorkspace();renderDock();if($('library').open)renderLibrary()}
 function isBrowser(p){return Boolean(p.slug)}
 function tally(){return Object.values(launches).reduce((a,b)=>a+(Number.isFinite(b)&&b>=0?b:0),0)}
 function metrics(){$('metric-apps').textContent=apps.filter(x=>x.slug).length;$('metric-windows').textContent=win.size;$('metric-launches').textContent=tally()}
 function dockItem(p){const state=win.get(p.repo);const b=button('',p.title,'dock-button'+(state?' running':'')+(state&&active===p.repo&&!state.minimized?' active':''));b.append(icon(p));b.addEventListener('click',()=>{if(state&&!state.minimized&&active===p.repo)minimize(state);else open(p)});return b}
-function renderDock(){const pinned=pins.map(x=>map.get(x)).filter(x=>x?.slug);$('dock-pins').replaceChildren(...pinned.map(dockItem));const remaining=[...win.values()].map(s=>s.p).filter(x=>!pins.includes(x.repo));$('running-sep').hidden=!remaining.length;$('dock-running').replaceChildren(...remaining.map(dockItem));metrics()}
-function saveGeom(state){if(state.maximized)return;geometries[state.p.repo]={x:state.el.offsetLeft,y:state.el.offsetTop,w:state.el.offsetWidth,h:state.el.offsetHeight};storage.write('windows',geometries)}
+function renderDock(){saveWorkspace();const pinned=pins.map(x=>map.get(x)).filter(x=>x?.slug);$('dock-pins').replaceChildren(...pinned.map(dockItem));const remaining=[...win.values()].map(s=>s.p).filter(x=>!pins.includes(x.repo));$('running-sep').hidden=!remaining.length;$('dock-running').replaceChildren(...remaining.map(dockItem));metrics()}
+function saveGeom(state){if(state.maximized)return;geometries[state.p.repo]={x:state.el.offsetLeft,y:state.el.offsetTop,w:state.el.offsetWidth,h:state.el.offsetHeight};saveWorkspace()}
 function geometry(state,restore=null){const {w,h}=viewport(),old=restore||geometries[state.p.repo];let ww=clamps(old?.w||Math.min(960,w-80),280,w-12),hh=clamps(old?.h||Math.min(680,h-50),200,h-10);
  let x=clamps(old?.x??(w-ww)*.5+(win.size%4)*15,0,w-ww),y=clamps(old?.y??(h-hh)*.43+(win.size%4)*12,0,h-hh);
  Object.assign(state.el.style,{left:x+'px',top:y+'px',width:ww+'px',height:hh+'px'});}
-function focus(state){state.minimized=false;state.el.classList.remove('minimized');active=state.p.repo;seq++;state.el.style.zIndex=String(seq);for(const s of win.values())s.el.classList.toggle('focused',s===state);renderDock()}
+function focus(state){if(state.spaceId!==currentSpaceId)return;state.minimized=false;state.el.classList.remove('minimized');active=state.p.repo;seq++;state.el.style.zIndex=String(seq);for(const s of win.values())s.el.classList.toggle('focused',s===state);renderDock()}
 function minimize(state){state.minimized=true;state.el.classList.add('minimized');if(active===state.p.repo)active=null;const top=[...win.values()].filter(s=>!s.minimized).sort((a,b)=>Number(b.el.style.zIndex)-Number(a.el.style.zIndex))[0];if(top)focus(top);else renderDock()}
 function maximize(state){if(compact())return;if(state.maximized){state.maximized=false;state.el.classList.remove('maximized');geometry(state,state.restore)}else{saveGeom(state);state.restore=geometries[state.p.repo];state.maximized=true;state.el.classList.add('maximized')}focus(state)}
 function close(state){if(!state.maximized)saveGeom(state);state.el.remove();win.delete(state.p.repo);if(active===state.p.repo)active=null;const top=[...win.values()].filter(s=>!s.minimized).sort((a,b)=>Number(b.el.style.zIndex)-Number(a.el.style.zIndex))[0];if(top)focus(top);else renderDock()}
@@ -68,10 +71,11 @@ function open(p){
  if(!p)return;if($('library').open)$('library').close();
  if(!p.slug&&!p.system){window.open(launchHref(p),'_blank','noopener,noreferrer');return}
  if(win.has(p.repo)){focus(win.get(p.repo));if(p.system==='games')fillGameCenter(win.get(p.repo));return}
- if(win.size>=7){toast('Открыто 7 окон. Закрой одно, чтобы запустить новое.');return}
- if(p.slug){launches[p.repo]=(Number(launches[p.repo])||0)+1;storage.write('launches',launches)}
+ if(adoptWindow(p))return;
+ if(win.size>=7||totalWindowCount()>=12){toast('Достигнут лимит окон. Закрой одно из открытых приложений.');return}
+ if(p.slug&&!restoringWorkspace){launches[p.repo]=(Number(launches[p.repo])||0)+1;storage.write('launches',launches)}
  const el=node('section','app-window');el.dataset.repo=p.repo;el.setAttribute('aria-label','Окно '+p.title);const title=node('div','window-titlebar');title.append(icon(p,true),node('span','window-title',p.title));const controls=node('div','window-controls');
- const state={p,el,minimized:false,maximized:false,restore:null};
+ const state={p,el,spaceId:currentSpaceId,minimized:false,maximized:false,restore:null};
  if(p.slug){const ext=button('↗','Открыть в отдельной вкладке');ext.addEventListener('click',()=>window.open(launchHref(p),'_blank','noopener,noreferrer'));controls.append(ext)}
  const min=button('−','Свернуть');const max=button('□','Развернуть или восстановить','win-button max-control');const cls=button('×','Закрыть окно','win-button close');min.addEventListener('click',()=>minimize(state));max.addEventListener('click',()=>maximize(state));cls.addEventListener('click',()=>close(state));controls.append(min,max,cls);title.append(controls);el.append(title);
  const body=node('div','window-body');state.body=body;
@@ -99,10 +103,13 @@ function panelHeading(p,title,description){p.replaceChildren(node('h2','panel-ti
 function block(parent,title,description){let c=node('section','panel-card');c.append(node('h3','',title),node('p','',description));parent.append(c);return c}
 function renderSystem(state){const parent=state.panel;const kind=state.p.system;
  if(kind==='games'){fillGameCenter(state);return}
+ if(kind==='store'){showStore(state);return}
+ if(kind==='notice'){showNotifications(state);return}
+ if(kind==='drive'){panelHeading(parent,'MIL1N Drive','Личное хранилище требует отдельный защищённый сервер.');const c=block(parent,'Не подключено','Файлы не загружаются на GitHub Pages. Когда защищённая часть Raspberry Pi будет настроена, здесь появятся личные папки, поиск и загрузка файлов.');c.append(node('span','panel-status','Ожидает подключения'));return}
  if(kind==='settings'){
   panelHeading(parent,'Настройки рабочего стола','Обои, ярлыки и параметры сохраняются только в текущем браузере.');
-  const c=block(parent,'Обои','Выбери атмосферу рабочего пространства.');const choices=node('div','wallpapers');for(const [key,label] of [['aurora','Аврора'],['violet','Сумерки'],['ember','Закат'],['mono','Графит']]){const btn=node('button','wall-choice');btn.type='button';btn.setAttribute('aria-pressed',String(wallpaper===key));btn.append(node('div','wall-preview '+key),node('b','',label));btn.addEventListener('click',()=>{wallpaper=key;storage.write('wallpaper',key);document.body.dataset.wallpaper=key;renderSystem(state)});choices.append(btn)}c.append(choices);
-  const layout=block(parent,'Порядок ярлыков','Перетаскивай ярлыки на свободные места или верни исходную сетку.');const reset=button('Восстановить порядок','Восстановить порядок ярлыков','btn-secondary');reset.addEventListener('click',()=>{positions={};storage.write('positions',positions);applyIconPositions();toast('Ярлыки восстановлены')});layout.append(reset);
+  const c=block(parent,'Обои','Выбери атмосферу рабочего пространства.');const choices=node('div','wallpapers');for(const [key,label] of [['aurora','Аврора'],['violet','Сумерки'],['ember','Закат'],['mono','Графит']]){const btn=node('button','wall-choice');btn.type='button';btn.setAttribute('aria-pressed',String(wallpaper===key));btn.append(node('div','wall-preview '+key),node('b','',label));btn.addEventListener('click',()=>{wallpaper=key;saveWorkspace();document.body.dataset.wallpaper=key;renderSystem(state)});choices.append(btn)}c.append(choices);
+  const layout=block(parent,'Порядок ярлыков','Перетаскивай ярлыки на свободные места или верни исходную сетку.');const reset=button('Восстановить порядок','Восстановить порядок ярлыков','btn-secondary');reset.addEventListener('click',()=>{positions={};saveWorkspace();applyIconPositions();toast('Ярлыки восстановлены')});layout.append(reset);
   const pinned=block(parent,'Dock','Закрепляй и открепляй приложения звёздочкой в библиотеке.');const library=button('Открыть библиотеку','Открыть библиотеку приложений','btn-secondary');library.addEventListener('click',showLibrary);pinned.append(library);
  }else if(kind==='id'){
   panelHeading(parent,'MIL1N ID','Профиль рабочего стола. Сейчас доступен локальный режим; серверная синхронизация не настроена.');
@@ -130,5 +137,5 @@ function networkStatus(){const off=!navigator.onLine;$('sys-status').classList.t
 window.addEventListener('online',networkStatus);window.addEventListener('offline',networkStatus);networkStatus();
 window.addEventListener('resize',()=>{applyIconPositions();for(const state of win.values())if(!state.maximized&&!compact()&&!state.minimized)geometry(state)});
 profileBadge();
-(async()=>{try{const r=await fetch('/projects.json');if(!r.ok)throw Error('catalog unavailable');const list=await r.json();apps=list.filter(p=>safeName(p.repo)&&typeof p.title==='string'&&(!p.slug||safeSlug(p.slug)));for(const p of apps)map.set(p.repo,p);renderIcons();renderDock()}catch(e){toast('Не удалось загрузить каталог. Попробуй обновить страницу.');renderIcons();renderDock()}})();
+(async()=>{try{const r=await fetch('/projects.json');if(!r.ok)throw Error('catalog unavailable');const list=await r.json();apps=list.filter(p=>safeName(p.repo)&&typeof p.title==='string'&&(!p.slug||safeSlug(p.slug)));for(const p of apps)map.set(p.repo,p);bootSpaces();renderIcons();renderDock();initNotifications()}catch(e){toast('Не удалось загрузить каталог. Попробуй обновить страницу.');renderIcons();renderDock()}})();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{}));
