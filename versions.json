@@ -125,8 +125,9 @@
       "slug": "maison",
       "title": "Maison Royale",
       "branch": "master",
-      "publishedSha": "c185995382b07abd613f6c74d252fe53dae9e026",
-      "publishedAt": "2026-12-27T19:57:00Z"
+      "publishedSha": "f2aee9be59d96c131c3601fd00602442a352f887",
+      "publishedAt": "2026-12-27T21:51:01.328002+00:00",
+      "packageVersion": "2.0.0"
     },
     {
       "repo": "Chat-Bot",
@@ -146,7 +147,7 @@
     }
   ],
   "portalVersion": "2.5.0",
-  "updatedAt": "2026-12-27T21:45:07.400254+00:00",
+  "updatedAt": "2026-12-27T21:51:01.328002+00:00",
   "lastCheckedAt": "2026-12-27T20:10:59.948461+00:00",
   "latestHeads": {
     "Calculator": "475f242b86ce85ec32bc08244394ff9589b3ed93",
@@ -164,7 +165,7 @@
     "Checkers": "0aee710ae7a1dd1243081d41b0740d81a3fd1d54",
     "Chess": "e332226d5b97c5b048f21aa330f3c8ff166c2100",
     "3D-Game-Vector": "fedb2b0c89721f617bbd6218908f22f44b26cd0c",
-    "MAISON-ROYALE": "c185995382b07abd613f6c74d252fe53dae9e026",
+    "MAISON-ROYALE": "f2aee9be59d96c131c3601fd00602442a352f887",
     "Chat-Bot": "6814fdfb16481e25171d9d676a6360a7ff2697c3",
     "Chat-Bot-Hacker": "ca1f64243f217f1a3b0157636e50ef1bb4a7299d"
   }

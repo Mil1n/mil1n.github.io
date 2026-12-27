@@ -63,7 +63,7 @@ def copy_static(src,dst,name,dirs):
  for f in subprocess.check_output(['git','-C',str(src),'ls-files','-z']).decode().split('\0'):
   if not f:continue
   p=Path(f);n=p.name
-  if name=='MAISON-ROYALE' and f not in ('index.html','LICENSE','THIRD_PARTY_NOTICES.txt','README.md'):continue
+  if name=='MAISON-ROYALE' and f not in ('index.html','icon.svg','LICENSE','THIRD_PARTY_NOTICES.txt','README.md'):continue
   if len(p.parts)>1 and p.parts[0] not in dirs:continue
   if p.suffix.lower() not in EXT and not re.search(r'licen[cs]e|notice',n,re.I):continue
   if len(p.parts)==1 and (n in ('server.js','server.mjs','package.json','package-lock.json','tests.html','test-core.js','test-engine.js','test-server.js') or '.test.' in n or n.startswith('test-')):continue

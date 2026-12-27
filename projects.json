@@ -166,7 +166,7 @@
     "slug": "maison",
     "description": "Коллекция 16 браузерных мини-игр.",
     "kind": "web",
-    "logo": null,
+    "logo": "apps/maison/icon.svg",
     "branch": "master"
   },
   {
