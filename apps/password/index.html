@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0c16">
-  <meta name="description" content="Генератор паролей, кодовых фраз и PIN-кодов. Работает локально и офлайн, без регистрации.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="MilinPass Security Toolkit: пароли, кодовые фразы, PIN, криптографические токены и проверка утечек по запросу.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://api.pwnedpasswords.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
   <title>MilinPass — генератор паролей</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.png">
@@ -31,6 +31,10 @@
 
   <main>
     <h1 data-t="title">Генератор паролей</h1>
+    <section class="panel toolkit-banner">
+      <div class="toolkit-label"><span class="toolkit-kicker">MILIN · SECURITY TOOLKIT</span><strong data-t="toolkitTitle"></strong><small data-t="toolkitIntro"></small></div>
+      <button data-open="toolkit" class="secondary" data-icon="key"><span data-t="toolkitOpen"></span></button>
+    </section>
     <noscript>Для генерации паролей включите JavaScript.</noscript>
     <div class="tabs" role="group" data-tip="mode">
       <button data-mode="password" aria-pressed="true" data-icon="key"><span data-t="password"></span></button>
@@ -88,6 +92,9 @@
         <label class="switch"><input type="checkbox" id="excludeAmbiguous"><span data-t="exclude"></span><code>O 0 I l 1</code></label>
         <div id="advanced" class="fields" hidden>
           <label class="wide"><span data-t="allowed"></span><input type="text" id="customSymbols" maxlength="64" autocomplete="off" spellcheck="false"></label>
+          <label class="wide"><span data-t="excludedChars"></span><input type="text" id="excludedChars" maxlength="94" autocomplete="off" spellcheck="false"></label>
+          <label><span data-t="minUpper"></span><input type="number" id="minUpper" min="1" max="8"></label>
+          <label><span data-t="minLower"></span><input type="number" id="minLower" min="1" max="8"></label>
           <label><span data-t="minNumbers"></span><input type="number" id="minNumbers" min="1" max="8"></label>
           <label><span data-t="minSymbols"></span><input type="number" id="minSymbols" min="1" max="8"></label>
         </div>
@@ -156,6 +163,30 @@
     <label><span data-t="password"></span><input type="password" id="testPassword" maxlength="256" autofocus autocomplete="off" spellcheck="false"></label>
     <strong id="assessment" aria-live="polite"></strong>
     <ul class="checks" id="indicators"></ul>
+    <ul class="checks" id="signalList"></ul>
+    <section class="security-section">
+      <h3 data-t="exposureTitle"></h3>
+      <p data-t="exposureNote"></p>
+      <button id="checkExposure" class="secondary" data-icon="shield"><span data-t="exposureCheck"></span></button>
+      <p id="exposureStatus" role="status" aria-live="polite"></p>
+      <a href="https://haveibeenpwned.com/Passwords" rel="noopener noreferrer" target="_blank">Have I Been Pwned</a>
+    </section>
+  </dialog>
+  <dialog id="toolkit">
+    <h2 data-icon="key"><span data-t="toolkitTitle"></span></h2>
+    <p data-t="toolkitNote"></p>
+    <label><span data-t="toolKind"></span><select id="toolKind">
+      <option value="token" data-t="toolToken"></option>
+      <option value="key" data-t="toolKey"></option>
+      <option value="uuid">UUID v4</option>
+      <option value="recovery" data-t="toolRecovery"></option>
+    </select></label>
+    <label id="toolSizeLabel"><span data-t="toolSize"></span><select id="toolSize"><option value="16">128 bit</option><option value="32" selected>256 bit</option><option value="64">512 bit</option></select></label>
+    <label id="toolCountLabel" hidden><span data-t="toolQuantity"></span><input id="toolCount" type="number" min="2" max="20" value="8"></label>
+    <p id="toolDescription"></p>
+    <div class="actions"><button id="makeTool" class="primary" data-t="generate"></button><button id="clearTool" class="secondary" data-t="clear"></button></div>
+    <textarea id="toolResult" rows="4" readonly autocomplete="off" spellcheck="false" aria-label="Generated value"></textarea>
+    <button id="copyTool" data-icon="copy" class="secondary" disabled><span data-t="copy"></span></button>
   </dialog>
   <dialog id="history">
     <h2 data-icon="history"><span data-t="history"></span></h2>
@@ -174,6 +205,15 @@
       </select>
     </label>
     <p data-t="historyNote"></p>
+    <p id="sharedOriginWarning" class="notice" data-t="sharedOrigin"></p>
+    <section class="security-section">
+      <h3 data-t="backupTitle"></h3><p data-t="backupNote"></p>
+      <div class="actions"><button id="downloadBackup" class="secondary" data-t="backupExport"></button><button id="chooseBackup" class="secondary" data-t="backupImport"></button></div>
+      <input id="backupFile" type="file" accept=".json,application/json" hidden>
+      <div id="backupForm" class="stack" hidden><p id="backupName"></p>
+      <label><span data-t="master"></span><input id="backupMaster" type="password" maxlength="256" autocomplete="off"></label>
+      <button id="restoreBackup" class="primary" data-t="backupRestore"></button></div>
+    </section>
     <div id="locked" class="stack" hidden>
       <p data-t="masterHelp"></p>
       <label><span data-t="master"></span><input type="password" id="master" autocomplete="off" maxlength="256"></label>

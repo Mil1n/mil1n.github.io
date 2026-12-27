@@ -530,3 +530,18 @@ dialog #toast { position: static; max-width: 100%; margin: 0; width: auto; }
   .magic .icon { display: none; }
   .section-heading h2 { font-size: 16px; }
 }
+
+/* Toolkit entry and its private, on-demand tools. */
+.toolkit-banner { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 22px; margin-bottom:16px; }
+.toolkit-label { display:grid; gap:5px; min-width:0; }
+.toolkit-label strong { font-size:17px; }
+.toolkit-label small { color:var(--muted); line-height:1.45; }
+.toolkit-kicker { font-size:10px; font-weight:800; letter-spacing:.14em; color:var(--green); }
+.toolkit-banner button { flex-shrink:0; }
+.security-section { display:grid; gap:10px; border-top:1px solid var(--line); padding-top:14px; }
+.security-section h3 { margin:0; font-size:15px; }
+.security-section a { color:var(--soft); font-size:12px; }
+#toolResult { font-family:monospace; overflow-wrap:anywhere; resize:vertical; }
+#signalList:empty { display:none; }
+#exposureStatus:empty { display:none; }
+@media (max-width:480px) { .toolkit-banner { padding:14px; align-items:stretch; flex-direction:column; gap:10px; } .toolkit-banner button { justify-content:center; } }

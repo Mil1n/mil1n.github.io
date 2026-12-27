@@ -19,6 +19,19 @@ function checkEntries(data) {
   return data;
 }
 
+const BACKUP_FORMAT = 'milinpass-encrypted-history';
+function validatedRecord(record) {
+  if (!record || typeof record !== 'object' ||
+      Object.keys(record).sort().join(',') !== 'data,iv,salt') throw new Error('invalidBackup');
+  for (const [field, max] of Object.entries({ salt: 24, iv: 16, data: 32000 })) {
+    const value = record[field];
+    if (typeof value !== 'string' || value.length > max || !/^[A-Za-z0-9+/]+={0,2}$/.test(value)) throw new Error('invalidBackup');
+    if (encode(decode(value)) !== value) throw new Error('invalidBackup');
+  }
+  if (decode(record.salt).length !== 16 || decode(record.iv).length !== 12 || decode(record.data).length < 16) throw new Error('invalidBackup');
+  return record;
+}
+
 // Plain entries and the non-extractable CryptoKey live only in this page.
 // Re-locking invalidates any work still waiting for Web Crypto.
 export class HistoryStore {
@@ -86,6 +99,35 @@ export class HistoryStore {
       try { await this.#save(entries); }
       catch (error) { this.lock(); throw error; }
     }
+  }
+
+  exportEncrypted() {
+    const snapshot = this.#storage.getItem(VAULT_KEY);
+    if (!snapshot) throw new Error('noBackup');
+    const record = validatedRecord(JSON.parse(snapshot));
+    return JSON.stringify({ format: BACKUP_FORMAT, version: 1, record }, null, 2);
+  }
+
+  async importEncrypted(text, master, replace = false, signal) {
+    if (typeof text !== 'string' || text.length > 34000) throw new Error('invalidBackup');
+    if (typeof master !== 'string' || master.length < 12 || master.length > 256) throw new Error('shortMaster');
+    let record;
+    try {
+      const file = JSON.parse(text);
+      if (file.format !== BACKUP_FORMAT || file.version !== 1) throw new Error('invalidBackup');
+      record = validatedRecord(file.record);
+    } catch { throw new Error('invalidBackup'); }
+    const before = this.#storage.getItem(VAULT_KEY);
+    if (before && !replace) throw new Error('backupExists');
+    const generation = this.#generation;
+    const key = await derive(master, decode(record.salt));
+    try {
+      const bytes = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: decode(record.iv) }, key, decode(record.data));
+      checkEntries(JSON.parse(new TextDecoder().decode(bytes)));
+    } catch { throw new Error('wrongMaster'); }
+    if (signal?.aborted || generation !== this.#generation || this.#storage.getItem(VAULT_KEY) !== before) throw new Error('vaultChanged');
+    this.#storage.setItem(VAULT_KEY, JSON.stringify(record));
+    this.lock();
   }
 
   async #save(entries) {

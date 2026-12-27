@@ -24,7 +24,7 @@
     "title": "MilinPass",
     "category": "Инструменты",
     "slug": "password",
-    "description": "Генератор паролей, кодовых фраз и PIN-кодов.",
+    "description": "Пароли, токены, UUID, проверка утечек и Security Toolkit.",
     "kind": "web",
     "logo": "apps/password/icon.svg",
     "branch": "master"

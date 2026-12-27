@@ -13,7 +13,7 @@ export const DEFAULT_CHARS = {
 
 export const DEFAULTS = {
   mode: 'password', length: 20, upper: true, lower: true, numbers: true, symbols: true,
-  excludeAmbiguous: false, customSymbols: DEFAULT_SYMBOLS, minNumbers: 1, minSymbols: 1,
+  excludeAmbiguous: false, excludedChars: '', customSymbols: DEFAULT_SYMBOLS, minUpper: 1, minLower: 1, minNumbers: 1, minSymbols: 1,
   wordCount: 6, wordList: 'en', separator: '-', caseMode: 'title', phraseNumber: true,
   phraseSymbol: true, pinLength: 6
 };
@@ -22,7 +22,10 @@ export const PRESETS = {
   readable: { ...DEFAULTS, length: 24, excludeAmbiguous: true },
   limited: { ...DEFAULTS, symbols: false, excludeAmbiguous: true, minSymbols: 0 },
   alnum: { ...DEFAULTS, length: 24, symbols: false, minSymbols: 0 },
-  passphrase: { ...DEFAULTS, mode: 'passphrase' }
+  passphrase: { ...DEFAULTS, mode: 'passphrase' },
+  restricted: { ...DEFAULTS, length: 16, customSymbols: '!@#', excludeAmbiguous: true },
+  workstation: { ...DEFAULTS, length: 24, minUpper: 2, minLower: 2, minNumbers: 3, minSymbols: 2 },
+  longKey: { ...DEFAULTS, length: 48, symbols: false, minSymbols: 0 }
 };
 
 export function hasCrypto(cryptoRef = globalThis.crypto) {
@@ -73,7 +76,13 @@ function groups(settings) {
       chars = [...new Set(symbols)].join('');
     }
     if (settings.excludeAmbiguous) chars = [...chars].filter(c => !AMBIGUOUS.includes(c)).join('');
+    const excluded = settings.excludedChars ?? '';
+    if (typeof excluded !== 'string' || !/^[!-~]{0,94}$/.test(excluded)) throw new RangeError('invalidExclusions');
+    chars = [...chars].filter(c => !excluded.includes(c)).join('');
+    if (!chars.length) throw new RangeError('incompatible');
     let min = 1;
+    if (key === 'upper') min = Math.max(1, integer(settings.minUpper ?? 1, 0, 8));
+    if (key === 'lower') min = Math.max(1, integer(settings.minLower ?? 1, 0, 8));
     if (key === 'numbers') min = Math.max(1, integer(settings.minNumbers ?? 1, 0, 8));
     if (key === 'symbols') min = Math.max(1, integer(settings.minSymbols ?? 1, 0, 8));
     selected.push({ chars, min });
@@ -209,6 +218,9 @@ export function readSettings(input) {
       || !['en', 'ru'].includes(values.wordList) || !['title', 'upper', 'lower'].includes(values.caseMode)
       || values.customSymbols.length > 64) throw new Error('invalidSettings');
   integer(values.pinLength, 4, 12);
+  integer(values.minUpper, 0, 8);
+  integer(values.minLower, 0, 8);
+  if (!/^[!-~]{0,94}$/.test(values.excludedChars)) throw new Error('invalidExclusions');
   integer(values.minNumbers, 0, 8);
   integer(values.minSymbols, 0, 8);
   phraseOptions(values, WORD_LISTS);
@@ -219,25 +231,45 @@ export function readSettings(input) {
 const COMMON = ['1234', 'qwerty', 'password', 'admin', 'letmein', '1111', '0000', 'пароль',
   'йцукен', 'asdf', 'zxcv', 'welcome', 'iloveyou', 'dragon', 'monkey', 'abcde', '9876'];
 
+const DICTIONARY = new Set([...WORD_LISTS.en, ...WORD_LISTS.ru].map(word => word.toLowerCase()));
+const KEYBOARD = ['0123456789','abcdefghijklmnopqrstuvwxyz','абвгдежзийклмнопрстуфхцчшщъыьэюя','qwertyuiop','asdfghjkl','zxcvbnm','йцукенгшщзхъ','фывапролджэ','ячсмитьбю'];
+
+export function passwordSignals(value) {
+  const normalized = value.toLowerCase().normalize('NFKC');
+  const letters = normalized.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '');
+  const substituted = normalized.replace(/[@4]/g, 'a').replace(/[03]/g, c => c === '0' ? 'o' : 'e').replace(/[!1]/g, 'i').replace(/5/g, 's').replace(/7/g, 't');
+  const common = COMMON.some(pattern => normalized.includes(pattern) || substituted.includes(pattern));
+  const dictionary = letters.length >= 4 && DICTIONARY.has(letters);
+  const sequences = KEYBOARD.some(row => {
+    const reverse = [...row].reverse().join('');
+    for (let i = 0; i <= row.length - 4; i++) {
+      if (normalized.includes(row.slice(i,i+4)) || normalized.includes(reverse.slice(i,i+4))) return true;
+    }
+    return false;
+  });
+  const dates = /(?:^|\D)(?:0[1-9]|[12]\d|3[01])[-./](?:0[1-9]|1[0-2])[-./](?:19|20)?\d{2}(?:\D|$)|(?:^|\D)(?:19|20)\d{2}[-./](?:0[1-9]|1[0-2])[-./](?:0[1-9]|[12]\d|3[01])(?:\D|$)|(?:^|\D)(?:0[1-9]|[12]\d|3[01])(?:0[1-9]|1[0-2])(?:19|20)\d{2}(?:\D|$)/.test(normalized);
+  const repeated = /(.)\1{2,}|^(.{1,32})\2+$/u.test(normalized);
+  return { common, dictionary, sequences, dates, repeated };
+}
+
 export function hasCommonPattern(value) {
-  const normalized = value.toLowerCase();
-  return COMMON.some(pattern => normalized.includes(pattern))
-    || /(.)\1{2,}|^(.{1,32})\2+$/u.test(normalized);
+  return Object.values(passwordSignals(value)).some(Boolean);
 }
 
 // The origin of a user's password is unknown. Only report observable signals.
 export function inspectPassword(value) {
   const length = [...value].length;
+  const signals = passwordSignals(value);
   const checks = {
     longEnough: length >= 16,
     mixedCase: /\p{Lu}/u.test(value) && /\p{Ll}/u.test(value),
     hasDigits: /\p{N}/u.test(value),
     hasSymbols: /[^\p{L}\p{N}]/u.test(value),
-    noPatterns: !!length && !hasCommonPattern(value)
+    noPatterns: !!length && !Object.values(signals).some(Boolean)
   };
   const strength = !length ? 'noData' : length < 12 || !checks.noPatterns ? 'weak'
     : length >= 16 && Object.values(checks).filter(Boolean).length >= 4 ? 'goodSigns' : 'improve';
-  return { checks, strength };
+  return { checks, strength, signals };
 }
 
 export function estimateEntropy(value, settings = {}) {

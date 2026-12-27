@@ -6,6 +6,7 @@ import { $, all, copyText, initUI, notify, renderItems, renderChecks } from './u
 import { t, tip } from './i18n.js';
 import { icon } from './icons.js';
 import { encode } from './vendor/uqr.js';
+import { generateTool, checkExposure } from './security.js';
 
 const modes = {
   password: { length: 'length', min: 12, max: 64 },
@@ -13,7 +14,7 @@ const modes = {
   pin: { length: 'pinLength', min: 4, max: 12 }
 };
 const flags = ['upper', 'lower', 'numbers', 'symbols', 'excludeAmbiguous', 'phraseNumber', 'phraseSymbol'];
-const fields = ['customSymbols', 'wordList', 'caseMode', 'separator', 'minNumbers', 'minSymbols'];
+const fields = ['customSymbols', 'excludedChars', 'minUpper', 'minLower', 'wordList', 'caseMode', 'separator', 'minNumbers', 'minSymbols'];
 
 let generator;
 let secret = '';
@@ -41,6 +42,8 @@ function syncControls() {
   range.style.setProperty('--percent', percent * 100 + '%');
   $('customSymbols').disabled = $('minSymbols').disabled = !$('symbols').checked;
   $('minNumbers').disabled = !$('numbers').checked;
+  $('minUpper').disabled = !$('upper').checked;
+  $('minLower').disabled = !$('lower').checked;
   $('example').textContent = t('example');
   $('ruleText').placeholder = t('example');
 }
@@ -50,7 +53,7 @@ function apply(settings) {
   const range = modes[mode];
   for (const id of flags) $(id).checked = settings[id];
   for (const id of fields) $(id).value = settings[id];
-  for (const id of ['minNumbers', 'minSymbols']) if (!settings[id]) $(id).value = 1;
+  for (const id of ['minUpper', 'minLower', 'minNumbers', 'minSymbols']) if (!settings[id]) $(id).value = 1;
   $('length').min = range.min;
   $('length').max = range.max;
   $('length').value = settings[range.length];
@@ -70,7 +73,7 @@ function updateGenerator() {
       values.minSymbols = config().minSymbols || 1;
       values.customSymbols = config().customSymbols;
     }
-    for (const id of ['minNumbers', 'minSymbols']) {
+    for (const id of ['minUpper', 'minLower', 'minNumbers', 'minSymbols']) {
       if (!$(id).disabled && !$(id).validity.valid) throw new RangeError('range');
     }
     generator = createGenerator(values);
@@ -180,15 +183,72 @@ function showQR() {
 }
 
 function assess() {
-  const { strength, checks } = inspectPassword($('testPassword').value);
+  const value = $('testPassword').value;
+  const { strength, checks, signals } = inspectPassword(value);
   $('assessment').textContent = t(strength);
   renderChecks($('indicators'), checks);
+  const detected = Object.fromEntries(Object.entries(signals).filter(([,detected]) => detected).map(([name]) => ['signal_' + name, false]));
+  renderChecks($('signalList'), detected);
+  $('checkExposure').disabled = !value || !!exposureController;
+}
+
+let exposureController;
+function clearExposure() {
+  exposureController?.abort();
+  exposureController = undefined;
+  $('exposureStatus').textContent = '';
+  $('checkExposure').disabled = !$('testPassword').value;
+}
+
+async function runExposure() {
+  clearExposure();
+  const value = $('testPassword').value;
+  if (!value) return;
+  const controller = new AbortController();
+  exposureController = controller;
+  $('checkExposure').disabled = true;
+  $('exposureStatus').textContent = t('exposurePending');
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  try {
+    const count = await checkExposure(value, { signal: controller.signal });
+    if (exposureController !== controller || !$('checker').open) return;
+    $('exposureStatus').textContent = count
+      ? t('exposureFound').replace('{count}', count.toLocaleString(document.documentElement.lang))
+      : t('exposureNotFound');
+  } catch {
+    if (exposureController === controller && $('checker').open) $('exposureStatus').textContent = t('exposureUnavailable');
+  } finally {
+    clearTimeout(timeout);
+    if (exposureController === controller) { exposureController = undefined; assess(); }
+  }
+}
+
+let toolTimer;
+function clearTool() {
+  clearTimeout(toolTimer);
+  $('toolResult').value = '';
+  $('copyTool').disabled = true;
+}
+function toolOptions() {
+  const kind = $('toolKind').value;
+  $('toolSizeLabel').hidden = !['token', 'key'].includes(kind);
+  $('toolCountLabel').hidden = kind !== 'recovery';
+  $('toolDescription').textContent = t('toolDesc_' + kind);
+}
+function makeTool() {
+  clearTool();
+  try {
+    $('toolResult').value = generateTool($('toolKind').value, Number($('toolSize').value), $('toolCount').valueAsNumber);
+    $('copyTool').disabled = false;
+    toolTimer = setTimeout(clearTool, (config().autoClearSeconds || 120) * 1000);
+  } catch (error) { notify(error.message); }
 }
 
 function openDialog(id) {
   if (id === 'profiles') return showProfiles(apply);
   if (id === 'history') return openHistory();
-  if (id === 'checker') assess();
+  if (id === 'checker') { clearExposure(); assess(); }
+  if (id === 'toolkit') { clearTool(); toolOptions(); }
   if (id === 'details') {
     $('detailScore').textContent = $('scoreText').textContent + ' · ' + $('bits').textContent;
     renderChecks($('policyList'), inspectPassword(secret).checks);
@@ -197,6 +257,9 @@ function openDialog(id) {
 }
 
 function setPrivacy() {
+  clearExposure();
+  clearTool();
+  $('toolkit').close();
   lockHistory();
   $('testPassword').value = '';
   $('checker').close();
@@ -238,8 +301,15 @@ $('clearPasswordBtn').onclick = () => clearResult();
 $('copyBtn').onclick = () => copy(secret);
 $('showQR').onclick = showQR;
 $('qr').addEventListener('close', () => { $('qrCanvas').width = 0; });
-$('testPassword').oninput = assess;
-$('checker').addEventListener('close', () => { $('testPassword').value = ''; assess(); });
+$('testPassword').oninput = () => { clearExposure(); assess(); };
+$('checkExposure').onclick = runExposure;
+$('toolKind').onchange = () => { clearTool(); toolOptions(); };
+$('toolSize').onchange = $('toolCount').onchange = clearTool;
+$('makeTool').onclick = makeTool;
+$('clearTool').onclick = clearTool;
+$('copyTool').onclick = () => copyText($('toolResult').value);
+$('toolkit').addEventListener('close', clearTool);
+$('checker').addEventListener('close', () => { clearExposure(); $('testPassword').value = ''; assess(); });
 
 $('example').onclick = () => { $('ruleText').value = t('example'); };
 $('applyRules').onclick = () => {

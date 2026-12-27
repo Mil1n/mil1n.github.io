@@ -5,6 +5,65 @@ import { t } from './i18n.js';
 const store = new HistoryStore(storage);
 const dialog = $('history');
 const select = $('historyMode');
+let backupText = '';
+let backupController;
+let backupSequence = 0;
+function clearBackup() {
+  backupSequence++;
+  backupController?.abort();
+  backupController = undefined;
+  backupText = '';
+  $('backupMaster').value = $('backupFile').value = '';
+  $('backupForm').hidden = true;
+  $('backupName').textContent = '';
+}
+
+function downloadBackup() {
+  try {
+    const data = store.exportEncrypted();
+    const url = URL.createObjectURL(new Blob([data], {type:'application/json'}));
+    const a = document.createElement('a');
+    a.href = url; a.download = 'milinpass-encrypted-history.json'; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (error) { notify(error.message); }
+}
+
+async function chooseBackup(event) {
+  const file = event.target.files?.[0];
+  clearBackup();
+  if (!file) return;
+  if (file.size > 34000) return notify('invalidBackup');
+  const seq = backupSequence;
+  try {
+    const value = await file.text();
+    if (seq !== backupSequence || !dialog.open) return;
+    backupText = value;
+    $('backupName').textContent = file.name;
+    $('backupForm').hidden = false;
+    $('backupMaster').focus();
+  } catch { notify('invalidBackup'); }
+}
+
+async function restoreBackup() {
+  if (!backupText) return;
+  if (store.exists && !confirm(t('backupReplace'))) return;
+  const controller = new AbortController();
+  backupController = controller;
+  const master = $('backupMaster').value;
+  $('backupMaster').value = '';
+  $('restoreBackup').disabled = true;
+  try {
+    await store.importEncrypted(backupText, master, store.exists, controller.signal);
+    if (!controller.signal.aborted && dialog.open) {
+      clearBackup();
+      select.value = 'vault';
+      render();
+      notify('backupRestored');
+    }
+  } catch (error) { if (!controller.signal.aborted && dialog.open) notify(error.message); }
+  finally { $('restoreBackup').disabled = false; if (backupController === controller) backupController = undefined; }
+}
+
 
 function clearInputs() {
   $('master').value = $('confirmMaster').value = '';
@@ -22,6 +81,7 @@ function render() {
   $('unlock').textContent = t(store.exists ? 'unlock' : 'createVault');
   $('confirmLabel').hidden = store.exists;
   $('deleteVault').hidden = !store.exists;
+  $('downloadBackup').disabled = !store.exists;
   $('entries').hidden = locked || store.mode === 'off';
   $('lock').hidden = store.mode !== 'vault';
   $('clearHistory').disabled = !store.entries.length;
@@ -40,6 +100,7 @@ export function remember(value) {
 }
 
 export function lockHistory() {
+  clearBackup();
   if (store.mode === 'vault' || !$('locked').hidden) store.lock();
   clearInputs();
   $('historyList').replaceChildren();
@@ -54,7 +115,12 @@ export function resetHistory() {
 
 export function initHistory() {
   updateLegacy();
+  $('downloadBackup').onclick = downloadBackup;
+  $('chooseBackup').onclick = () => $('backupFile').click();
+  $('backupFile').onchange = chooseBackup;
+  $('restoreBackup').onclick = restoreBackup;
   dialog.addEventListener('close', () => {
+    clearBackup();
     clearInputs();
     $('historyList').replaceChildren();
   });

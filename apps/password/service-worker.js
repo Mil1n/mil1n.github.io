@@ -1,10 +1,10 @@
 // Bump the version whenever a bundled asset changes.
 const prefix = 'milinpass:' + self.registration.scope + ':';
-const cacheName = prefix + 'v3';
+const cacheName = prefix + 'v4';
 const assets = [
   './', './index.html', './styles.css', './app.js', './core.js', './words.js',
   './settings.js', './ui.js', './icons.js', './i18n.js', './rules.js', './history.js',
-  './vault.js', './vendor/uqr.js', './manifest.json', './icon.svg', './waves.svg',
+  './vault.js', './security.js', './vendor/uqr.js', './manifest.json', './icon.svg', './waves.svg',
   './icon-192.png', './icon-512.png', './fonts/manrope-latin.woff2',
   './fonts/manrope-cyrillic.woff2', './fonts/jetbrains-mono-latin.woff2',
   './fonts/jetbrains-mono-cyrillic.woff2'

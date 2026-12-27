@@ -444,7 +444,7 @@ const UI_EN={
   "Сыграй во все семь игр": "Play all seven games",
   "Научный калькулятор, графики, история и конвертация.": "Scientific calculator, graphs, history and conversions.",
   "Валюты, единицы, часовые пояса и быстрые вычисления.": "Currencies, units, time zones and quick calculations.",
-  "Генератор паролей, кодовых фраз и PIN-кодов.": "Password, passphrase and PIN generator.",
+  "Пароли, токены, UUID, проверка утечек и Security Toolkit.": "Passwords, tokens, UUIDs, breach checks and security toolkit.",
   "Таймеры, секундомер, Pomodoro и сценарии.": "Timers, stopwatch, Pomodoro and scenarios.",
   "Прогноз погоды, карта, качество воздуха и погода на неделю.": "Weather forecast, map, air quality and weekly outlook.",
   "Расчёт индекса массы тела и история измерений.": "Body mass index calculation and measurement history.",
