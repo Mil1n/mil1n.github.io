@@ -13,3 +13,7 @@ The version center compares each published commit recorded in versions.json agai
 ### Refresh browser snapshots
 
 Run `python tools/sync_apps.py --plan` to see changed source commits. `--apply --repo NAME` stages a changed browser app in a local portal checkout; it does not push. Use the existing public allowlist. If the public GitHub listing is unavailable, supply a fresh repository list from the authenticated GitHub connector with `--public-repos-json PATH`. Verify the app through its browser entry point, review the changed tracked files, and publish only successful builds. Never publish private sources.
+
+## Desktop 2.1
+
+Open /desktop/ for the windowed workspace, draggable snapped shortcuts, customizable wallpapers and Dock. Browser app windows embed the existing same-origin builds. Preferences are stored locally. Game Center reads documented local game progress fields without transferring them; the local profile is not a server account. The Raspberry Pi backend and account synchronization require separate authenticated deployment and are not linked to this public static site yet.

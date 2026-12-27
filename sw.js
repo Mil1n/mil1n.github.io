@@ -1,7 +1,7 @@
 'use strict';
 // Cache the portal shell, never sub-app assets, API requests, credentials or other origins.
-const CACHE='mil1n-os-shell-v2.0.0';
-const SHELL=['/','/index.html','/styles.css','/app.js','/os.js','/projects.json','/versions.json','/favicon.svg','/manifest.webmanifest','/icon-192.png','/icon-512.png','/icon-maskable.png'];
+const CACHE='mil1n-os-shell-v2.1.0';
+const SHELL=['/','/index.html','/styles.css','/app.js','/os.js','/projects.json','/versions.json','/favicon.svg','/manifest.webmanifest','/icon-192.png','/icon-512.png','/icon-maskable.png','/desktop/','/desktop/index.html','/desktop/desktop.css','/desktop/desktop.js','/desktop/games.js'];
 const PATHS=new Set(SHELL);
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL.map(url=>new Request(url,{cache:'reload'}))))));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const name of await caches.keys())if(name.startsWith('mil1n-os-shell-')&&name!==CACHE)await caches.delete(name);await self.clients.claim()})()));

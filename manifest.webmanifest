@@ -31,6 +31,16 @@
   ],
   "shortcuts": [
     {
+      "name": "Рабочий стол",
+      "url": "/desktop/",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
       "name": "Каталог",
       "url": "/#catalog",
       "icons": [
