@@ -1,9 +1,10 @@
-const CACHE_NAME = 'weather-pulse-v6';
+const CACHE_PREFIX = 'weather-pulse:' + (self.registration.scope || '') + ':';
+const CACHE_NAME = CACHE_PREFIX + 'v7';
 const ASSETS = [
   './', './index.html', './styles.css', './script.js', './manifest.json',
   './icon.svg', './icon-192.png', './icon-512.png', './landscape.svg',
   './modules/map.js', './modules/features.js', './modules/api.js', './modules/constants.js',
-  './modules/formatters.js', './modules/rules.js', './modules/storage.js',
+  './modules/formatters.js', './modules/rules.js', './modules/storage.js', './modules/pro.js', './modules/pro-ui.js',
 ];
 
 self.addEventListener('install', event => {
@@ -13,7 +14,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(key => key.startsWith('weather-pulse-') && key !== CACHE_NAME).map(key => caches.delete(key)));
+    await Promise.all(keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map(key => caches.delete(key)));
     await self.clients.claim();
   })());
 });

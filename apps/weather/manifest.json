@@ -1,7 +1,7 @@
 {
   "name": "Weather Pulse",
   "short_name": "WeatherPulse",
-  "description": "Подробный прогноз погоды, советы и погодный ассистент.",
+  "description": "Подробный прогноз, интерактивные графики, планировщик и качество воздуха.",
   "lang": "ru",
   "start_url": "./index.html",
   "display": "standalone",

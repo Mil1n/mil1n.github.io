@@ -15,7 +15,7 @@
   <div class="app-bg"></div>
   <main class="container">
     <header class="hero">
-      <h1><img src="icon.svg" width="44" height="44" alt=""> Weather<span>Pulse</span></h1>
+      <h1><img src="icon.svg" width="44" height="44" alt=""> Weather<span>Pulse</span><small class="pro-mark">PRO</small></h1>
       <div class="unit-toggle" role="group" aria-label="Единицы измерения">
         <button id="metricBtn" class="unit-btn active" type="button">°C · км/ч</button>
         <button id="imperialBtn" class="unit-btn" type="button">°F · mph</button>
@@ -23,7 +23,7 @@
     </header>
 
     <div class="welcome panorama">
-      <p class="eyebrow">Прогноз на 7 дней</p>
+      <p class="eyebrow">Прогноз на 14 дней · PRO</p>
       <h2>Когда лучше выйти<br>на прогулку?</h2>
       <p>Проверь погоду, узнай, как одеться<br>и в какие часы возможен дождь.</p>
     </div>
@@ -56,6 +56,10 @@
         </div>
       </div>
       <p id="status" role="status" class="status"></p>
+      <section id="favoriteDashboard" class="pro-panel favorite-dashboard" hidden>
+        <div class="card-heading"><div><p class="eyebrow">MY WEATHER</p><h3>Мои города</h3></div><button id="dashboardRefresh" class="secondary-btn">Обновить все</button></div>
+        <div id="dashboardRows" class="pro-city-grid"></div><p class="hint">Сохранённые прогнозы остаются доступны без сети до 72 часов.</p>
+      </section>
     </section>
 
     <section id="weatherCard" class="weather-card hidden" aria-label="Прогноз">
@@ -64,7 +68,7 @@
           <h2 id="cityName">—</h2>
           <button id="favoriteBtn" class="icon-btn" type="button" aria-label="Добавить город в избранное">☆</button>
         </div>
-        <p id="localTime"></p>
+        <p id="localTime"></p><p id="forecastFreshness" class="freshness" role="status"></p>
         <div class="temp-block">
           <span id="temperature">0°C</span>
           <div class="condition">
@@ -118,11 +122,31 @@
         <article><h3>🌅 Восход / Закат</h3><p id="sunCycle">—</p></article>
       </div>
 
+      <section class="pro-panel">
+        <div class="card-heading"><div><p class="eyebrow">PRECIPITATION</p><h3>🌧️ Дождь и снег</h3></div><span class="pro-tag" id="precipStep"></span></div>
+        <p id="precipSummary" class="hint"></p><div id="precipTimeline" class="precip-timeline"></div>
+        <p class="hint">Модельный прогноз количества осадков за интервал, не радар. 15-минутные значения могут быть интерполированы из почасовых данных.</p>
+      </section>
+      <section class="pro-panel">
+        <div class="card-heading"><div><p class="eyebrow">AIR QUALITY</p><h3>🍃 Качество воздуха</h3></div><span id="aqStamp" class="hint"></span></div>
+        <div id="aqCards" class="pro-metric-grid"></div><div id="aqForecast" class="aq-forecast"></div><p class="mini-title">Пыльца · если доступна в регионе</p><div id="pollenCards" class="pro-metric-grid"></div>
+        <p class="hint">Модельные данные Open-Meteo / CAMS, не измерения конкретной станции. Отсутствие данных не означает нулевую концентрацию.</p>
+      </section>
       <div class="day-plan-card">
         <h3>🗓️ План дня</h3>
         <div id="dayPlan" class="plan-list"></div>
       </div>
 
+      <section class="pro-panel planner">
+        <p class="eyebrow">SMART PLANNER</p><h3>🗓️ Погодный планировщик</h3>
+        <p class="hint">Выбери день, занятие и длительность. Подберём до трёх непересекающихся периодов по прогнозу города.</p>
+        <div class="pro-controls">
+          <label>День<select id="planDate"></select></label>
+          <label>Занятие<select id="planActivity"><option value="walk">Прогулка</option><option value="run">Пробежка</option><option value="bike">Велосипед</option><option value="trip">Поездка / экскурсия</option><option value="kids">С ребёнком</option></select></label>
+          <label>Длительность<select id="planDuration"><option value="1">1 час</option><option value="2">2 часа</option><option value="3">3 часа</option></select></label>
+        </div><div id="planResults" class="pro-plan-grid"></div>
+        <p class="hint" id="planNote"></p>
+      </section>
       <details id="map">
         <summary>Карта осадков и ветра</summary>
         <div class="map-body">
@@ -140,13 +164,18 @@
       </details>
       <div class="chart-block">
         <div class="card-heading">
-          <h3>📈 Температура и осадки</h3>
+          <div><p class="eyebrow">WEATHER STUDIO</p><h3>📈 Интерактивные графики</h3></div>
           <div class="range-toggle" role="group" aria-label="Диапазон графика">
-            <button id="chart24Btn" class="unit-btn active" type="button">24 часа</button>
-            <button id="chart7Btn" class="unit-btn" type="button">7 дней</button>
+            <button id="chart24Btn" data-range="24h" class="unit-btn active" type="button">24 ч</button>
+            <button id="chart48Btn" data-range="48h" class="unit-btn" type="button">48 ч</button>
+            <button id="chart7Btn" data-range="7d" class="unit-btn" type="button">7 дн</button>
+            <button id="chart14Btn" data-range="14d" class="unit-btn" type="button">14 дн</button>
           </div>
         </div>
-        <div id="chart" class="chart" aria-label="График температуры и осадков"></div>
+        <div class="pro-chart-controls"><label>Показатель <select id="chartMetric"><option value="temperature">Температура</option><option value="precipitation">Осадки, вероятность</option><option value="wind">Ветер и порывы</option><option value="pressure">Давление</option><option value="uv">UV-индекс</option></select></label><div id="chartLegend" class="chart-legend"></div></div>
+        <div id="chart" class="chart" aria-label="График погодного прогноза"></div>
+        <label class="chart-scrub" for="chartCursor">Выбрать точку <input id="chartCursor" type="range" min="0" max="0" value="0"></label>
+        <output id="chartReading" class="chart-reading"></output>
       </div>
 
       <div class="hourly-block">
@@ -155,7 +184,7 @@
       </div>
 
       <div class="weekly-block">
-        <h3>📆 Прогноз на 7 дней</h3>
+        <div class="card-heading"><h3 id="weeklyTitle">📆 Прогноз на 14 дней</h3><span class="hint">Дальние дни менее точны</span></div>
         <div id="weeklyList" class="weekly-list"></div>
       </div>
 

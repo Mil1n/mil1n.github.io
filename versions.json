@@ -38,8 +38,9 @@
       "slug": "weather",
       "title": "WeatherPulse",
       "branch": "master",
-      "publishedSha": "db323172c4de0f64f94619732cf75c58e84bd5ed",
-      "publishedAt": "2026-12-27T19:57:00Z"
+      "publishedSha": "d4ebfbe3188e5034f86f998f7eea290634cadf96",
+      "publishedAt": "2026-12-27T22:26:11.917225+00:00",
+      "packageVersion": "2.0.0"
     },
     {
       "repo": "Calculator-BMI",
@@ -148,14 +149,14 @@
     }
   ],
   "portalVersion": "2.5.0",
-  "updatedAt": "2026-12-27T22:16:31.488490+00:00",
+  "updatedAt": "2026-12-27T22:26:11.917225+00:00",
   "lastCheckedAt": "2026-12-27T20:10:59.948461+00:00",
   "latestHeads": {
     "Calculator": "475f242b86ce85ec32bc08244394ff9589b3ed93",
     "Global-Converter": "26b9804a27ee6fab4e195a7242032a89b58d31c3",
     "Password-Generator": "01452baa0e8486fd26461f43151a9dceda26901d",
     "Ultimate-Timer": "013fa7a68b46440f19faf76e02868198aa607a1a",
-    "Weather-Pulse": "db323172c4de0f64f94619732cf75c58e84bd5ed",
+    "Weather-Pulse": "d4ebfbe3188e5034f86f998f7eea290634cadf96",
     "Calculator-BMI": "3283d4da3c70f580b235d18bed407cc41b2bdde8",
     "To-Do": "8b7ad7236e61951737b8639d12e370be8763506a",
     "Habit-Tracker": "d1ef2923f8095f2702c8f2aab5aa17c5ae15bbf8",

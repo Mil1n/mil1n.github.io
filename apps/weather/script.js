@@ -1,9 +1,10 @@
 import { setupMap } from './modules/map.js';
 import { saveCard, toggleAlerts } from './modules/features.js';
-import { getAirQuality, getCoordinates, getWeather } from './modules/api.js';
+import { getAirQuality, getCoordinates, getWeather, getPrecipitation } from './modules/api.js';
 import { RAINY_CODES, SNOWY_CODES, STORM_CODES, WEATHER_CODE_MAP } from './modules/constants.js';
 import { cityKey, describeAqi, describeUv, distance, formatDay, formatDirection, formatHour, placeLabel, speed, temp } from './modules/formatters.js';
 import { summary, remainingRain, answerQuestion, buildAdvice, buildAlerts, buildBestTime, buildDayPlan, formatBestTimeText, getCurrentHourIndex, parseNaturalQuery, queryCity } from './modules/rules.js';
+import { renderProChart, renderPrecipitation, renderAir, updatePlanner } from './modules/pro-ui.js';
 import { getForecastCache, readJson, saveCity, setForecastCache, writeJson } from './modules/storage.js';
 
 const $ = (id) => document.getElementById(id);
@@ -29,6 +30,10 @@ const state = {
   weather: null,
   airQuality: null,
   chartRange: '24h',
+  chartMetric: 'temperature',
+  savedAt: null,
+  stale: false,
+  dashboardGeneration: 0,
 };
 
 function setStatus(message, kind = 'info') {
@@ -78,6 +83,7 @@ function renderCityChips() {
   render(els.recentCities, state.recentCities);
   render(els.favoriteCities, state.favoriteCities);
   $('examples').hidden = state.recentCities.length > 0;
+  renderDashboard();
 }
 
 function closeSuggestions() {
@@ -121,16 +127,55 @@ function moveSuggestion(delta) {
 }
 
 async function loadForecast(place, signal, refresh = false) {
-  const cached = getForecastCache(place);
-  if (cached && !refresh) return { ...cached, fromCache: true };
-  const [weather, airQuality] = await Promise.all([
-    getWeather(place.latitude, place.longitude, signal),
-    getAirQuality(place.latitude, place.longitude, signal).catch(() => null),
-  ]);
-  signal?.throwIfAborted();
-  if (!place.transient) setForecastCache(place, weather, airQuality);
-  return { weather, airQuality, fromCache: false };
+  const cached = getForecastCache(place, {allowStale:true});
+  if (cached && !refresh && !cached.stale && cached.weather.daily.time.length >= 14) return { ...cached, fromCache: true };
+  if (cached && !navigator.onLine) return { ...cached, fromCache: true, stale: true, offline: true };
+  try {
+    const [weather, airQuality, precipitation] = await Promise.all([
+      getWeather(place.latitude, place.longitude, signal),
+      getAirQuality(place.latitude, place.longitude, signal).catch(() => null),
+      getPrecipitation(place.latitude, place.longitude, signal).catch(() => null),
+    ]);
+    signal?.throwIfAborted();
+    if (!weather.current || !weather.hourly?.time?.length || !weather.daily?.time?.length) throw new Error('В прогнозе нет данных.');
+    if (precipitation?.minutely_15) weather.minutely_15 = precipitation.minutely_15;
+    const savedAt = place.transient ? Date.now() : setForecastCache(place, weather, airQuality);
+    return { weather, airQuality, fromCache: false, savedAt, stale: false };
+  } catch (error) {
+    signal?.throwIfAborted();
+    if(cached) return {...cached,fromCache:true,stale:true,offline:true};
+    throw error;
+  }
 }
+
+function renderDashboard() {
+  const cities = state.favoriteCities;
+  $('favoriteDashboard').hidden = !cities.length;
+  const list = $('dashboardRows'); list.replaceChildren();
+  for (const city of cities) {
+    const cached = getForecastCache(city,{allowStale:true});
+    const card = document.createElement('button');card.type='button';card.className='pro-city';card.dataset.stale=String(!!cached?.stale);
+    const title=document.createElement('strong');title.textContent=city.name;card.append(title);
+    if(cached) {
+      const current=cached.weather.current;
+      const reading=document.createElement('b');reading.textContent=condition(current.weather_code,current.is_day)[1]+' '+temp(current.temperature_2m,state.unitSystem);
+      const note=document.createElement('small');note.textContent=(cached.stale?'Устарел · ':'Сохранён · ')+new Date(cached.savedAt).toLocaleString('ru-RU');
+      card.append(reading,note);
+    } else {
+      const note=document.createElement('small');note.textContent='Нет сохранённого прогноза';card.append(note);
+    }
+    card.onclick=()=>handleSearch(city);
+    list.append(card);
+  }
+}
+$('dashboardRefresh').onclick=async()=>{
+  const generation=++state.dashboardGeneration;
+  $('dashboardRefresh').disabled=true;
+  const cities=[...state.favoriteCities];
+  // Limit parallel external requests; the regular cache remains the source of truth.
+  for(let i=0;i<cities.length;i+=2)await Promise.all(cities.slice(i,i+2).map(city=>loadForecast(city,undefined,true).catch(()=>null)));
+  if(generation===state.dashboardGeneration){renderDashboard();$('dashboardRefresh').disabled=false;}
+};
 
 function currentSnapshot() {
   if (!state.weather) return null;
@@ -174,6 +219,7 @@ function renderHourly() {
 
 function renderWeekly() {
   els.weeklyList.innerHTML = '';
+  $('weeklyTitle').textContent = '📆 Прогноз на '+state.weather.daily.time.length+' дней';
   const daily = state.weather.daily;
   daily.time.forEach((day, index) => {
     const [desc, icon] = WEATHER_CODE_MAP[daily.weather_code[index]] || ['Неизвестно', '❔'];
@@ -187,32 +233,8 @@ function renderWeekly() {
 }
 
 function renderChart() {
-  const width = 900;
-  const height = 260;
-  const pad = 34;
-  let temps;
-  let rains;
-  let labels;
-  if (state.chartRange === '7d') {
-    temps = state.weather.daily.temperature_2m_max;
-    rains = state.weather.daily.precipitation_probability_max.map((value) => value ?? 0);
-    labels = state.weather.daily.time.map((date) => formatDay(date));
-  } else {
-    const start = getCurrentHourIndex(state.weather);
-    temps = state.weather.hourly.temperature_2m.slice(start, start + 24);
-    rains = state.weather.hourly.precipitation_probability.slice(start, start + 24).map((value) => value ?? 0);
-    labels = state.weather.hourly.time.slice(start, start + 24).map((time) => time.slice(11, 13));
-  }
-  const min = Math.min(...temps);
-  const max = Math.max(...temps);
-  const step = (width - pad * 2) / Math.max(temps.length - 1, 1);
-  const y = (value) => height - pad - ((value - min) / Math.max(max - min, 1)) * 130;
-  const points = temps.map((value, index) => `${pad + index * step},${y(value)}`).join(' ');
-  const bars = rains.map((value, index) => `<rect x="${pad + index * step - 8}" y="${height - pad - (value * 0.85)}" width="16" height="${value * 0.85}" rx="4" fill="rgba(56,189,248,.35)"><title>${labels[index]}: осадки ${value}%</title></rect>`).join('');
-  const marks = temps.map((_, index) => index % (state.chartRange === '7d' ? 1 : 4) === 0 ? `<text class="chart-label" x="${pad + index * step - 10}" y="${height - 8}">${labels[index]}</text>` : '').join('');
-  els.chart.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img"><title>Температура и шанс осадков</title>${bars}<polyline points="${points}" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />${temps.map((value, index) => `<circle cx="${pad + index * step}" cy="${y(value)}" r="5" fill="#d1fae5"><title>${labels[index]}: ${temp(value, state.unitSystem)}, осадки ${rains[index]}%</title></circle>`).join('')}<line x1="${pad}" x2="${width - pad}" y1="${height - pad}" y2="${height - pad}" stroke="rgba(203,213,225,.25)"/><text class="chart-label" x="${pad}" y="22">${temp(max, state.unitSystem)}</text><text class="chart-label" x="${pad}" y="${height - 42}">${temp(min, state.unitSystem)}</text>${marks}</svg>`;
+  renderProChart(state.weather,state.chartRange,state.chartMetric,state.unitSystem);
 }
-
 function renderDayPlan() {
   els.dayPlan.innerHTML = buildDayPlan(state.weather).map((item) => `<article><strong>${item.label}</strong><span>${item.text}</span></article>`).join('');
 }
@@ -239,6 +261,8 @@ function renderWeather() {
   const { daily } = state.weather;
   const daylight = c.is_day ?? Number(c.time >= daily.sunrise[0] && c.time < daily.sunset[0]);
   const [desc, icon] = condition(c.weather_code, daylight);
+  const fresh=$('forecastFreshness');fresh.dataset.stale=String(state.stale);
+  fresh.textContent=(state.stale?'⚠ Сохранённый прогноз, может устареть · ':'Обновлено · ')+new Date(state.savedAt||Date.now()).toLocaleString('ru-RU');
   $('localTime').textContent = formatDay(c.time.slice(0, 10)) + ' · ' + formatHour(c.time) + ' по местному времени';
   const currentUv = state.weather.hourly.uv_index[getCurrentHourIndex(state.weather)] ?? 0;
   els.cityName.textContent = `${state.place.name}${state.place.country ? `, ${state.place.country}` : ''}`;
@@ -262,6 +286,9 @@ function renderWeather() {
   renderChart();
   renderHourly();
   renderWeekly();
+  renderPrecipitation(state.weather);
+  renderAir(state.airQuality);
+  updatePlanner(state.weather,state.place,state.unitSystem,state.stale);
   setWeatherTheme(c.weather_code);
   document.body.dataset.light = daylight ? 'day' : 'night';
   setupMap(state.place, state.unitSystem, state.weather);
@@ -298,18 +325,19 @@ async function handleSearch(selected = null, { refresh = false, question = '' } 
     const place = selected || (samePlace ? state.place : await findCity(parsed.city, signal, queryCity(raw)));
     signal.throwIfAborted();
     if (!place) throw new Error('Город не найден. Уточни название или выбери вариант из подсказок.');
-    const { weather, airQuality, fromCache, savedAt } = await loadForecast(place, signal, refresh);
+    const { weather, airQuality, fromCache, savedAt, stale } = await loadForecast(place, signal, refresh);
     signal.throwIfAborted();
     state.place = place;
     state.weather = weather;
     state.airQuality = airQuality;
+    state.savedAt = savedAt; state.stale = !!stale;
     els.cityInput.value = place.name;
     renderWeather();
     if (!place.transient) {
       state.recentCities = saveCity(state.recentCities, 'weatherPulseRecent', place);
       renderCityChips();
     }
-    const cacheNote = fromCache ? 'Сохранённый прогноз от ' + new Date(savedAt).toLocaleString('ru-RU') : '';
+    const cacheNote = fromCache ? (stale?'Офлайн или обновление недоступно. Данные могут устареть. ':'')+'Сохранённый прогноз от '+new Date(savedAt).toLocaleString('ru-RU') : '';
     if (question || parsed.intent !== 'weather' || /завтра|на выходных|в выходные|на неделю/i.test(raw)) {
       const answer = place.name + ' · ' + answerQuestion(raw, currentSnapshot());
       addChatMessage(answer);
@@ -358,7 +386,7 @@ async function compareFavorites() {
   if (!cities.length) { els.compareList.innerHTML = '<span class="hint">Добавьте города в избранное, чтобы сравнить прогноз.</span>'; return; }
   els.compareList.innerHTML = '<span class="hint">Сравниваем...</span>';
   const rows = await Promise.all(cities.map(async (city) => {
-    const { weather } = await loadForecast(city).catch(() => ({}));
+    const { weather, stale, savedAt } = await loadForecast(city).catch(() => ({}));
     const article = document.createElement('article');
     const name = document.createElement('strong');
     name.textContent = city.name;
@@ -367,7 +395,7 @@ async function compareFavorites() {
     else {
       const [desc, icon] = condition(weather.current.weather_code, weather.current.is_day);
       const detail = document.createElement('small');
-      detail.textContent = desc + ' · осадки ' + remainingRain(weather) + '%';
+      detail.textContent = desc + ' · осадки ' + remainingRain(weather) + '%' + (stale ? ' · устаревшие данные '+new Date(savedAt).toLocaleString('ru-RU') : '');
       article.append(icon + ' ' + temp(weather.current.temperature_2m, state.unitSystem), detail);
     }
     return article;
@@ -462,17 +490,23 @@ function changeUnits(units) {
   updateUnitButtons();
   if (state.weather) renderWeather();
   if (els.compareList.childElementCount) compareFavorites();
+  renderDashboard();
 }
 els.metricBtn.addEventListener('click', () => changeUnits('metric'));
 els.imperialBtn.addEventListener('click', () => changeUnits('imperial'));
 els.contextSelect.addEventListener('change', () => { if (state.weather) renderAdviceAndBestTime(); });
-els.chart24Btn.addEventListener('click', () => { state.chartRange = '24h'; els.chart24Btn.classList.add('active'); els.chart7Btn.classList.remove('active'); if (state.weather) renderChart(); });
-els.chart7Btn.addEventListener('click', () => { state.chartRange = '7d'; els.chart7Btn.classList.add('active'); els.chart24Btn.classList.remove('active'); if (state.weather) renderChart(); });
+document.querySelectorAll('[data-range]').forEach(button=>button.addEventListener('click',()=>{
+  state.chartRange=button.dataset.range;
+  document.querySelectorAll('[data-range]').forEach(el=>{el.classList.toggle('active',el===button);el.setAttribute('aria-pressed',String(el===button));});
+  if(state.weather)renderChart();
+}));
+$('chartMetric').addEventListener('change',()=>{state.chartMetric=$('chartMetric').value;if(state.weather)renderChart();});
 els.favoriteBtn.addEventListener('click', () => {
   if (!state.place) return;
   const exists = state.favoriteCities.some((city) => cityKey(city) === cityKey(state.place));
   state.favoriteCities = exists ? state.favoriteCities.filter((city) => cityKey(city) !== cityKey(state.place)) : saveCity(state.favoriteCities, 'weatherPulseFavorites', state.place, 8);
   writeJson('weatherPulseFavorites', state.favoriteCities);
+  if (!exists && state.place.transient && state.weather) setForecastCache(state.place,state.weather,state.airQuality);
   renderCityChips();
   els.compareList.replaceChildren();
   updateFavoriteButton();
@@ -494,5 +528,5 @@ updateUnitButtons();
 renderCityChips();
 addChatMessage('Привет! Можно написать обычный запрос: «Будет ли дождь завтра в Сочи?» или выбрать город и спросить про одежду, прогулку, UV и зонт.');
 const lastCity = state.recentCities[0];
-if (lastCity && getForecastCache(lastCity)) handleSearch(lastCity);
+if (lastCity && getForecastCache(lastCity,{allowStale:true})) handleSearch(lastCity);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

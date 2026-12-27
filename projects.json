@@ -44,7 +44,7 @@
     "title": "WeatherPulse",
     "category": "Инструменты",
     "slug": "weather",
-    "description": "Прогноз погоды, карта, качество воздуха и погода на неделю.",
+    "description": "Личная метеостанция: графики, осадки, качество воздуха и планировщик.",
     "kind": "web",
     "logo": "apps/weather/icon.svg",
     "branch": "master"

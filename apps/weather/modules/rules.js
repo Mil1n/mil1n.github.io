@@ -111,8 +111,8 @@ export function answerQuestion(question, snapshot) {
   if (/завтра|на неделю|на выходных|в выходные/.test(q)) {
     const days = daily.time.map((day, i) => ({ day, i })).filter(({ day, i }) => {
       if (q.includes('завтра')) return i === 1;
-      if (q.includes('выходн')) return [0, 6].includes(new Date(day).getUTCDay());
-      return true;
+      if (q.includes('выходн')) return i < 7 && [0, 6].includes(new Date(day).getUTCDay());
+      return i < 7;
     });
     return days.map(({ day, i }) => {
       const chance = daily.precipitation_probability_max[i];

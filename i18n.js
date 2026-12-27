@@ -446,7 +446,7 @@ const UI_EN={
   "Валюты, единицы, часовые пояса и быстрые вычисления.": "Currencies, units, time zones and quick calculations.",
   "Пароли, токены, UUID, проверка утечек и Security Toolkit.": "Passwords, tokens, UUIDs, breach checks and security toolkit.",
   "Таймеры, секундомер, Pomodoro и сценарии.": "Timers, stopwatch, Pomodoro and scenarios.",
-  "Прогноз погоды, карта, качество воздуха и погода на неделю.": "Weather forecast, map, air quality and weekly outlook.",
+  "Личная метеостанция: графики, осадки, качество воздуха и планировщик.": "Personal weather station with charts, precipitation, air quality and planner.",
   "Расчёт индекса массы тела и история измерений.": "Body mass index calculation and measurement history.",
   "Задачи, календарь и фокус. Синхронизация требует сервер.": "Tasks, calendar and focus. Sync requires a server.",
   "Трекер привычек, целей и ежедневных отметок; данные локально.": "Habit and goal tracker with daily check-ins; local data.",
