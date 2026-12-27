@@ -1,23 +1,170 @@
-# MIL1N Project Hub
+<p align="center">
+  <img src="docs/cover.svg" alt="MIL1N OS — Personal Operating Hub" width="100%">
+</p>
 
-A responsive catalog of Mil1n's public GitHub repositories with browser builds under `apps/`. Each app's `SOURCE.txt` records its source repository and commit. Original project and third-party licenses remain alongside the static builds. The catalog reads the public GitHub API without a token and falls back to the checked-in projects.json. Favorites and theme are stored locally.
+<p align="center">
+  <a href="https://mil1n.github.io/desktop/"><b>🚀 Запустить MIL1N OS</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://mil1n.github.io/#catalog">Каталог</a>
+  &nbsp;·&nbsp;
+  <a href="https://mil1n.github.io/#updates">Обновления</a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/Mil1n">Автор</a>
+</p>
 
-Server-only features are not hosted by GitHub Pages; Windows downloads link to the original releases. Public repository entries are updated dynamically, while changes to app snapshots should be built and verified before publishing.
+<p align="center">
+  <img alt="Version 2.2.0" src="https://img.shields.io/badge/version-2.2.0-84efbc?style=flat-square&labelColor=142334">
+  <img alt="18 Web apps" src="https://img.shields.io/badge/web_apps-18-84efbc?style=flat-square&labelColor=142334">
+  <img alt="Platform Web and PWA" src="https://img.shields.io/badge/platform-Web%20%2F%20PWA-9dabe9?style=flat-square&labelColor=142334">
+  <img alt="License use only" src="https://img.shields.io/badge/license-Use%20Only-e5b95f?style=flat-square&labelColor=142334">
+</p>
 
-## MIL1N OS
+---
 
-Install the PWA from a supported browser or add it to the iOS home screen. Ctrl+K opens the launcher.
-The root service worker caches only the portal shell (not child apps, API requests or personal data).
-The version center compares each published commit recorded in versions.json against the current public default branch. The browser asks GitHub without a token and gracefully falls back to the last verified snapshot.
+## О проекте
 
-### Refresh browser snapshots
+**MIL1N OS** — персональная программная экосистема в браузере. Вместо десятков вкладок, разрозненных репозиториев и ярлыков — единый рабочий стол, на котором можно запускать приложения, играть, управлять окнами и организовывать собственные пространства.
 
-Run `python tools/sync_apps.py --plan` to see changed source commits. `--apply --repo NAME` stages a changed browser app in a local portal checkout; it does not push. Use the existing public allowlist. If the public GitHub listing is unavailable, supply a fresh repository list from the authenticated GitHub connector with `--public-repos-json PATH`. Verify the app through its browser entry point, review the changed tracked files, and publish only successful builds. Never publish private sources.
+Это браузерная среда, а не самостоятельная операционная система с ядром. Она работает на GitHub Pages и устанавливается как PWA без отдельного EXE.
 
-## Desktop 2.1
+<p align="center">
+  <img src="docs/desktop.webp" alt="Рабочий стол MIL1N OS 2.2: ярлыки, Dock, виджеты и меню пространств" width="100%">
+</p>
 
-Open /desktop/ for the windowed workspace, draggable snapped shortcuts, customizable wallpapers and Dock. Browser app windows embed the existing same-origin builds. Preferences are stored locally. Game Center reads documented local game progress fields without transferring them; the local profile is not a server account. The Raspberry Pi backend and account synchronization require separate authenticated deployment and are not linked to this public static site yet.
+## Возможности
 
-## Desktop 2.2
+| Модуль | Что доступно сейчас |
+| --- | --- |
+| **Desktop** | Передвижение и изменение размеров окон, сворачивание, разворачивание, Dock, перетаскиваемые ярлыки и обои. |
+| **Workspaces** | Пространства «Личный», «Учёба», «Разработка», «Игры» и собственные наборы приложений. Окна и их расположение сохраняются. |
+| **Quick Launch** | Быстрый поиск и запуск по `Ctrl + K`. |
+| **MIL1N Store** | Установка и удаление ярлыков в выбранном пространстве без удаления приложений или их данных. |
+| **Game Center** | Локальные рекорды, статистика семи игр и общие достижения. |
+| **Notification Center** | Уведомления о сроках локальных задач, завершённых таймерах и версиях приложений. |
+| **Project Hub** | Публичный каталог GitHub с категориями, поиском, избранным и ссылками на исходники. |
+| **Update Center** | Сравнение опубликованных веб-версий с коммитами исходных репозиториев. |
+| **PWA** | Установка на ПК и телефоны. Оболочка каталога и рабочего стола доступна офлайн после первого открытия. |
 
-Workspaces store their own shortcuts, Dock, wallpaper, window layout and open-window list independently. Existing live windows are preserved while switching spaces; a browser app uses one live frame globally to prevent two stale instances overwriting shared local saves. Opening an already live app in another workspace transfers its window; reloading restores the saved window list, not unsaved changes inside apps. The Store installs/removes desktop shortcuts only; it does not delete applications or their data. Notification Center uses local To-Do deadlines, Timer history and known version comparisons; no private data is transmitted to a server. MIL1N Drive remains disconnected until a private backend is deployed.
+<p align="center">
+  <img src="docs/apps.webp" alt="Демонстрационные задачи To-Do и пример вычисления Calculator в двух открытых окнах" width="100%">
+</p>
+
+## Одно пространство для каждой задачи
+
+Выбери рабочее пространство — **Личный**, **Учёба**, **Разработка** или **Игры** — или создай собственное. У каждого есть отдельные обои, ярлыки, Dock и сохранённый набор окон.
+
+При переключении уже открытые приложения продолжают работать. Повторный запуск приложения переносит его окно вместо создания второй копии, чтобы избежать конфликтов локальных сохранений. После перезагрузки восстанавливается набор окон, но не гарантируется сохранение несохранённых изменений внутри приложений.
+
+<p align="center">
+  <img src="docs/workspaces.webp" alt="Переключатель рабочих пространств" width="68%">
+  <img src="docs/mobile.webp" alt="Мобильный рабочий стол MIL1N OS" width="23%">
+</p>
+
+## Приложения
+
+На момент выпуска **2.2.0** каталог насчитывает 30 публичных проектов, из них **18** запускаются прямо в браузере:
+
+| Инструменты и работа | Игры, AI и медиа |
+| --- | --- |
+| Calculator, Global Converter | NeoTac, Neon Snake |
+| MilinPass, Ultimate Timer | Guess the Number, Grandmaster |
+| WeatherPulse, BMI Calculator | Chess Prime, VECTOR//NULL |
+| To-Do, better. Habit Tracker | Maison Royale, Radio Online |
+| | Milo, CyberSec AI |
+
+[Открыть весь каталог →](https://mil1n.github.io/#catalog)
+
+Некоторые приложения работают в локальном режиме. Для аккаунтов, сетевых игр, серверных AI-моделей и синхронизации требуется отдельный backend. Windows-программы доступны через страницы релизов или инструкции.
+
+## Быстрый старт
+
+**Из браузера:** открой [mil1n.github.io/desktop/](https://mil1n.github.io/desktop/) и запусти любой ярлык.
+
+**Установка как приложения:**
+- **Windows / macOS:** Chrome или Edge → «Установить MIL1N OS».
+- **iPhone / iPad:** Safari → «Поделиться» → «На экран Домой».
+- **Android:** меню браузера → «Установить приложение» или «Добавить на главный экран».
+
+| Действие | Где |
+| --- | --- |
+| Быстрый запуск | `Ctrl + K` / `⌘ + K` |
+| Смена рабочего пространства | Верхняя панель или `Ctrl + Alt + 1–9` |
+| Перенос ярлыка | Перетащить мышью |
+| Закрепление на Dock | Звезда в библиотеке приложений |
+| Смена обоев | Настройки рабочего стола |
+
+## Под капотом
+
+Проект построен на **HTML, CSS и JavaScript**. Каждый браузерный проект остаётся самостоятельным: в каталоге используются статические сборки из конкретных коммитов.
+
+```text
+mil1n.github.io/
+├── index.html              # Главная / Project Hub
+├── desktop/                # Оконная среда, Store, уведомления, Game Center
+├── apps/                   # Статические сборки по отдельным путям
+├── projects.json           # Каталог проектов
+├── versions.json           # Опубликованные коммиты и версия портала
+├── manifest.webmanifest    # Установка PWA
+├── sw.js                   # Офлайн-оболочка портала
+└── tools/sync_apps.py      # Подготовка новых публичных сборок
+```
+
+Каталог обновляется через публичный GitHub API без токена и имеет сохранённую резервную копию. Сборки приложений фиксируются в `versions.json`, а новые версии публикуются после проверки. Service Worker кэширует оболочку портала, не перехватывая запросы и данные дочерних приложений.
+
+<details>
+<summary><b>Запуск и проверка локальной копии</b></summary>
+
+Локальные копии разрешены только для использования в соответствии с [LICENSE](LICENSE).
+
+```bash
+git clone https://github.com/Mil1n/mil1n.github.io.git
+cd mil1n.github.io
+python3 -m http.server 8080
+```
+
+Открой `http://localhost:8080/desktop/`.
+
+Для проверки версий публичных исходных проектов:
+
+```bash
+python3 tools/sync_apps.py --plan
+```
+
+Команда `--apply --repo NAME` подготавливает обновлённую сборку локально, но не публикует её сама. Публикация новых сборок осуществляется только после проверки. При недоступности публичного списка GitHub можно передать свежий список через `--public-repos-json PATH`.
+
+</details>
+
+## Конфиденциальность и развитие
+
+MIL1N OS не передаёт локальные настройки рабочего стола, игровые сохранения или содержимое задач на публичный сервер. Данные разных пространств совместно доступны приложениям в текущем браузере. Самостоятельные приложения могут обращаться к собственным сетевым сервисам (например, прогнозу погоды).
+
+| Статус | Модуль |
+| --- | --- |
+| ✅ | Desktop, Workspaces, Store, PWA, Game Center и Notification Center |
+| 🔜 | MIL1N ID — защищённый личный аккаунт и синхронизация |
+| 🔜 | AI Office — приватная панель Raspberry Pi и AI-агентов |
+| 🔜 | MIL1N Drive — личное файловое хранилище |
+
+Серверные модули пока не подключены к публичному сайту. Локальный профиль не является серверным аккаунтом.
+
+## Лицензия
+
+**© 2026 Mil1n. Все права защищены, кроме явно предоставленных разрешений.**
+
+| Можно | Нельзя без письменного разрешения |
+| --- | --- |
+| ✅ Бесплатно использовать и запускать | ❌ Копировать исходный код или оригинальный дизайн в собственные проекты |
+| ✅ Устанавливать и хранить необходимые локальные копии для своего использования | ❌ Перепубликовывать, распространять, перепродавать или выдавать проект за свой |
+| ✅ Настраивать под себя | ❌ Публиковать изменённые или производные версии |
+
+Полные условия: **[MIL1N Use-Only License](LICENSE)**.
+
+Лицензия распространяется на оригинальную оболочку, дизайн и документацию MIL1N OS. Самостоятельные приложения в `apps/` и сторонние компоненты сохраняют свои лицензии. Условия GitHub и ранее предоставленные права не отменяются. Публичный репозиторий остаётся доступным для просмотра и форка в рамках правил GitHub, но это не разрешение на свободное перепубликовывание кода за их пределами.
+
+---
+
+<p align="center">
+  <b>Designed and maintained by <a href="https://github.com/Mil1n">Mil1n</a></b><br>
+  <sub>Build. Play. Work. Create.</sub><br><br>
+  <a href="https://mil1n.github.io/desktop/">Запустить MIL1N OS ↗</a>
+</p>
