@@ -321,3 +321,13 @@ render();
 exportPdn();
 
 setupStudio();
+
+// Pass a copy of the current game to the independent Academy. No edits to the live board/room.
+$('analyzeAcademy')?.addEventListener('click',event=>{
+  const history=state.history.length<500&&!state.editor?state.history:[];
+  const start=history[0]||state;
+  const fen=boardToFen(start.board,start.turn);
+  const moves=history.map(entry=>notation(entry.move)).join(' ');
+  const params=new URLSearchParams({fen,moves});
+  event.currentTarget.href='./academy.html#analysis?'+params.toString();
+});

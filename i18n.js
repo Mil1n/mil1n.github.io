@@ -492,7 +492,7 @@ const UI_EN={
   "Grand Arena: кампания, турниры, мастерская, повторы и арена ботов. Онлайн требует сервер.": "Grand Arena: campaign, tournaments, puzzle workshop, replays and bot arena. Online requires a server.",
   "Угадай число, подсказки, уровни и награды.": "Guess the number with hints, levels and rewards.",
   "Number Quest: кампания, сейфы, турниры, вызовы и классические режимы.": "Number Quest: campaign, code puzzles, tournaments, challenges and classic modes.",
-  "Русские шашки, разбор партии и локальная игра.": "Russian checkers, game analysis and local play.",
+  "Русские шашки, академия задач, турниры, мастерская и разбор PDN.": "Russian checkers, puzzle academy, tournaments, workshop and PDN analysis.",
   "Шахматы, бот Stockfish и анализ; сетевые партии требуют сервер.": "Chess, Stockfish bot and analysis; online games require a server.",
   "Браузерный sci-fi FPS на Three.js.": "Browser-based sci-fi FPS built with Three.js.",
   "Игровой зал, логические игры, тренировки и локальные турниры.": "Game lounge, logic games, practice and local tournaments.",

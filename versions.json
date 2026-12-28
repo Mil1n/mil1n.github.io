@@ -108,8 +108,9 @@
       "slug": "checkers",
       "title": "Grandmaster",
       "branch": "master",
-      "publishedSha": "e5f5f20679c6c37bc7ec57ea79cb704b2a417935",
-      "publishedAt": "2026-12-28T06:00:31.181560+00:00"
+      "publishedSha": "4d5c27ab9995ab8853d3fa0233976fbdb88b0b52",
+      "publishedAt": "2026-12-28T09:29:54.411669+00:00",
+      "packageVersion": "3.0.0"
     },
     {
       "repo": "Chess",
@@ -175,7 +176,7 @@
     }
   ],
   "portalVersion": "3.0.0",
-  "updatedAt": "2026-12-28T08:14:21.971392+00:00",
+  "updatedAt": "2026-12-28T09:29:54.411669+00:00",
   "lastCheckedAt": "2026-12-28T01:16:21.404Z",
   "latestHeads": {
     "Calculator": "f02581d279a18be6a33c1a0344ab356c40a80d51",
@@ -190,7 +191,7 @@
     "Snake-Game": "ab79c1233edefec1c8ddbae8c61ba175a69ce1a3",
     "Tic-Tac-Toe-Game": "fbf0e24e843443873968365388d09d7f24661b71",
     "Guess-The-Number-Game": "67e103b7de32b9fa7afe45c9182a7536df330c45",
-    "Checkers": "e5f5f20679c6c37bc7ec57ea79cb704b2a417935",
+    "Checkers": "4d5c27ab9995ab8853d3fa0233976fbdb88b0b52",
     "Chess": "868a7ce9189bd67263cc327644d38fed8c43b963",
     "3D-Game-Vector": "48029a83ac11370abf9e2c65e7181324b0e3b04f",
     "MAISON-ROYALE": "43aac0ffc22b4de00a26cf8ddee2b719a8842da1",

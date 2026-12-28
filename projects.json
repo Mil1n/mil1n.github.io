@@ -134,7 +134,7 @@
     "title": "Grandmaster",
     "category": "Игры",
     "slug": "checkers",
-    "description": "Русские шашки, разбор партии и локальная игра.",
+    "description": "Русские шашки, академия задач, турниры, мастерская и разбор PDN.",
     "kind": "local",
     "logo": "apps/checkers/icon.svg",
     "branch": "master"

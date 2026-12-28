@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grandmaster Academy · Русские шашки</title>
+<meta name="description" content="Шашечная академия: задачи, турниры, мастерская, анализ партий и профиль.">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="stylesheet" href="./src/academy.css">
+</head><body>
+<main class="ac-shell">
+  <header class="ac-topbar">
+    <a class="ac-brand" href="./index.html"><img src="./icon.svg" width="38" height="38" alt=""><span>GRANDMASTER<small>РУССКИЕ ШАШКИ · 8 × 8</small></span></a>
+    <a class="ac-button ac-outline" href="./index.html">← К основной игре</a>
+  </header>
+  <section class="ac-hero" aria-labelledby="academy-title">
+    <div><p class="ac-kicker">MIL1N / TRAINING CENTER</p><h1 id="academy-title">Grandmaster<br><span>Academy</span></h1><p>Учитесь видеть комбинации, исследуйте партии и создавайте свои задачи.</p></div>
+    <div class="ac-hero-stats"><span>ЛИЧНЫЙ ПРОГРЕСС</span><strong id="ac-star-total">0 ★</strong><small id="ac-solved-total">0 задач решено</small><p>Прогресс локальный, без регистрации.</p></div>
+  </section>
+  <nav class="ac-tabs" aria-label="Разделы академии">
+    <a href="#campaign" data-tab="campaign"><span aria-hidden="true">01</span> Кампания</a>
+    <a href="#tournament" data-tab="tournament"><span aria-hidden="true">02</span> Турнир</a>
+    <a href="#workshop" data-tab="workshop"><span aria-hidden="true">03</span> Мастерская</a>
+    <a href="#analysis" data-tab="analysis"><span aria-hidden="true">04</span> Анализ / PDN</a>
+    <a href="#profile" data-tab="profile"><span aria-hidden="true">05</span> Профиль</a>
+  </nav>
+  <p id="ac-storage-status" class="ac-status" role="status" hidden></p>
+  <section id="ac-content" aria-live="off"><p>Загружаем академию…</p></section>
+  <noscript>Для интерактивной академии включите JavaScript. Основная игра находится на <a href="./index.html">главной странице</a>.</noscript>
+  <footer class="ac-footer">© MIL1N · Grandmaster Academy <span>Локальные тренировочные режимы не влияют на сетевой рейтинг.</span></footer>
+</main>
+<script src="./src/checkers.js"></script>
+<script src="./src/academy-ui.js"></script>
+<script src="./src/academy-profile.js"></script>
+<script src="./src/academy-campaign.js"></script>
+<script src="./src/academy-tournament.js"></script>
+<script src="./src/academy-workshop.js"></script>
+<script src="./src/academy-analysis.js"></script>
+<script src="./src/academy-shell.js"></script>
+</body></html>
