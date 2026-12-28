@@ -3,6 +3,10 @@
 const LANG_KEY='mil1n-os:language';
 const uiLanguage=(()=>{try{return localStorage.getItem(LANG_KEY)==='en'?'en':'ru'}catch{return 'ru'}})();
 const UI_EN={
+ "Локальные таблицы, формулы, диаграммы и импорт/экспорт табличных файлов.":"Local spreadsheets, formulas, charts and spreadsheet import/export.",
+ "Диагностика загрузки приложений, версий и офлайн-кэша без личных данных.":"App availability, build versions and offline cache diagnostics without personal data.",
+ "Локальная лаборатория мини-приложений, безопасный предпросмотр и тестирование API.":"Local mini-app lab with limited safe preview and API testing.",
+
  "Конструктор локальных сценариев с подтверждением запуска приложений.":"Local workflow builder with confirmed app launching.",
  "Локальный разбор команд и запуск приложений по подтверждённому плану.":"Local command parsing and confirmed app launch plans.",
  "Зашифрованные локальные заметки и вложения с резервными копиями.":"Encrypted local notes and attachments with backups.",

@@ -1,0 +1,1 @@
+SheetJS CE 0.20.3, official unmodified mini build for XLSX from https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz. Apache License 2.0; original distribution license is included. This third-party code is not subject to MIL1N project restrictions. No CDN calls at runtime.

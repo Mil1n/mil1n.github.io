@@ -1,14 +1,136 @@
 'use strict';
 // MIL1N OS 2.3. All work below is local. No account data or application secrets are read.
-const extraPrefs=()=>storage.read('appearance-v1',{accent:'mint',motion:true,wall:''});
+const extraPrefs=()=>{const p=storage.read('appearance-v1',null);return p&&typeof p==='object'&&!Array.isArray(p)?p:{accent:'mint',motion:true,wall:''}};
 const accentColors={mint:'#8aefba',blue:'#85c9ff',violet:'#c6a9ff',gold:'#ffd48c',rose:'#ffa7ce'};
-function appearance(){const p=extraPrefs();document.documentElement.style.setProperty('--accent',accentColors[p.accent]||accentColors.mint);document.body.classList.toggle('reduce-motion',p.motion===false);const a=activeWorkspace();const image=p.wall?.[a?.id]||'';document.body.style.setProperty('--custom-wall',/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(image)&&image.length<1500000?'url("'+image+'")':'none')}
+const wallChoices=[
+ ['aurora','Аврора','Aurora','Градиент · зелёный','Gradient · green'],
+ ['violet','Сумерки','Twilight','Градиент · фиолетовый','Gradient · violet'],
+ ['ember','Закат','Ember','Градиент · тёплый','Gradient · warm'],
+ ['mono','Графит','Graphite','Градиент · серый','Gradient · gray'],
+ ['cosmic','Космос','Cosmos','Планета и звёзды','Planet and stars'],
+ ['alpine','Альпийский рассвет','Alpine dawn','Горы и туман','Mountains and mist'],
+ ['neon','Неоновый горизонт','Neon horizon','Ретроволна','Retrowave'],
+ ['ocean','Океан','Ocean','Глубина и волны','Depth and waves'],
+ ['dunes','Песчаные дюны','Dunes','Пустыня на закате','Sunset desert'],
+ ['moon','Лунная ночь','Moonlight','Тихий лунный пейзаж','Quiet lunar vista'],
+ ['grid','Чертёж','Blueprint','Техническая геометрия','Technical geometry'],
+ ['ink','Цветные чернила','Ink flow','Абстрактные волны','Abstract waves']
+];
+const appearanceObject=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
+const cleanWallImage=v=>typeof v==='string'&&v.length<1500000&&/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(v)?v:'';
+function displayPrefs(p=extraPrefs()){
+ const d=appearanceObject(p.display);
+ return {density:['compact','normal','large'].includes(d.density)?d.density:'normal',dock:d.dock==='compact'?'compact':'normal',effects:d.effects!==false}
+}
+function surfacePrefs(id=currentSpaceId,p=extraPrefs()){
+ const s=appearanceObject(appearanceObject(p.surface)[id]);
+ return {dim:Number.isInteger(s.dim)&&s.dim>=0&&s.dim<=60?s.dim:0,mark:s.mark!==false}
+}
+function storedCustomWall(id=currentSpaceId,p=extraPrefs()){return cleanWallImage(appearanceObject(p.wall)[id])}
+function visibleCustomWall(id=currentSpaceId,p=extraPrefs()){return appearanceObject(p.wallMode)[id]==='preset'?'':storedCustomWall(id,p)}
+function appearance(){
+ const p=extraPrefs(),display=displayPrefs(p),id=activeWorkspace()?.id||currentSpaceId,surface=surfacePrefs(id,p),image=visibleCustomWall(id,p);
+ document.documentElement.style.setProperty('--accent',accentColors[p.accent]||accentColors.mint);
+ document.body.classList.toggle('reduce-motion',p.motion===false);
+ document.body.classList.toggle('reduce-effects',!display.effects);
+ document.body.classList.toggle('hide-wall-mark',!surface.mark);
+ document.body.dataset.iconDensity=display.density;document.body.dataset.dockSize=display.dock;
+ document.body.style.setProperty('--wall-dim',String(surface.dim/100));document.body.style.setProperty('--custom-wall',image?'url("'+image+'")':'none')
+}
+function storeAppearance(next){
+ try{const oldDock=displayPrefs().dock;localStorage.setItem('mil1n-desktop:appearance-v1',JSON.stringify(next));appearance();if(oldDock!==displayPrefs(next).dock){applyIconPositions();updateWindowScales();for(const window of win.values())if(!window.maximized&&!window.minimized&&!compact())geometry(window,{x:window.el.offsetLeft,y:window.el.offsetTop,w:window.el.offsetWidth,h:window.el.offsetHeight})}return true}
+ catch{toast(E('Не удалось сохранить оформление: локальное хранилище недоступно или переполнено.','Could not save appearance: local storage is unavailable or full.'));return false}
+}
 function appearancePanel(parent,state){
- const c=block(parent,'Персонализация','Акцент и анимации общие; собственные обои сохраняются отдельно для пространства.');
- const choices=node('div','plus-actions');for(const [k,v] of Object.entries(accentColors)){const b=button('●','Цвет '+k,'accent-choice');b.style.color=v;b.setAttribute('aria-pressed',String((extraPrefs().accent||'mint')===k));b.addEventListener('click',()=>{storage.write('appearance-v1',{...extraPrefs(),accent:k});appearance();renderSystem(state)});choices.append(b)}c.append(choices);
- const m=node('label','plus-toggle');const ck=document.createElement('input');ck.type='checkbox';ck.checked=extraPrefs().motion!==false;ck.addEventListener('change',()=>{storage.write('appearance-v1',{...extraPrefs(),motion:ck.checked});appearance()});m.append(ck,document.createTextNode(' '+T('Анимации интерфейса')));c.append(m);
- const upload=document.createElement('input');upload.type='file';upload.accept='image/png,image/jpeg,image/webp';upload.setAttribute('aria-label',T('Выбрать собственные обои'));upload.addEventListener('change',async()=>{try{const file=upload.files[0];if(!file)return;if(file.size>20*1024*1024||!['image/png','image/jpeg','image/webp'].includes(file.type))throw Error('Выбери PNG, JPEG или WebP до 20 МБ');const img=await createImageBitmap(file);const scale=Math.min(1,1600/Math.max(img.width,img.height)),can=document.createElement('canvas');can.width=Math.max(1,Math.round(img.width*scale));can.height=Math.max(1,Math.round(img.height*scale));can.getContext('2d').drawImage(img,0,0,can.width,can.height);img.close();let data=can.toDataURL('image/webp',.72);if(!data.startsWith('data:image/webp;')||data.length>1200000)throw Error('Изображение слишком большое');const p=extraPrefs();const next={...p,wall:{...((typeof p.wall==='object'&&p.wall)||{}),[currentSpaceId]:data}};localStorage.setItem('mil1n-desktop:appearance-v1',JSON.stringify(next));appearance();toast('Обои сохранены')}catch(e){toast(e.message||'Не удалось сохранить обои')}});c.append(upload);
- const reset=button('Вернуть стандартные обои','Убрать собственные обои','btn-secondary');reset.addEventListener('click',()=>{const p=extraPrefs();const wall={...p.wall};delete wall[currentSpaceId];storage.write('appearance-v1',{...p,wall});appearance();toast('Стандартные обои восстановлены')});c.append(reset)
+ // Existing custom image data is retained when a gallery preset is selected.
+ // All edits here update only the appearance fields; never touch shortcut coordinates.
+ const id=currentSpaceId,workspace=activeWorkspace();
+ const c=block(parent,E('Персонализация','Personalization'),E('Выбери свой стиль. Обои и затемнение сохраняются отдельно для каждого пространства; цвет и размеры интерфейса общие.','Make it yours. Wallpaper and dimming are stored per workspace; accent and interface sizing are shared.'));
+ c.classList.add('personalization-card');
+ const preview=node('div','personal-preview');
+ const previewBg=node('div','personal-preview-bg'),mini=node('div','personal-preview-mini');mini.setAttribute('aria-hidden','true');
+ const miniGrid=node('div','personal-preview-icons');for(let i=0;i<9;i++)miniGrid.append(node('i',''));
+ const miniDock=node('div','personal-preview-dock');for(let i=0;i<5;i++)miniDock.append(node('i',''));
+ mini.append(miniGrid,node('div','personal-preview-mark','M.'),miniDock);
+ const caption=node('div','personal-preview-caption'),previewName=node('strong',''),spaceName=node('small','');spaceName.textContent=E('Пространство: ','Workspace: ')+(workspace?.builtin?T(workspace.name):workspace?.name||'');
+ caption.append(previewName,spaceName);preview.append(previewBg,mini,caption);c.append(preview);
+ const actions=node('div','plus-actions personal-preview-actions');
+ const showDesk=button(E('Посмотреть рабочий стол','View desktop'),E('Свернуть настройки для просмотра рабочего стола','Minimize settings to view desktop'),'btn-secondary');
+ showDesk.addEventListener('click',()=>minimize(state));actions.append(showDesk);c.append(actions);
+ const galleryTitle=node('h3','personal-subheading',E('Галерея обоев','Wallpaper gallery'));c.append(galleryTitle);
+ const choices=node('div','wallpapers personal-gallery'),tiles=new Map();
+ for(const [key,ru,en,ruDetail,enDetail] of wallChoices){
+  const btn=button('',E(ru,en),'wall-choice personal-wall-choice');btn.dataset.wall=key;
+  btn.append(node('div','wall-preview '+key),node('b','',E(ru,en)),node('small','',E(ruDetail,enDetail)));
+  btn.addEventListener('click',()=>{
+   if(currentSpaceId!==id)return;
+   const p=extraPrefs(),mode={...appearanceObject(p.wallMode),[id]:'preset'};
+   if(!storeAppearance({...p,wallMode:mode}))return;
+   wallpaper=key;document.body.dataset.wallpaper=key;saveWorkspace();refresh()
+  });
+  tiles.set(key,btn);choices.append(btn)
+ }
+ c.append(choices);
+ const custom=node('div','personal-custom');custom.append(node('h3','personal-subheading',E('Собственное изображение','Custom image')),node('p','muted',E('PNG, JPEG или WebP до 20 МБ. Файл уменьшается и хранится только в этом браузере.','PNG, JPEG or WebP up to 20 MB. The image is resized and stored only in this browser.')));
+ const upload=document.createElement('input');upload.type='file';upload.accept='image/png,image/jpeg,image/webp';upload.setAttribute('aria-label',E('Выбрать собственные обои','Choose custom wallpaper'));
+ upload.addEventListener('change',async()=>{
+  const file=upload.files[0];if(!file)return;
+  try{
+   if(file.size>20*1024*1024||!['image/png','image/jpeg','image/webp'].includes(file.type))throw Error(E('Выбери PNG, JPEG или WebP до 20 МБ','Select a PNG, JPEG or WebP up to 20 MB'));
+   if(storedCustomWall(id)&&!confirm(E('Заменить сохранённое собственное изображение только этого пространства?','Replace the saved custom image for this workspace only?')))return;
+   const img=await createImageBitmap(file);
+   try{
+    const scale=Math.min(1,1600/Math.max(img.width,img.height)),can=document.createElement('canvas');
+    can.width=Math.max(1,Math.round(img.width*scale));can.height=Math.max(1,Math.round(img.height*scale));can.getContext('2d').drawImage(img,0,0,can.width,can.height);
+    const data=can.toDataURL('image/webp',.72);if(!data.startsWith('data:image/webp;')||data.length>1200000)throw Error(E('Изображение слишком большое','Image is too large'));
+    const p=extraPrefs();if(storeAppearance({...p,wall:{...appearanceObject(p.wall),[id]:data},wallMode:{...appearanceObject(p.wallMode),[id]:'custom'}})){toast(E('Обои сохранены','Wallpaper saved'));if(currentSpaceId===id)refresh()}
+   }finally{img.close()}
+  }catch(e){toast(e.message||E('Не удалось сохранить обои','Unable to save wallpaper'))}finally{upload.value=''}
+ });
+ const customActions=node('div','plus-actions'),useCustom=button(E('Показать сохранённое изображение','Use saved custom image'),E('Показать сохранённое изображение','Use saved custom image'),'btn-secondary');
+ useCustom.addEventListener('click',()=>{const p=extraPrefs();if(storedCustomWall(id,p)&&storeAppearance({...p,wallMode:{...appearanceObject(p.wallMode),[id]:'custom'}}))refresh()});
+ const removeCustom=button(E('Удалить собственное изображение','Delete custom image'),E('Удалить собственное изображение этого пространства','Delete custom image for this workspace'),'btn-secondary');
+ removeCustom.addEventListener('click',()=>{if(!storedCustomWall(id)||!confirm(E('Удалить только сохранённое собственное изображение этого пространства?','Delete only the saved custom image in this workspace?')))return;const p=extraPrefs(),wall={...appearanceObject(p.wall)},mode={...appearanceObject(p.wallMode)};delete wall[id];delete mode[id];if(storeAppearance({...p,wall,wallMode:mode}))refresh()});
+ customActions.append(useCustom,removeCustom);custom.append(upload,customActions);c.append(custom);
+ const surface=block(parent,E('Поверхность пространства','Workspace surface'),E('Управляй контрастом обоев и логотипом, не меняя файлы и ярлыки.','Adjust wallpaper contrast and the logo without changing files or shortcuts.'));
+ const shade=node('label','personal-range'),shadeText=node('span','',E('Затемнение обоев','Wallpaper dimming')),shadeValue=node('output','personal-range-value'),range=document.createElement('input');range.type='range';range.min='0';range.max='60';range.step='5';range.setAttribute('aria-label',E('Затемнение обоев','Wallpaper dimming'));
+ shade.append(shadeText,shadeValue,range);surface.append(shade);
+ function setSurface(patch){const p=extraPrefs();return storeAppearance({...p,surface:{...appearanceObject(p.surface),[id]:{...surfacePrefs(id,p),...patch}}})}
+ range.addEventListener('input',()=>{if(setSurface({dim:Number(range.value)}))refresh()});
+ const logoLabel=node('label','plus-toggle'),logo=document.createElement('input');logo.type='checkbox';logoLabel.append(logo,document.createTextNode(E('Показывать логотип MIL1N на обоях','Show MIL1N wallpaper logo')));logo.addEventListener('change',()=>{if(setSurface({mark:logo.checked}))refresh()});surface.append(logoLabel);
+ const resetSpace=button(E('Сброс оформления пространства','Reset workspace appearance'),E('Сбросить только оформление текущего пространства','Reset only this workspace appearance'),'btn-secondary');
+ resetSpace.addEventListener('click',()=>{if(!confirm(E('Вернуть стандартные обои, затемнение и логотип только этого пространства? Сохранённое собственное фото и ярлыки останутся.','Reset the wallpaper, dimming and logo for this workspace only? Saved custom images and shortcuts remain.')))return;const p=extraPrefs(),surfaces={...appearanceObject(p.surface)};delete surfaces[id];if(!storeAppearance({...p,surface:surfaces,wallMode:{...appearanceObject(p.wallMode),[id]:'preset'}}))return;wallpaper=workspaceDefaults.find(x=>x.id===id)?.wallpaper||'aurora';document.body.dataset.wallpaper=wallpaper;saveWorkspace();refresh()});surface.append(resetSpace);
+ const display=block(parent,E('Внешний вид интерфейса','Interface appearance'),E('Общие настройки для всех пространств. Размеры ярлыков меняются только в режиме группировки, ручные позиции остаются неизменными.','Shared by all workspaces. Icon density applies only to grouped shortcuts; manual positions are unchanged.'));
+ const accents=node('div','personal-accent-grid'),accentButtons=new Map();
+ const accentNames={mint:['Мятный','Mint'],blue:['Небесный','Sky'],violet:['Сиреневый','Lilac'],gold:['Золотой','Gold'],rose:['Розовый','Rose']};
+ for(const [k,v] of Object.entries(accentColors)){const name=E(...accentNames[k]),b=button('',name,'personal-accent');const dot=node('i','');dot.style.backgroundColor=v;b.append(dot,node('small','',name));b.addEventListener('click',()=>{if(storeAppearance({...extraPrefs(),accent:k}))refresh()});accentButtons.set(k,b);accents.append(b)}display.append(accents);
+ function optionRow(label,options,change){
+  const row=node('div','personal-option-row');row.append(node('span','',label));const controls=node('div','plus-actions'),buttons=new Map();
+  for(const [value,name] of options){const btn=button(name,name,'btn-secondary');btn.addEventListener('click',()=>change(value));buttons.set(value,btn);controls.append(btn)}
+  row.append(controls);display.append(row);return buttons
+ }
+ function setDisplay(patch){const p=extraPrefs();if(storeAppearance({...p,display:{...displayPrefs(p),...patch}}))refresh()}
+ const density=optionRow(E('Плотность ярлыков','Icon density'),[['compact',E('Компактно','Compact')],['normal',E('Обычно','Normal')],['large',E('Крупно','Large')]],value=>setDisplay({density:value}));
+ const dock=optionRow(E('Размер Dock','Dock size'),[['normal',E('Стандартный','Standard')],['compact',E('Компактный','Compact')]],value=>setDisplay({dock:value}));
+ function toggle(label,change){const l=node('label','plus-toggle'),ck=document.createElement('input');ck.type='checkbox';l.append(ck,document.createTextNode(label));ck.addEventListener('change',()=>change(ck.checked));display.append(l);return ck}
+ const motion=toggle(E('Анимации интерфейса','Interface animations'),value=>{if(storeAppearance({...extraPrefs(),motion:value}))refresh()});
+ const effects=toggle(E('Эффекты прозрачности и размытия','Transparency and blur effects'),value=>setDisplay({effects:value}));
+ const resetDisplay=button(E('Сброс общих настроек оформления','Reset shared appearance settings'),E('Сбросить только акцент, анимации, размеры и эффекты','Reset only accent, motion, sizing and effects'),'btn-secondary');
+ resetDisplay.addEventListener('click',()=>{if(!confirm(E('Сбросить только общие настройки оформления? Обои, ярлыки и данные приложений останутся.','Reset only shared appearance settings? Wallpapers, shortcuts and app data remain.')))return;if(storeAppearance({...extraPrefs(),accent:'mint',motion:true,display:{density:'normal',dock:'normal',effects:true}}))refresh()});display.append(resetDisplay);
+ function refresh(){
+  const p=extraPrefs(),image=visibleCustomWall(id,p),saved=storedCustomWall(id,p),surf=surfacePrefs(id,p),d=displayPrefs(p),selected=wallChoices.find(x=>x[0]===wallpaper)||wallChoices[0];
+  previewBg.className='personal-preview-bg wall-preview '+selected[0];previewBg.style.backgroundImage=image?'url("'+image+'")':'';
+  preview.style.setProperty('--preview-dim',String(surf.dim/100));preview.classList.toggle('personal-preview-no-mark',!surf.mark);
+  previewName.textContent=image?E('Собственное изображение','Custom image'):E(selected[1],selected[2]);
+  for(const [k,b] of tiles)b.setAttribute('aria-pressed',String(!image&&k===wallpaper));
+  useCustom.hidden=!saved||!!image;removeCustom.hidden=!saved;
+  shadeValue.textContent=surf.dim+'%';range.value=String(surf.dim);logo.checked=surf.mark;
+  for(const [key,button] of accentButtons)button.setAttribute('aria-pressed',String((p.accent||'mint')===key));
+  for(const [key,button] of density)button.setAttribute('aria-pressed',String(d.density===key));
+  for(const [key,button] of dock)button.setAttribute('aria-pressed',String(d.dock===key));
+  motion.checked=p.motion!==false;effects.checked=d.effects
+ }
+ refresh()
 }
 function localTasks(){const d=readLocal('todo.v4.local',{});return Array.isArray(d?.tasks)?d.tasks.filter(t=>t&&typeof t.title==='string'):[]}
 function initPlus(){
@@ -70,7 +192,7 @@ async function validateBackup(key,v){
  }
  if(key==='mil1n-desktop:app-scale-v1'){if(!obj(v))throw Error('Неверный масштаб приложений');return cleanScalePrefs(v)}
  if(key==='mil1n-desktop:profile'){if(!obj(v)||!str(v.name)||v.name.length>32)throw Error('Неверный профиль');return{name:v.name}}
- if(key==='mil1n-desktop:appearance-v1'){if(!obj(v)||!Object.hasOwn(accentColors,v.accent)||typeof v.motion!=='boolean')throw Error('Неверное оформление');const wall=Object.fromEntries(Object.entries(obj(v.wall)?v.wall:{}).filter(([k,s])=>/^[a-z0-9-]{1,60}$/.test(k)&&str(s)&&s.length<=1200000&&/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(s)).slice(0,10));return{accent:v.accent,motion:v.motion,wall}}
+ if(key==='mil1n-desktop:appearance-v1'){if(!obj(v)||!Object.hasOwn(accentColors,v.accent)||typeof v.motion!=='boolean')throw Error('Неверное оформление');const wall=Object.fromEntries(Object.entries(obj(v.wall)?v.wall:{}).filter(([k,s])=>/^[a-z0-9-]{1,60}$/.test(k)&&str(s)&&s.length<=1200000&&/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(s)).slice(0,10));const wallMode=Object.fromEntries(Object.entries(appearanceObject(v.wallMode)).filter(([k,s])=>/^[a-z0-9-]{1,60}$/.test(k)&&['preset','custom'].includes(s)).slice(0,10));const surface=Object.fromEntries(Object.keys(appearanceObject(v.surface)).filter(k=>/^[a-z0-9-]{1,60}$/.test(k)).slice(0,10).map(k=>[k,surfacePrefs(k,v)]));return{accent:v.accent,motion:v.motion,wall,wallMode,surface,display:displayPrefs(v)}}
  if(key==='mil1n-desktop:launches'){if(!obj(v))throw Error('Неверные запуски');return Object.fromEntries(Object.entries(v).filter(([k,n])=>safeName(k)&&count(n)))}
  if(key==='mil1n-desktop:studio-v1'){if(!obj(v)||!Object.keys(studioDefaults).every(k=>str(v[k])&&v[k].length<=300000)||!['web','md','json'].includes(v.mode))throw Error('Неверный документ Studio');return Object.fromEntries(Object.keys(studioDefaults).map(k=>[k,v[k]]))}
  if(key==='mil1n-hub:favs'||key==='mil1n-os:recent'){if(!names(v))throw Error('Неверные избранные');return v}

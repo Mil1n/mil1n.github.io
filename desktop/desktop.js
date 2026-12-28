@@ -26,7 +26,7 @@ const sys=[
  {repo:'@drive',title:'MIL1N Drive',category:'Система',description:'Локальные файлы и папки · текстовый редактор',system:'drive',glyph:'DR'},
 ];
 let apps=[],map=new Map(sys.map(p=>[p.repo,p])),win=new Map(),seq=0,active=null,positions=storage.read('positions',{}),geometries=storage.read('windows',{}),pins=storage.read('pins',['Calculator','To-Do','Weather-Pulse','Chat-Bot','Snake-Game','Chess']),launches=storage.read('launches',{}),profile=storage.read('profile',{name:'Mil1n'}),wallpaper=storage.read('wallpaper','aurora'),selectedLibrary=0,libraryRows=[],toastTimer,statsRendering=false;
-const validWall=['aurora','violet','ember','mono'];if(!validWall.includes(wallpaper))wallpaper='aurora';
+const validWall=['aurora','violet','ember','mono','cosmic','alpine','neon','ocean','dunes','moon','grid','ink'];if(!validWall.includes(wallpaper))wallpaper='aurora';
 document.body.dataset.wallpaper=wallpaper;
 function toast(message){$('toast').textContent=T(message);$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true},2300)}
 function icon(p,small=false){
@@ -159,6 +159,7 @@ function setupEmbedded(state){
   retryTimer=setTimeout(()=>{retryTimer=0;if(!connected()||everReady||!knownFailure||phase!=='failed'||!navigator.onLine)return;autoRetries++;start()},350);
  }
  function failure(confirmed){
+  if(confirmed&&attempt&&!attempt.healthCounted){attempt.healthCounted=true;healthBump('resourceError')}
   cancelChecks();knownFailure=confirmed&&!everReady;show(knownFailure?'failed':'unavailable');maybeRetry();
  }
  function ready(frame){
@@ -260,17 +261,17 @@ function renderSystem(state){const parent=state.panel;const kind=state.p.system;
  if(kind==='drive'){showDrive(state);return}
  if(kind==='settings'){
   panelHeading(parent,'Настройки рабочего стола','Обои, ярлыки и параметры сохраняются только в текущем браузере.');
-  const c=block(parent,'Обои','Выбери атмосферу рабочего пространства.');const choices=node('div','wallpapers');for(const [key,label] of [['aurora','Аврора'],['violet','Сумерки'],['ember','Закат'],['mono','Графит']]){const btn=node('button','wall-choice');btn.type='button';btn.setAttribute('aria-pressed',String(wallpaper===key));btn.append(node('div','wall-preview '+key),node('b','',label));btn.addEventListener('click',()=>{wallpaper=key;saveWorkspace();document.body.dataset.wallpaper=key;const perf=extraPrefs();if(perf.wall?.[currentSpaceId]){delete perf.wall[currentSpaceId];storage.write('appearance-v1',perf);appearance()}renderSystem(state)});choices.append(btn)}c.append(choices);
+  appearancePanel(parent,state);
   const layout=block(parent,E('Порядок ярлыков','Shortcut layout'),E('Группы собирают игры слева сверху, инструменты под ними; система и другие приложения отдельно, виджеты справа. Ручная раскладка хранится независимо.','Groups place games in the upper left, utilities below, system and other apps separately, and widgets on the right. Manual positions are kept independently.'));
   const arrangement=node('div','plus-actions');
   for(const [mode,label] of [['grouped',E('По категориям','Grouped')],['manual',E('Ручной режим','Manual')]]){
    const b=button(label,label,'btn-secondary');b.setAttribute('aria-pressed',String(desktopLayout===mode));b.onclick=()=>{desktopLayout=mode;saveWorkspace();renderIcons();renderSystem(state)};arrangement.append(b)
   }
   const reset=button(E('Сброс ручных позиций','Reset manual positions'),E('Сбросить только ручное расположение ярлыков','Reset only manual shortcut positions'),'btn-secondary');
-  reset.addEventListener('click',()=>{positions={};saveWorkspace();renderIcons();toast(E('Ручные позиции сброшены','Manual positions reset'))});arrangement.append(reset);layout.append(arrangement);
+  reset.addEventListener('click',()=>{if(!confirm(E('Сбросить только ручные позиции ярлыков текущего пространства?','Reset only the manual shortcut positions in this workspace?')))return;positions={};saveWorkspace();renderIcons();toast(E('Ручные позиции сброшены','Manual positions reset'))});arrangement.append(reset);layout.append(arrangement);
   const zoom=block(parent,E('Масштаб приложений','App zoom'),E('Авто: 85% на компьютере, 100% на маленьком экране. Масштаб отдельного приложения можно изменить в заголовке окна.','Auto: 85% on desktop, 100% on smaller screens. Individual overrides are available in each app titlebar.'));
   zoom.append(scalePicker(E('Общий масштаб приложений','Global app zoom'),scalePrefs().global,v=>setScale(v)));
-  const pinned=block(parent,'Dock','Закрепляй и открепляй приложения звёздочкой в библиотеке.');const library=button('Открыть библиотеку','Открыть библиотеку приложений','btn-secondary');library.addEventListener('click',showLibrary);pinned.append(library);appearancePanel(parent,state);
+  const pinned=block(parent,'Dock','Закрепляй и открепляй приложения звёздочкой в библиотеке.');const library=button('Открыть библиотеку','Открыть библиотеку приложений','btn-secondary');library.addEventListener('click',showLibrary);pinned.append(library);
  }else if(kind==='id'){
   panelHeading(parent,'MIL1N ID','Профиль рабочего стола. Сейчас доступен локальный режим; серверная синхронизация не настроена.');
   const c=block(parent,'Локальное имя','Это имя сохраняется на этом устройстве. Пароль не нужен и не запрашивается.');const form=node('form','profile-form');const input=document.createElement('input');input.type='text';input.maxLength=32;input.required=true;input.placeholder=T('Имя профиля');input.setAttribute('aria-label',T('Имя профиля'));input.value=profile.name||'Mil1n';const submit=node('button','btn-primary','Сохранить');submit.type='submit';form.append(input,submit);form.addEventListener('submit',e=>{e.preventDefault();profile={name:input.value.trim().slice(0,32)||'Mil1n'};storage.write('profile',profile);profileBadge();toast('Локальный профиль сохранён')});c.append(form);
@@ -314,3 +315,20 @@ import('/app-sdk/bridge.mjs').then(({installBridge})=>installBridge({
   return null
  },targetFor:id=>map.get(id),openTarget:p=>{open(p);return win.has(p.repo)&&!win.get(p.repo).minimized}
 })).catch(()=>{});
+
+// Current session, aggregate diagnostics only. No raw errors, URLs, stack traces,
+// user data or persistence. Only the known Health Center frame can ask for counts.
+const healthCounts={windowError:0,unhandledRejection:0,resourceError:0};
+function healthBump(key){healthCounts[key]=Math.min(999999,healthCounts[key]+1)}
+window.addEventListener('error',event=>healthBump(event.target===window?'windowError':'resourceError'),true);
+window.addEventListener('unhandledrejection',()=>healthBump('unhandledRejection'));
+window.addEventListener('message',event=>{
+ if(event.origin!==location.origin||!event.source||event.data?.type!=='mil1n-health-errors-request-v1'||Object.keys(event.data).length!==1)return;
+ const s=win.get('MIL1N-Health-Center');
+ if(!s?.el?.isConnected||s.spaceId!==currentSpaceId||s.minimized||s.iframe?.contentWindow!==event.source)return;
+ try{
+  const path=s.iframe.contentWindow.location.pathname;
+  if(path!=='/apps/health-center/'&&path!=='/apps/health-center/index.html')return;
+  event.source.postMessage({type:'mil1n-health-errors-v1',counts:{...healthCounts}},location.origin);
+ }catch{}
+});

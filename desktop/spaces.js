@@ -85,7 +85,7 @@ function showSpaces(){
 function renderSpaceList(){
  $('spaces-list').replaceChildren(...workspaceList.map(a=>{
   const r=node('div','space-card'+(a.id===currentSpaceId?' current':''));
-  const preview=node('div','space-preview '+a.wallpaper);preview.append(node('span','space-mini-mark','M.'),node('span','space-mini-dock','•••'));
+  const preview=node('div','space-preview '+a.wallpaper);const image=visibleCustomWall(a.id);if(image)preview.style.backgroundImage='url("'+image+'")';preview.append(node('span','space-mini-mark','M.'),node('span','space-mini-dock','•••'));
   const body=node('div','space-card-body');body.append(rawNode('b','',a.builtin?T(a.name):a.name),node('small','',a.label),node('span','space-details',(a.shortcuts===null?knownAppIds().length:a.shortcuts.length)+' ярлыков · '+(runtimeSpaces.get(a.id)?.size??a.sessions.length)+' окон'));
   const action=button(a.id===currentSpaceId?'Текущее':'Открыть','Открыть пространство '+a.name,'btn-secondary');action.addEventListener('click',()=>switchSpace(a.id));r.append(preview,body,action);
   if(!a.builtin&&a.id!==currentSpaceId){const remove=button('Удалить','Удалить пространство '+a.name,'btn-secondary danger-space');remove.addEventListener('click',()=>{if([...runtimeSpaces.get(a.id)?.values()||[]].some(s=>s.driveCanClose&&!s.driveCanClose()))return;if(!confirm('Удалить пространство «'+a.name+'»? Его окна закроются, ярлыки и обои будут удалены; данные приложений останутся.'))return;for(const s of runtimeSpaces.get(a.id)?.values()||[])s.el.remove();runtimeSpaces.delete(a.id);workspaceList=workspaceList.filter(x=>x.id!==a.id);saveWorkspace();renderSpaceList();toast('Пространство удалено')});r.append(remove)}

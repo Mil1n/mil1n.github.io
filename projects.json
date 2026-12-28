@@ -11,6 +11,39 @@
     "sourceRepo": "mil1n.github.io"
   },
   {
+    "repo": "MIL1N-Sheets",
+    "title": "MIL1N Sheets",
+    "category": "Продуктивность",
+    "slug": "sheets",
+    "description": "Локальные таблицы, формулы, диаграммы и импорт/экспорт табличных файлов.",
+    "kind": "local",
+    "logo": "apps/sheets/icon.svg",
+    "distribution": "browser-only",
+    "sourceRepo": "mil1n.github.io"
+  },
+  {
+    "repo": "MIL1N-Health-Center",
+    "title": "MIL1N Health Center",
+    "category": "Инструменты",
+    "slug": "health-center",
+    "description": "Диагностика загрузки приложений, версий и офлайн-кэша без личных данных.",
+    "kind": "local",
+    "logo": "apps/health-center/icon.svg",
+    "distribution": "browser-only",
+    "sourceRepo": "mil1n.github.io"
+  },
+  {
+    "repo": "MIL1N-Lab",
+    "title": "MIL1N Lab",
+    "category": "AI и разработка",
+    "slug": "lab",
+    "description": "Локальная лаборатория мини-приложений, безопасный предпросмотр и тестирование API.",
+    "kind": "local",
+    "logo": "apps/lab/icon.svg",
+    "distribution": "browser-only",
+    "sourceRepo": "mil1n.github.io"
+  },
+  {
     "repo": "MIL1N-Flow",
     "title": "MIL1N Flow",
     "category": "Продуктивность",
