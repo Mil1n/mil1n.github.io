@@ -1,0 +1,27 @@
+/* Scoped neutral habits view; uses Body Studio palette. */
+.body-habits{display:grid;gap:14px;min-width:0;color:var(--ink,#172f39);overflow-wrap:anywhere}
+.body-habits h2,.body-habits h3,.body-habits p{margin:0}
+.body-habits h2{font-size:clamp(23px,3vw,34px);line-height:1.15;letter-spacing:-.03em}
+.body-habits h3{font-size:17px}
+.body-habits .habit-muted{color:var(--muted,#60737e);font-size:13px;line-height:1.5}
+.body-habits .habit-card,.body-habits .habit-period{display:grid;gap:10px;min-width:0;border:1px solid var(--line,#e0e9ea);border-radius:14px;background:var(--card,#fff);padding:clamp(11px,2.5vw,17px)}
+.body-habits .habit-period{background:var(--soft,#eff4f5);gap:5px;font-size:13px}
+.body-habits .habit-period strong{font-size:14px}
+.body-habits .habit-list{display:grid;gap:10px;min-width:0}
+.body-habits .habit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;align-items:end;min-width:0}
+.body-habits .habit-top,.body-habits .habit-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
+.body-habits .habit-top{justify-content:space-between}
+.body-habits label{display:grid;gap:5px;font-size:13px;font-weight:650;min-width:0}
+.body-habits input,.body-habits button{font:inherit;color:inherit;background:var(--soft,#eff4f5);border:1px solid var(--border,#d6e1e3);padding:9px 11px;min-height:42px;border-radius:10px;min-width:0;max-width:100%}
+.body-habits input{width:100%;font-size:14px}
+.body-habits .habit-button{font-size:13px;font-weight:700;cursor:pointer}
+.body-habits button.habit-primary{background:var(--button,#008b7b);color:white;border-color:transparent;width:max-content;max-width:100%}
+.body-habits button[aria-pressed=true]{background:var(--mint,#e3f7f2);border-color:var(--accent,#047e72);color:var(--accent,#047e72);font-weight:800}
+.body-habits .habit-remove{color:var(--danger,#bb3d44)}
+.body-habits button:not(:disabled):hover{filter:brightness(.97)}
+.body-habits button:disabled{opacity:.5;cursor:default}
+.body-habits :is(input,button):focus-visible{outline:2px solid var(--accent,#047e72);outline-offset:2px}
+.body-habits .habit-feedback{font-size:13px;padding:8px 11px;border-radius:9px;color:var(--ink,#172f39);background:var(--soft,#eff4f5)}
+.body-habits .habit-feedback:empty,.body-habits .habit-statuses:empty{display:none}
+.body-habits .habit-error{color:var(--danger,#bb3d44)}
+@media(max-width:440px){.body-habits .habit-grid{grid-template-columns:1fr}.body-habits .habit-statuses>*{flex:1 1 90px}.body-habits .habit-actions>label{flex:1 1 160px}}

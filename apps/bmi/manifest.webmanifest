@@ -1,7 +1,7 @@
 {
   "name": "BMI Calculator",
   "short_name": "BMI",
-  "description": "Индекс массы тела и история измерений",
+  "description": "Индекс массы тела, Body Studio, история измерений и локальные отчёты",
   "lang": "ru",
   "start_url": "./",
   "scope": "./",

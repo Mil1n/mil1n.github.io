@@ -54,7 +54,7 @@
     "title": "BMI Calculator",
     "category": "Инструменты",
     "slug": "bmi",
-    "description": "Расчёт индекса массы тела и история измерений.",
+    "description": "Body Studio: ИМТ, дневник измерений, тренды, привычки и PDF-отчёты.",
     "kind": "web",
     "logo": "apps/bmi/assets/logo.svg",
     "branch": "master"

@@ -333,3 +333,12 @@ dialog::backdrop { background: #0d243768; }
 }
 
 #journal-form{display:grid;gap:12px;margin:12px 0}#journal-list article{padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}#journal-list strong{cursor:pointer}#journal-list p{white-space:pre-wrap}#journal-form textarea{width:100%;font:inherit}
+
+.studio-launch {display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 20px;margin:0 0 20px;background:linear-gradient(110deg,var(--mint),var(--card));border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);color:var(--ink);}
+.studio-launch > span {display:grid;gap:3px;min-width:0;}
+.studio-launch small {font-size:11px;letter-spacing:.13em;font-weight:800;color:var(--accent);}
+.studio-launch strong {font-size:18px;font-weight:800;}
+.studio-launch span span {color:var(--muted);font-size:13px;}
+.studio-launch b {font-size:24px;color:var(--accent);}
+.studio-launch:hover {border-color:var(--accent);}
+@media(max-width:620px){.studio-launch {padding:12px 14px;margin-bottom:14px;}.studio-launch strong{font-size:15px;}}

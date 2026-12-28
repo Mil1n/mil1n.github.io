@@ -1,7 +1,13 @@
 // Scope cache names so separate project sites on the same origin do not interfere.
 const PREFIX = 'bmi:' + self.registration.scope + ':';
-const CACHE = PREFIX + 'v3';
+const CACHE = PREFIX + 'v4';
 const ASSETS = [
+  './studio.html', './src/studio-shell.mjs', './src/studio-shell.css', './src/studio-store.mjs',
+  './src/studio-measure.mjs', './src/studio-measure.css',
+  './src/studio-analytics.mjs', './src/studio-analytics.css',
+  './src/studio-habits.mjs', './src/studio-habits.css',
+  './src/studio-report.mjs', './src/studio-report.css',
+  './src/studio-backup.mjs', './src/studio-backup.css',
   './', './index.html', './manifest.webmanifest',
   './assets/logo.svg', './assets/icons.svg', './assets/trail.svg',
   './assets/icon-192.png', './assets/icon-512.png', './assets/manrope.ttf',

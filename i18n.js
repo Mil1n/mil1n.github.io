@@ -483,7 +483,7 @@ const UI_EN={
   "Privacy Studio: пароли, токены, псевдонимы, аудит, хэши файлов и академия безопасности.": "Privacy Studio: passwords, tokens, aliases, audit, file hashes and safety academy.",
   "Time Studio: таймеры, Pomodoro, график смен, план дня, бюджеты времени, дедлайны и отчёты.": "Time Studio: timers, Pomodoro, work log, day planner, time budgets, deadlines and reports.",
   "Intelligence: прогноз, архив погоды, поездки, ансамбль моделей, личные предупреждения и качество воздуха.": "Intelligence: forecast, weather archive, trips, model ensemble, personal alerts and air quality.",
-  "Расчёт индекса массы тела и история измерений.": "Body mass index calculation and measurement history.",
+  "Body Studio: ИМТ, дневник измерений, тренды, привычки и PDF-отчёты.": "Body Studio: BMI, measurement diary, trends, habits and PDF reports.",
   "Задачи, календарь и фокус. Синхронизация требует сервер.": "Tasks, calendar and focus. Sync requires a server.",
   "Трекер привычек, целей и ежедневных отметок; данные локально.": "Habit and goal tracker with daily check-ins; local data.",
   "Заметки, Markdown и аккаунты. Нужен backend.": "Notes, Markdown and accounts. Backend required.",

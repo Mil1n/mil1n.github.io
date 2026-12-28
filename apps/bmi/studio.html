@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#079888">
+  <meta name="description" content="MIL1N Body Studio — локальный дневник измерений, привычек и самочувствия.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>MIL1N Body Studio 3.0</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="src/styles.css">
+  <link rel="stylesheet" href="src/studio-shell.css">
+  <link rel="stylesheet" href="src/studio-measure.css">
+  <link rel="stylesheet" href="src/studio-analytics.css">
+  <link rel="stylesheet" href="src/studio-habits.css">
+  <link rel="stylesheet" href="src/studio-report.css">
+  <link rel="stylesheet" href="src/studio-backup.css">
+  <script type="module" src="src/studio-shell.mjs"></script>
+</head>
+<body class="body-studio-page">
+  <header>
+    <div class="studio-top">
+      <a class="studio-brand" href="./index.html"><img src="assets/logo.svg" width="38" height="38" alt="">Body Studio <small>3.0</small></a>
+      <div class="studio-controls">
+        <label><span class="sr-only" data-bs="language">Язык</span><select id="studio-lang" aria-label="Язык"><option value="ru">RU</option><option value="en">EN</option></select></label>
+        <label><span class="sr-only" data-bs="units">Единицы</span><select id="studio-units" aria-label="Единицы"><option value="metric">kg · cm</option><option value="imperial">lb · in</option></select></label>
+        <label><span class="sr-only" data-bs="theme">Тема</span><select id="studio-theme" aria-label="Тема"><option value="system" data-bs="system">Системная</option><option value="light" data-bs="light">Светлая</option><option value="dark" data-bs="dark">Тёмная</option></select></label>
+      </div>
+    </div>
+  </header>
+  <main class="studio-main">
+    <section class="studio-hero">
+      <div>
+        <p class="studio-kicker">MIL1N / BODY STUDIO</p>
+        <h1 data-bs="title">Записывай. Наблюдай. Заботься о себе.</h1>
+        <p data-bs="desc">Личный дневник измерений и повседневных привычек. Без диагнозов, оценок внешности и навязанных целей.</p>
+      </div>
+      <span class="studio-local" data-bs="local">● Локальная обработка</span>
+      <a href="./index.html" class="studio-back" data-bs="back">← Калькулятор ИМТ</a>
+    </section>
+    <section class="studio-privacy" aria-labelledby="studio-privacy-title">
+      <div><h2 id="studio-privacy-title" data-bs="private">Приватность и данные</h2><p data-bs="storageNote">По умолчанию новые данные живут только в открытой вкладке. Можно явно включить незашифрованное хранение в этом браузере. На общем сайте другие приложения того же origin могут иметь доступ к хранилищу. Для реальных личных данных предпочтительна доверенная локальная копия.</p></div>
+      <div class="studio-privacy-actions">
+        <button id="studio-persist" type="button" class="studio-button" aria-pressed="false" data-bs="persist">Сохранять на устройстве</button>
+        <button id="studio-legacy" type="button" class="studio-button" data-bs="legacy">Подключить старые измерения и дневник</button>
+        <button id="studio-reset" type="button" class="studio-button" data-bs="reset">Очистить только Studio</button>
+      </div>
+      <p id="studio-data-status" role="status" aria-live="polite"></p>
+      <p id="studio-storage-mode" class="studio-storage-mode"></p>
+    </section>
+    <noscript>Для Body Studio включите JavaScript. Enable JavaScript.</noscript>
+    <div class="studio-tabs" role="tablist" aria-label="Body Studio">
+      <button id="studio-tab-measure" type="button" role="tab" aria-selected="true" aria-controls="studio-measure"><span aria-hidden="true">📏</span><span data-bs="measure">Измерения</span></button>
+      <button id="studio-tab-analytics" type="button" role="tab" aria-selected="false" aria-controls="studio-analytics" tabindex="-1"><span aria-hidden="true">📈</span><span data-bs="analytics">Тренды</span></button>
+      <button id="studio-tab-habits" type="button" role="tab" aria-selected="false" aria-controls="studio-habits" tabindex="-1"><span aria-hidden="true">✓</span><span data-bs="habits">Привычки</span></button>
+      <button id="studio-tab-report" type="button" role="tab" aria-selected="false" aria-controls="studio-report" tabindex="-1"><span aria-hidden="true">📋</span><span data-bs="report">PDF</span></button>
+      <button id="studio-tab-backup" type="button" role="tab" aria-selected="false" aria-controls="studio-backup" tabindex="-1"><span aria-hidden="true">🔐</span><span data-bs="backup">Архив</span></button>
+    </div>
+    <section class="studio-card">
+      <div id="studio-measure" role="tabpanel" aria-labelledby="studio-tab-measure"></div>
+      <div id="studio-analytics" role="tabpanel" aria-labelledby="studio-tab-analytics" hidden></div>
+      <div id="studio-habits" role="tabpanel" aria-labelledby="studio-tab-habits" hidden></div>
+      <div id="studio-report" role="tabpanel" aria-labelledby="studio-tab-report" hidden></div>
+      <div id="studio-backup" role="tabpanel" aria-labelledby="studio-tab-backup" hidden></div>
+    </section>
+    <p class="studio-footer" data-bs="footer">Данные не отправляются на сервер. Статистика описывает только введённые записи, а не здоровье или диагноз. Смена языка и единиц закрывает незавершённые формы.</p>
+    <p id="studio-offline" role="status" class="studio-footer"></p>
+  </main>
+</body>
+</html>

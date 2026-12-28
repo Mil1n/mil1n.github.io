@@ -2,6 +2,7 @@ const translations = {
   ru: {
     calculator: 'Калькулятор', history: 'История', about: 'Об ИМТ', language: 'Язык',
     theme: 'Тема', system: 'Как в системе', light: 'Светлая тема', dark: 'Тёмная тема',
+    studioTitle: 'Личный дневник измерений', studioIntro: 'Измерения, привычки, тренды и приватный архив.',
     title: 'Калькулятор ИМТ', subtitle: 'Рассчитайте индекс массы тела и следите за его изменениями.',
     data: 'Ваши данные', reset: 'Сбросить', units: 'Единицы измерения',
     metric: 'Метрическая (см, кг)', imperial: 'США (ft, lb)',
@@ -40,6 +41,7 @@ const translations = {
   en: {
     calculator: 'Calculator', history: 'History', about: 'About BMI', language: 'Language',
     theme: 'Theme', system: 'Use system theme', light: 'Light theme', dark: 'Dark theme',
+    studioTitle: 'Personal measurement diary', studioIntro: 'Measurements, habits, trends and private archive.',
     title: 'BMI calculator', subtitle: 'Calculate your body mass index and track changes over time.',
     data: 'Your details', reset: 'Reset', units: 'Measurement units',
     metric: 'Metric (cm, kg)', imperial: 'US (ft, lb)',
