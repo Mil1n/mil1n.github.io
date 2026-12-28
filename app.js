@@ -20,20 +20,20 @@ function card(p){
  const top=node('div','cardtop');const art=node('div','app-icon');
  if(p.logo){let img=document.createElement('img');img.src=p.logo;img.alt='';img.loading='lazy';img.addEventListener('error',()=>{art.replaceChildren(svg(p.category))},{once:true});art.append(img)}else art.append(svg(p.category));
  top.append(art,node('span','badge '+p.kind,kindLabel[p.kind]||kindLabel.source));el.append(top,node('h3','',p.title),node('p','',p.description));
- const meta=node('div','meta');meta.append(node('span','',p.category),node('span','','·'),node('span','',releases[p.repo]?.version||p.repo));el.append(meta);
+ const meta=node('div','meta');meta.append(node('span','',p.category),node('span','','·'),node('span','',releases[p.repo]?.version||p.sourceRepo||p.repo));el.append(meta);
  const actions=node('div','card-actions');
  if(p.slug)actions.append(anchor('Запустить ↗','apps/'+encodeURIComponent(p.slug)+'/', 'primary',true));
  else if(releases[p.repo])actions.append(anchor('Скачать ↗',releases[p.repo].url,'primary',true));
- else if(p.kind==='server')actions.append(anchor('Инструкция ↗',repoUrl(p.repo)+'#readme','secondary',true));
- else if(p.kind==='download')actions.append(anchor('Установка ↗',repoUrl(p.repo)+'#readme','secondary',true));
- if(p.distribution!=='browser-only'){const source=anchor('GitHub ↗',repoUrl(p.repo),'secondary',true);actions.append(source);}
+ else if(p.kind==='server')actions.append(anchor('Инструкция ↗',repoUrl(p.sourceRepo||p.repo)+'#readme','secondary',true));
+ else if(p.kind==='download')actions.append(anchor('Установка ↗',repoUrl(p.sourceRepo||p.repo)+'#readme','secondary',true));
+ if(p.distribution!=='browser-only'){const source=anchor('GitHub ↗',repoUrl(p.sourceRepo||p.repo),'secondary',true);actions.append(source);}
  const fav=node('button','iconbtn'+(favs.has(p.repo)?' favorited':''),favs.has(p.repo)?'★':'☆');fav.type='button';fav.title=T('Избранное');fav.setAttribute('aria-label',T((favs.has(p.repo)?'Убрать из избранного: ':'В избранное: ')+p.title));fav.setAttribute('aria-pressed',String(favs.has(p.repo)));
  fav.addEventListener('click',()=>{if(favs.has(p.repo))favs.delete(p.repo);else favs.add(p.repo);storage.write('mil1n-hub:favs',[...favs]);render()});actions.append(fav);el.append(actions);return el
 }
 function filters(){const groups=['Все','В браузере',...new Set(projects.map(p=>p.category))];if(!groups.includes(cat))cat='Все';$('filters').replaceChildren(...groups.map(c=>{const btn=node('button','filter',c);btn.type='button';btn.setAttribute('aria-pressed',String(cat===c));btn.addEventListener('click',()=>{cat=c;render()});return btn}))}
 function render(){
  filters();const query=$('search').value.toLowerCase().trim();
- let list=projects.filter(p=>(cat==='Все'||(cat==='В браузере'&&p.slug)||p.category===cat)&&(!onlyFav||favs.has(p.repo))&&(!query||[p.title,p.repo,p.description,p.category,T(p.description),T(p.category)].some(s=>s.toLowerCase().includes(query))));
+ let list=projects.filter(p=>(cat==='Все'||(cat==='В браузере'&&p.slug)||p.category===cat)&&(!onlyFav||favs.has(p.repo))&&(!query||[p.title,p.sourceRepo||p.repo,p.repo,p.description,p.category,T(p.description),T(p.category)].some(s=>s.toLowerCase().includes(query))));
  if($('sort').value==='az')list.sort((a,b)=>a.title.localeCompare(b.title,locale));if($('sort').value==='new')list.sort((a,b)=>(updated.get(b.repo)||'').localeCompare(updated.get(a.repo)||''));
  $('cards').replaceChildren(...list.map(card));$('empty').hidden=list.length>0;
  $('results').textContent=T('Показано '+list.length+' из '+projects.length);

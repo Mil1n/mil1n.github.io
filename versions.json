@@ -159,7 +159,7 @@
       "packageVersion": "1.0.0"
     },
     {
-      "repo": "my-project",
+      "repo": "Dev-Center",
       "slug": "project-board",
       "title": "MIL1N Dev Center",
       "branch": "master",
@@ -207,8 +207,8 @@
     "MAISON-ROYALE": "43aac0ffc22b4de00a26cf8ddee2b719a8842da1",
     "Chat-Bot": "b18d809719876fdbe732aeda20c5891655ec0d8d",
     "Chat-Bot-Hacker": "90f62f6576882625814c17f6fc90859bad0e4a76",
-    "my-project": "f825da16bd5e25de9a2419d23a02f4a6ef75369a",
     "captcha": "146853233436f461d7fec3b53f8049e9efc57a56",
-    "Echo-Arena-Survival": "40581cd38c18f057d45d873f9f2b2db59c28d14c"
+    "Echo-Arena-Survival": "40581cd38c18f057d45d873f9f2b2db59c28d14c",
+    "Dev-Center": "f825da16bd5e25de9a2419d23a02f4a6ef75369a"
   }
 }

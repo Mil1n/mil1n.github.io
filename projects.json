@@ -301,7 +301,8 @@
     "repositoryId": 1233403685,
     "repoAliases": [
       "Dev-Center"
-    ]
+    ],
+    "sourceRepo": "Dev-Center"
   },
   {
     "repo": "captcha",
