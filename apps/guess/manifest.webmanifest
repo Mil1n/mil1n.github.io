@@ -1,7 +1,7 @@
 {
-  "name": "Guess The Number — Угадай число",
+  "name": "Guess The Number — Number Quest",
   "short_name": "Угадай число",
-  "description": "Угадай число по подсказкам, сыграй с другом или испытай робота.",
+  "description": "Кампания, сейфы, турниры, вызовы и классическая игра.",
   "lang": "ru",
   "id": "./",
   "start_url": "./",

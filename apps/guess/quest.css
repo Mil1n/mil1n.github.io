@@ -1,0 +1,78 @@
+/* Theme-aware Number Quest expansion, scoped to the new surfaces. */
+.quest-entry { padding:18px 20px; border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line)); background:linear-gradient(135deg,var(--tint),var(--panel)); overflow:hidden }
+.quest-entry .row {justify-content:space-between}
+.quest-entry .row span {color:var(--accent);font-size:24px}
+.quest-entry p {color:var(--muted);font-size:.86rem;margin:6px 0}
+.quest-kicker {font:700 .65rem/1.5 var(--display);letter-spacing:.11em;color:var(--accent)}
+.quest-entry-progress {display:flex;align-items:center;gap:12px;font-size:.75rem;margin:14px 0}
+.quest-entry-progress progress {min-width:40px;flex:1;accent-color:var(--accent)}
+.quest-entry .primary {font-size:.82rem;padding-inline:8px}
+.quest-dialog {width:min(820px,calc(100vw - 28px));max-width:none;max-height:calc(100vh - 28px);padding:26px;overflow:auto;text-align:left}
+.quest-dialog>h2 {margin-right:38px;font-size:clamp(20px,4vw,27px);margin-bottom:4px}
+.quest-tabs {display:flex;flex-wrap:wrap;gap:6px;margin:18px 0;background:var(--field);padding:6px;border-radius:14px;border:1px solid var(--line)}
+.quest-tabs button {flex:1 1 auto;padding:10px 12px;border:1px solid transparent;border-radius:10px;font-size:.83rem;color:var(--muted);white-space:nowrap;justify-content:center}
+.quest-tabs button[aria-pressed=true] {border-color:var(--accent);color:var(--accent);background:var(--tint)}
+#questPanel {display:grid;gap:14px}
+.quest-dialog #questPanel h3 { margin:0 0 5px; }
+.quest-dialog #questPanel p:not(:empty) {margin-top:0}
+.quest-dialog #questPanel .wide {margin-top:0}
+.quest-section-head h3 {font-family:var(--display);font-size:clamp(16px,3vw,22px);margin-bottom:5px;color:var(--text)}
+.quest-section-head p,.quest-play>p,.quest-note {font-size:.86rem;line-height:1.55}
+.quest-note {border-top:1px solid var(--line);margin-top:20px;padding-top:12px}
+.quest-metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px}
+.quest-metric {display:grid;gap:4px;background:var(--field);padding:12px;border:1px solid var(--line);border-radius:12px;min-width:0;overflow-wrap:anywhere}
+.quest-metric strong {font-family:var(--display);font-size:clamp(14px,2.4vw,18px);color:var(--accent)}
+.quest-metric small {font-size:.72rem}
+.quest-map {display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.quest-stage {position:relative;display:grid;justify-items:start;gap:4px;text-align:left;background:var(--field);border:1px solid var(--line);padding:12px;border-radius:12px;min-height:112px;min-width:0}
+.quest-stage strong {white-space:normal;overflow-wrap:anywhere;line-height:1.25;font-size:.83rem}
+.quest-stage small {font-size:.69rem;color:var(--accent)}
+.quest-stage-num {font-family:var(--display);font-size:.75rem;color:var(--purple)}
+.quest-stage.boss:not(:disabled) {border-color:var(--purple);background:linear-gradient(145deg,var(--aura),var(--field))}
+.quest-stage.active {outline:2px solid var(--accent);outline-offset:1px}
+.quest-stage:disabled {opacity:.55}
+.quest-play {display:grid;gap:12px;border:1px solid var(--line);padding:16px;border-radius:14px;background:var(--panel)}
+.quest-play h3 {color:var(--accent)}
+.quest-form {display:flex;align-items:end;gap:8px;flex-wrap:wrap}
+.quest-form label {flex:1 1 150px;min-width:0}
+.quest-form button {min-height:46px}
+.quest-dialog label {display:grid;gap:5px;font-size:.8rem;color:var(--muted);min-width:0}
+.quest-dialog input,.quest-dialog select {width:100%;min-width:0}
+.quest-dialog input[type=file] {font-size:.72rem;padding:10px}
+.quest-status {font-size:.83rem;color:var(--accent);overflow-wrap:anywhere}
+.quest-status:empty {display:none}
+.quest-turn {font-weight:700;color:var(--purple);overflow-wrap:anywhere}
+.quest-finish {border:1px solid var(--accent);background:var(--tint);padding:12px;border-radius:12px;overflow-wrap:anywhere}
+.quest-finish strong {color:var(--accent)}
+.quest-history {list-style:none;padding:0;display:grid;gap:5px;max-height:240px;overflow:auto}
+.quest-history li {display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.8fr);gap:10px;align-items:center;padding:8px 10px;background:var(--field);border-radius:9px;font-size:.81rem;overflow-wrap:anywhere}
+.quest-history li strong {color:var(--accent);letter-spacing:.02em}
+.quest-controls {display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.quest-controls button {flex:1 1 auto;min-width:0;white-space:normal;font-size:.83rem}
+.quest-controls label {flex:1 1 135px}
+.quest-setup {display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.quest-setup>.wide,.quest-name-grid {grid-column:1/-1}
+.quest-name-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.quest-empty {padding:20px 12px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:.88rem}
+.quest-analysis {text-align:left;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
+.quest-analysis h3 {font-size:.9rem;margin-bottom:8px}
+.quest-analysis p {font-size:.75rem}
+.quest-analysis-list {list-style:none;padding:0;max-height:145px;overflow:auto;margin-top:8px;display:grid;gap:5px}
+.quest-analysis-list li {display:grid;grid-template-columns:minmax(40px,auto) minmax(25px,1fr);align-items:center;gap:2px 6px}
+.quest-analysis-list small {grid-column:1/-1;font-size:.66rem}
+.quest-analysis-bar {height:7px;background:linear-gradient(to right,var(--purple) var(--distance),var(--line) var(--distance));border-radius:4px}
+@media (max-width:520px) {
+  .quest-dialog {padding:17px;width:calc(100vw - 16px);max-height:calc(100vh - 16px)}
+  .quest-tabs {gap:4px;padding:4px}
+  .quest-tabs button {padding:8px;font-size:.72rem}
+  .quest-map {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .quest-stage {padding:10px;min-height:100px}
+  .quest-play {padding:12px}
+  .quest-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .quest-history li {grid-template-columns:auto minmax(0,1fr);gap:3px 8px}
+  .quest-history li span {grid-column:2}
+  .quest-setup {grid-template-columns:1fr}
+  .quest-name-grid {grid-template-columns:1fr}
+  .quest-form label {flex-basis:100%}
+  .quest-form button {width:100%}
+}

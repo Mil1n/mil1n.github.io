@@ -1,6 +1,7 @@
 (function exposeProfile(global) {
   'use strict';
   const Game = global.GameCore || require('./game-core');
+  const Quest = global.QuestCore || require('./quest-core');
   const storageKey = 'guess-number-profile-v2';
   const level = xp => 1 + Math.floor(xp / 100);
   const themes = {
@@ -46,8 +47,10 @@
     const legacy = Number(read('guess-number-best-record'));
     const records = saved?.records || read('guess-number-best-records') ||
       (legacy > 0 ? { '1:100:normal': legacy } : {});
+    let quest;
+    try { quest = Quest.normalizedProgress(saved?.quest); } catch { quest = Quest.newProgress(); }
     const profile = {
-      stats, records, daily: saved?.daily || {}, unlocked: saved?.unlocked || [],
+      quest, stats, records, daily: saved?.daily || {}, unlocked: saved?.unlocked || [],
       xp: saved?.xp ?? stats.wins * 25, theme: saved?.theme || 'neon', sound: saved?.sound ?? true,
     };
     unlock(profile);

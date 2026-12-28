@@ -1,8 +1,8 @@
 // Bump the shell version when releasing changed assets. Keep other apps' caches intact.
 const prefix = 'guess-number:' + self.registration.scope + ':';
-const cacheName = prefix + '2.2.0';
+const cacheName = prefix + '3.0.0';
 const shell = [
-  'index.html', 'styles.css', 'icons.js', 'game-core.js', 'profile.js', 'script.js', 'panels.js',
+  'index.html', 'styles.css', 'icons.js', 'game-core.js', 'profile.js', 'script.js', 'panels.js', 'quest-core.js', 'quest-ui.js', 'quest.css',
   'manifest.webmanifest', 'assets/logo.svg', 'assets/robot.svg', 'assets/chest.svg',
   'assets/icon-192.png', 'assets/icon-512.png', 'assets/valley.png',
   'assets/fonts/manrope-cyrillic-wght-normal.woff2', 'assets/fonts/manrope-latin-wght-normal.woff2',

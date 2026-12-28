@@ -4,12 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#10101b" />
-    <meta name="description" content="Угадай число по подсказкам, обыграй друга или отдай ход роботу. Восемь режимов, ежедневное задание и личные рекорды." />
-    <title>Guess The Number — Угадай число</title>
+    <meta name="description" content="Угадай число по подсказкам, обыграй друга или отдай ход роботу. Классические режимы, кампания Number Quest, сейфы, турниры, ежедневные задания и личные рекорды." />
+    <title>Guess The Number 3.0 — Number Quest</title>
     <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
     <link rel="apple-touch-icon" href="assets/icon-192.png" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="quest.css" />
   </head>
   <body>
     <header class="topbar wrap">
@@ -85,6 +86,13 @@
       </section>
 
       <aside>
+        <section class="card quest-entry" aria-labelledby="quest-entry-title">
+          <div class="quest-kicker">NUMBER QUEST · 3.0</div>
+          <div class="row"><h2 id="quest-entry-title">Логическая экспедиция</h2><span aria-hidden="true">✦</span></div>
+          <p>Кампания, сейфы, турниры и вызовы друзьям.</p>
+          <div class="quest-entry-progress"><span id="questEntryProgress">0 / 10 этапов</span><progress id="questEntryBar" value="0" max="10" aria-label="Прогресс кампании"></progress></div>
+          <button id="openQuest" class="primary wide"><i data-icon="target"></i>Открыть Number Quest</button>
+        </section>
         <section class="card daily">
           <img src="assets/chest.svg" alt="" />
           <div class="row">
@@ -122,7 +130,7 @@
 
     <footer class="wrap row">
       <span><kbd>Enter</kbd> Проверить <kbd>Esc</kbd> Очистить <kbd>Alt</kbd> + <kbd>N</kbd> Заново</span>
-      <span id="offlineStatus">Guess The Number · 2.0</span>
+      <span id="offlineStatus">Guess The Number · 3.0</span>
     </footer>
     <p id="storageWarning" role="alert" hidden>Браузер блокирует сохранение. Прогресс доступен только на этой странице.</p>
 
@@ -153,6 +161,7 @@
       <p class="muted">Уровень растёт каждые 100 XP. За победу в одиночном раунде даём 25 XP, за «Число дня» — 50 XP.</p>
       <p id="installHelp" class="muted">Чтобы установить игру, выбери в меню браузера «Установить приложение» или «На экран Домой».</p>
       <button id="install" class="primary wide" hidden>Установить игру</button>
+      <button id="openBackup" class="secondary wide">Резервная копия профиля</button>
     </dialog>
     <dialog id="badges">
       <h2>Достижения</h2>
@@ -186,16 +195,32 @@
       <h2 id="outcome"></h2>
       <p id="summary"></p>
       <div id="rewards"></div>
+      <section id="roundAnalysis" class="quest-analysis" hidden aria-label="Разбор партии"></section>
       <button class="primary wide" id="again"></button>
       <button id="share" class="secondary wide" hidden><i data-icon="share"></i>Поделиться результатом</button>
       <textarea id="shareFallback" aria-label="Текст для копирования" readonly hidden></textarea>
       <p id="shareStatus" role="status"></p>
     </dialog>
+    <dialog id="questDialog" class="quest-dialog">
+      <h2>Number Quest <span class="quest-kicker">3.0</span></h2>
+      <p class="muted">Твой следующий логический вызов.</p>
+      <div class="quest-tabs" role="group" aria-label="Разделы Number Quest">
+        <button type="button" data-quest-tab="campaign">Кампания</button>
+        <button type="button" data-quest-tab="safe">Сейф</button>
+        <button type="button" data-quest-tab="tournament">Турнир</button>
+        <button type="button" data-quest-tab="challenge">Вызов</button>
+        <button type="button" data-quest-tab="backup">Прогресс</button>
+      </div>
+      <div id="questPanel"></div>
+      <p class="quest-note muted">Отдельный прогресс экспедиции не меняет XP и рекорды классических режимов.</p>
+    </dialog>
     <div id="confetti" aria-hidden="true"></div>
     <script src="icons.js"></script>
     <script src="game-core.js"></script>
+    <script src="quest-core.js"></script>
     <script src="profile.js"></script>
     <script src="script.js"></script>
     <script src="panels.js"></script>
+    <script src="quest-ui.js"></script>
   </body>
 </html>

@@ -47,6 +47,7 @@ for (const dialog of document.querySelectorAll('dialog')) {
 }
 
 function updateHeader() {
+  if (typeof refreshQuestEntry === 'function') refreshQuestEntry();
   document.documentElement.dataset.theme = profile.theme;
   $('sound').replaceChildren(icon(profile.sound ? 'volume' : 'muted'));
   $('sound').setAttribute('aria-pressed', profile.sound);

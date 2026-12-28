@@ -124,7 +124,7 @@
     "title": "Guess the Number",
     "category": "Игры",
     "slug": "guess",
-    "description": "Угадай число, подсказки, уровни и награды.",
+    "description": "Number Quest: кампания, сейфы, турниры, вызовы и классические режимы.",
     "kind": "web",
     "logo": "apps/guess/assets/logo.svg",
     "branch": "master"

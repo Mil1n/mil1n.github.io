@@ -491,6 +491,7 @@ const UI_EN={
   "Змейка с режимами и локальным прогрессом.": "Snake with game modes and local progress.",
   "Крестики-нолики с ботом и локальными режимами; онлайн требует сервер.": "Tic-tac-toe with a bot and local modes; online requires a server.",
   "Угадай число, подсказки, уровни и награды.": "Guess the number with hints, levels and rewards.",
+  "Number Quest: кампания, сейфы, турниры, вызовы и классические режимы.": "Number Quest: campaign, code puzzles, tournaments, challenges and classic modes.",
   "Русские шашки, разбор партии и локальная игра.": "Russian checkers, game analysis and local play.",
   "Шахматы, бот Stockfish и анализ; сетевые партии требуют сервер.": "Chess, Stockfish bot and analysis; online games require a server.",
   "Браузерный sci-fi FPS на Three.js.": "Browser-based sci-fi FPS built with Three.js.",

@@ -68,6 +68,9 @@
     "/apps/guess/manifest.webmanifest",
     "/apps/guess/panels.js",
     "/apps/guess/profile.js",
+    "/apps/guess/quest-core.js",
+    "/apps/guess/quest-ui.js",
+    "/apps/guess/quest.css",
     "/apps/guess/script.js",
     "/apps/guess/styles.css",
     "/apps/guess/sw.js"

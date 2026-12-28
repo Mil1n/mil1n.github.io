@@ -75,6 +75,7 @@ function showResult() {
     if (rewards.best) labels.push('Личный рекорд');
     for (const label of labels) $('rewards').append(element('span', label));
   }
+  if (typeof renderQuestAnalysis === 'function') renderQuestAnalysis(round);
   $('share').hidden = mode !== 'daily';
   $('shareFallback').hidden = true;
   $('shareStatus').textContent = '';
@@ -232,6 +233,6 @@ $('install').onclick = async () => {
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('./sw.js')
     .then(() => navigator.serviceWorker.ready)
-    .then(() => { $('offlineStatus').textContent = 'Доступно офлайн · 2.0'; })
+    .then(() => { $('offlineStatus').textContent = 'Доступно офлайн · 3.0'; })
     .catch(() => { $('offlineStatus').textContent = 'Офлайн-режим недоступен'; });
 }
