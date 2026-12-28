@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ultimate-timer-v5';
+const CACHE_NAME = 'ultimate-timer-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -25,6 +25,12 @@ const ASSETS = [
     'statistics',
     'stopwatch',
     'storage',
+    'studio',
+    'studio-worklog',
+    'studio-day',
+    'studio-budget',
+    'studio-deadlines',
+    'studio-reports',
     'themes',
     'time',
     'timer',

@@ -26,6 +26,7 @@ export function title(key) {
     scenarios: ['Сценарии', 'Routines'],
     stats: ['Статистика', 'Statistics'],
     history: ['История', 'History'],
+    studio: ['Studio', 'Studio'],
     focus: ['Фокус', 'Focus'],
     short: ['Короткий перерыв', 'Short break'],
     long: ['Длинный перерыв', 'Long break'],

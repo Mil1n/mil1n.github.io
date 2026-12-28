@@ -25,6 +25,7 @@ import * as audio from './audio.js';
 import { notify, speak, keepAwake } from './notifications.js';
 import { openFloating, supportsFloating, refreshFloating, tickFloating } from './floating.js';
 import { registerWorker } from './pwa.js';
+import { mountStudio } from './studio.js';
 
 let state,
   readError = false;
@@ -44,6 +45,7 @@ const active = () => state.timers[runner ? 'scenario' : state.mode];
 const selectedTask = () => state.tasks.find((item) => item.id === state.selectedTask);
 const running = () => Object.values(state.timers).filter((timer) => timer.status === 'running');
 const modal = $('#dialog');
+let studio;
 
 function persist() {
   if (readError) return;
@@ -63,7 +65,7 @@ function route() {
   const hash = location.hash.slice(1);
   runner = hash === 'scenario' && !!state.timers.scenario;
   const shared = hash.startsWith('scenario=');
-  page = shared || runner ? 'scenarios' : ['stats', 'history', 'scenarios'].includes(hash) ? hash : 'timer';
+  page = shared || runner ? 'scenarios' : ['stats', 'history', 'scenarios', 'studio'].includes(hash) ? hash : 'timer';
   if (page === 'timer') state.mode = getModeFromHash(location.hash, state.mode);
   render();
   if (shared) {
@@ -105,14 +107,23 @@ function render() {
   const typed = $('#quickTask input')?.value || '';
   const position = $('.task-list')?.scrollTop || 0;
   $('#header').innerHTML = header(page, state.settings);
-  $('#app').innerHTML =
-    page === 'stats'
-      ? reports(state.history, period)
-      : page === 'history'
-        ? historyView(state.history, filterDay)
-        : page === 'scenarios' && !runner
-          ? library(state)
-          : dashboard(state, runner, supportsFloating);
+  if (page === 'studio' && !runner) {
+    if (!studio || studio.lang !== state.settings.lang || !$('#studio-host')) {
+      studio?.dispose();
+      studio = mountStudio($('#app'), () => state);
+    } else studio.refreshIfNeeded();
+  } else {
+    studio?.dispose();
+    studio = null;
+    $('#app').innerHTML =
+      page === 'stats'
+        ? reports(state.history, period)
+        : page === 'history'
+          ? historyView(state.history, filterDay)
+          : page === 'scenarios' && !runner
+            ? library(state)
+            : dashboard(state, runner, supportsFloating);
+  }
   mountLandscape($('.scene'));
   if (!$('.scene') && document.body.classList.contains('focus-mode')) {
     document.body.classList.remove('focus-mode');
@@ -300,7 +311,7 @@ document.addEventListener('fullscreenchange', () => {
 
 document.addEventListener('click', async (event) => {
   const el = event.target.closest('[data-action]');
-  if (!el) return;
+  if (!el || el.closest('#studio-host')) return;
   const { action, sec, mode } = el.dataset;
   const id = el.closest('[data-id]')?.dataset.id;
   const index = Number(el.closest('[data-index]')?.dataset.index);
@@ -424,6 +435,7 @@ document.addEventListener('click', async (event) => {
 document.addEventListener('submit', (event) => {
   event.preventDefault();
   const form = event.target;
+  if (form.closest('#studio-host')) return;
   const fields = Object.fromEntries(new FormData(form));
   const { name, id, index } = fields;
   const type = form.id === 'quickTask' ? 'task' : form.dataset.form;
@@ -491,6 +503,7 @@ document.addEventListener('submit', (event) => {
 });
 
 document.addEventListener('input', ({ target }) => {
+  if (target.closest('#studio-host')) return;
   if (['volume', 'ambientVolume', 'accent'].includes(target.id)) {
     state.settings[target.id] = target.type === 'color' ? target.value : +target.value;
     if (target.id === 'ambientVolume') audio.ambient(state.settings);
@@ -500,6 +513,7 @@ document.addEventListener('input', ({ target }) => {
 });
 
 document.addEventListener('change', async ({ target }) => {
+  if (target.closest('#studio-host')) return;
   const { id, value } = target;
   if (id === 'importFile' && target.files[0]) {
     try {
@@ -539,6 +553,7 @@ document.addEventListener('change', async ({ target }) => {
 document.addEventListener('keydown', (event) => {
   if (
     modal.open ||
+    event.target.closest?.('#studio-host') ||
     event.altKey ||
     event.ctrlKey ||
     event.metaKey ||

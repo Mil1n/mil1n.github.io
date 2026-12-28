@@ -7,6 +7,7 @@ const paths = {
   multi: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM17.5 14v7M14 17.5h7',
   scenarios: 'M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5',
   stats: 'M4 20V10m8 10V4m8 16v-7',
+  studio: 'M3 4h18v16H3zM3 9h18M8 3v3m8-3v3M7 13h3m4 0h3m-10 4h3m4 0h3',
   history: 'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2',
   moon: 'M20.9 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',
   sun: 'M12 7a5 5 0 1 0 .01 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5M18.5 18.5 20 20M4 20l1.5-1.5M18.5 5.5 20 4',

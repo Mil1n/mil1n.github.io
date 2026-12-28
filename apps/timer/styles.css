@@ -461,3 +461,62 @@ input[type=file]::file-selector-button { background:var(--panel); padding:6px 12
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation:none !important; transition:none !important }
 }
+
+/* Time Studio – preserves the original timer and inherits all themes. */
+.ts-host {display:grid;gap:18px;min-width:0}
+.ts-hero {display:grid;gap:10px;padding:clamp(20px,4vw,36px);border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:var(--radius);background:linear-gradient(125deg,var(--panel),color-mix(in srgb,var(--accent) 10%,var(--panel)))}
+.ts-hero h1 {font-size:clamp(28px,4vw,44px);line-height:1.15}
+.ts-hero p {color:var(--muted);max-width:760px}
+.ts-eyebrow {color:var(--accent);font-weight:800;letter-spacing:.13em;font-size:12px}
+.ts-tabs {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.ts-tab {min-height:48px;min-width:0;white-space:normal;text-align:center;padding:10px 8px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--muted);font-size:clamp(11px,1.3vw,14px)}
+.ts-tab[aria-pressed=true] {border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.ts-actionbar {display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;align-items:center}
+.ts-button {border:1px solid var(--line);border-radius:11px;padding:9px 13px;background:var(--surface);min-height:40px}
+.ts-status,.ts-footnote {color:var(--muted);font-size:13px}
+.ts-status:empty {display:none}
+.ts-error {color:var(--danger)}
+.ts-content {display:grid;gap:14px;min-width:0;overflow-wrap:anywhere}
+.ts-content > * {min-width:0}
+.ts-content :is(.ts-card,.ts-panel,.ts-box,.ts-section) {background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(13px,2.4vw,22px);min-width:0}
+.ts-content :is(.ts-card,.ts-panel,.ts-box,.ts-section)>*+* {margin-top:10px}
+.ts-content :is(.ts-grid,.ts-cards,.ts-metrics,.ts-stats,.ts-fields) {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px}
+.ts-content :is(.ts-row,.ts-actions,.ts-toolbar,.ts-controls,.ts-inline) {display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ts-content :is(.ts-form,.ts-stack,.ts-list) {display:grid;gap:10px;min-width:0}
+.ts-content button:not(.ts-tab) {border:1px solid var(--line);border-radius:11px;padding:9px 13px;background:var(--surface);min-height:40px;text-align:center}
+.ts-content button:hover:not(:disabled) {border-color:var(--accent)}
+.ts-content :is(button.primary,button.ts-primary) {background:var(--accent);color:var(--ink);border-color:transparent}
+.ts-content button[aria-pressed=true] {background:var(--tint);border-color:var(--accent);color:var(--accent)}
+.ts-content :is(input,textarea,select) {max-width:100%;min-width:0}
+.ts-content input[type=checkbox] {width:18px;min-height:18px}
+.ts-content label {display:grid;gap:5px;min-width:0;color:var(--muted)}
+.ts-content textarea {color:inherit;font:inherit;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px}
+.ts-content :is(.ts-muted,.ts-note) {color:var(--muted)}
+.ts-content :is(.ts-warning,.ts-error) {color:var(--danger)}
+.ts-content progress {width:100%;accent-color:var(--accent)}
+.ts-content table {border-collapse:collapse;width:100%;font-size:14px}
+.ts-content :is(th,td) {padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere}
+.ts-content :is(.ts-table-scroll,.ts-table-wrap) {max-width:100%;overflow-x:auto}
+.ts-content .ts-list {list-style:none;padding-inline-start:0;margin:0}
+.ts-content svg {max-width:100%;height:auto}
+@media (max-width:660px) {
+  #header nav{gap:4px} #header nav button{padding-inline:2px;min-width:0}
+  .ts-host {gap:12px}.ts-tabs {grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .ts-tab {min-height:44px;font-size:12px;padding:8px 4px}
+  .ts-content button:not(.ts-tab) {padding:8px 10px;font-size:13px}
+  .ts-content table {font-size:11px}.ts-content :is(th,td){padding:6px 3px}
+}
+.ts-content .ts-metric {display:grid;gap:4px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.ts-content .ts-metric span {font-size:12px;color:var(--muted)}
+.ts-content .ts-metric strong {font-size:clamp(16px,2.4vw,25px);color:var(--accent)}
+.ts-content .ts-controls {display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.ts-content .ts-controls label {flex:1 1 135px}
+.ts-content .ts-countdown {font-size:clamp(23px,3vw,34px);font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.ts-content .ts-overdue {color:var(--danger)}
+.ts-content form.ts-form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+.ts-content form.ts-form > :is(h3,p,.ts-grid,.ts-actions,textarea,.ts-note) {grid-column:1/-1}
+.ts-content form.ts-form > label:has(textarea) {grid-column:1/-1}
+.ts-content form.ts-form > label:has(input[type=checkbox]) {display:flex;align-items:center;justify-content:space-between}
+.ts-content .ts-budget,.ts-content .ts-deadlines {display:grid;gap:12px;min-width:0}
+@media(min-width:950px){.ts-content form.ts-form {grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:500px){.ts-content form.ts-form {grid-template-columns:minmax(0,1fr)}}

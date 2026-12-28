@@ -481,7 +481,7 @@ const UI_EN={
   "Научный калькулятор, графики, история и конвертация.": "Scientific calculator, graphs, history and conversions.",
   "Валюты, единицы, часовые пояса и быстрые вычисления.": "Currencies, units, time zones and quick calculations.",
   "Пароли, токены, UUID, проверка утечек и Security Toolkit.": "Passwords, tokens, UUIDs, breach checks and security toolkit.",
-  "Таймеры, секундомер, Pomodoro и сценарии.": "Timers, stopwatch, Pomodoro and scenarios.",
+  "Time Studio: таймеры, Pomodoro, график смен, план дня, бюджеты времени, дедлайны и отчёты.": "Time Studio: timers, Pomodoro, work log, day planner, time budgets, deadlines and reports.",
   "Личная метеостанция: графики, осадки, качество воздуха и планировщик.": "Personal weather station with charts, precipitation, air quality and planner.",
   "Расчёт индекса массы тела и история измерений.": "Body mass index calculation and measurement history.",
   "Задачи, календарь и фокус. Синхронизация требует сервер.": "Tasks, calendar and focus. Sync requires a server.",

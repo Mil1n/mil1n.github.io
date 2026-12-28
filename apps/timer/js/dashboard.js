@@ -9,7 +9,7 @@ const modeIcons = ['clock', 'timer', 'pomodoro', 'interval', 'multi'];
 export const quickTimes = [300, 900, 1500, 3000];
 
 export function header(page, settings) {
-  const links = ['countdown', 'scenarios', 'stats', 'history'];
+  const links = ['countdown', 'scenarios', 'stats', 'history', 'studio'];
   return `<div class="wrap header-inner">
     <button class="logo" data-action="home">${icon('brand', 34)}<span>Ultimate <b>Timer</b></span></button>
     <nav aria-label="${t('Разделы', 'Navigation')}">${links

@@ -34,7 +34,7 @@
     "title": "Ultimate Timer",
     "category": "Инструменты",
     "slug": "timer",
-    "description": "Таймеры, секундомер, Pomodoro и сценарии.",
+    "description": "Time Studio: таймеры, Pomodoro, график смен, план дня, бюджеты времени, дедлайны и отчёты.",
     "kind": "web",
     "logo": "apps/timer/icons/icon.svg",
     "branch": "master"
