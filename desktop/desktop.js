@@ -37,15 +37,44 @@ const launchHref=p=>p.slug?'/apps/'+encodeURIComponent(p.slug)+'/':'https://gith
 function validPos(p){return p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.y>=0}
 function defaultIconPos(i){const {w,h}=viewport(),rows=Math.max(2,Math.floor((h-24)/98));return {x:18+Math.floor(i/rows)*102,y:16+(i%rows)*98}}
 function snapPos(x,y){const {w,h}=viewport();return {x:clamps(18+Math.round((x-18)/102)*102,0,w-92),y:clamps(16+Math.round((y-16)/98)*98,0,h-92)}}
-function applyIconPositions(){const {w,h}=viewport();$('icons').classList.toggle('compact-icons',compact());$('widget-stack').classList.toggle('compact-widgets',compact());
- const items=[...$('icons').children];for(let i=0;i<items.length;i++){const e=items[i],repo=e.dataset.repo;let p=validPos(positions[repo])?positions[repo]:defaultIconPos(i);e.style.left=clamps(p.x,0,w-92)+'px';e.style.top=clamps(p.y,0,h-92)+'px'}
+const groupOrder=[
+ {id:'system',label:['Система','System'],category:'Система'},
+ {id:'productivity',label:['Продуктивность','Productivity'],category:'Продуктивность'},
+ {id:'ai',label:['AI и разработка','AI & development'],category:'AI и разработка'},
+ {id:'media',label:['Медиа','Media'],category:'Медиа'},
+ {id:'other',label:['Другие приложения','Other apps']},
+ {id:'games',label:['Игры','Games'],category:'Игры'},
+ {id:'tools',label:['Инструменты','Utilities'],category:'Инструменты'}
+];
+let desktopLayout='grouped';
+const layoutMode=v=>v==='manual'?'manual':'grouped';
+const categoryGroup=p=>groupOrder.find(g=>g.category===p.category)||groupOrder.find(g=>g.id==='other');
+function groupShortcuts(items,makeIcon){
+ const buckets=new Map(groupOrder.map(g=>[g.id,[]]));
+ for(const p of items)buckets.get(categoryGroup(p).id).push(p);
+ const columns=[['system'],['productivity','ai','media','other'],['games','tools']];
+ return columns.map((ids,i)=>{
+  const col=node('div','shortcut-column shortcut-column-'+i);
+  for(const id of ids){const g=groupOrder.find(x=>x.id===id),rows=buckets.get(id);
+   if(!rows.length)continue;
+   const section=node('section','shortcut-group');section.dataset.category=id;
+   const h=node('h2','shortcut-group-heading');h.append(node('span','',E(...g.label)),node('span','group-count',String(rows.length)));section.append(h);
+   const grid=node('div','shortcut-group-grid');grid.append(...rows.sort((a,b)=>a.title.localeCompare(b.title,locale)).map(makeIcon));section.append(grid);col.append(section);
+  }
+  return col;
+ }).filter(c=>c.children.length);
+}
+function applyIconPositions(){const {w,h}=viewport();const grouped=desktopLayout==='grouped';$('workspace').classList.toggle('grouped-desktop',grouped);$('workspace').classList.toggle('compact-workspace',compact());
+ $('icons').classList.toggle('grouped-icons',grouped);
+$('icons').classList.toggle('compact-icons',compact());$('widget-stack').classList.toggle('compact-widgets',compact());
+ if(grouped)return; const items=[...$('icons').children];for(let i=0;i<items.length;i++){const e=items[i],repo=e.dataset.repo;let p=validPos(positions[repo])?positions[repo]:defaultIconPos(i);e.style.left=clamps(p.x,0,w-92)+'px';e.style.top=clamps(p.y,0,h-92)+'px'}
 }
 function desktopItems(){return [...apps.filter(p=>p.slug&&shortcutInstalled(p.repo)),...sys]}
-function renderIcons(){const items=desktopItems();$('icons').replaceChildren(...items.map(p=>{
- const el=node('button','desktop-icon');el.type='button';el.dataset.repo=p.repo;el.setAttribute('aria-label',T('Открыть '+T(p.title)));el.title=T(T(p.title)+' · перетащи ярлык для изменения расположения');el.append(icon(p),node('span','app-label',p.title));
+function renderIcons(){const items=desktopItems();const makeIcon=p=>{
+ const el=node('button','desktop-icon');el.type='button';el.dataset.repo=p.repo;el.setAttribute('aria-label',T('Открыть '+T(p.title)));el.title=desktopLayout==='manual'?T(T(p.title)+' · перетащи ярлык для изменения расположения'):T(p.title);el.append(icon(p),node('span','app-label',p.title));
  let dragged=false;el.addEventListener('click',e=>{if(dragged){e.preventDefault();dragged=false;return}open(p)});
  el.addEventListener('pointerdown',e=>{
-  if(compact()||e.button!==0||e.pointerType==='touch')return;
+  if(desktopLayout!=='manual'||compact()||e.button!==0||e.pointerType==='touch')return;
   dragged=false;const start={x:e.clientX,y:e.clientY},orig={x:el.offsetLeft,y:el.offsetTop};let moved=false;el.setPointerCapture(e.pointerId);
   const move=x=>{const dx=x.clientX-start.x,dy=x.clientY-start.y;if(!moved&&Math.hypot(dx,dy)>6){moved=true;dragged=true;el.classList.add('dragging')}if(moved){const {w,h}=viewport();el.style.left=clamps(orig.x+dx,0,w-92)+'px';el.style.top=clamps(orig.y+dy,0,h-92)+'px'}};
   const end=()=>{el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',end);el.removeEventListener('pointercancel',end);el.classList.remove('dragging');if(moved){const dest=snapPos(el.offsetLeft,el.offsetTop);const occupied=[...$('icons').children].find(x=>x!==el&&Math.abs(x.offsetLeft-dest.x)<45&&Math.abs(x.offsetTop-dest.y)<45);if(occupied)positions[occupied.dataset.repo]=snapPos(orig.x,orig.y);positions[p.repo]=dest;saveWorkspace();applyIconPositions();setTimeout(()=>{dragged=false},150)}};
@@ -53,7 +82,7 @@ function renderIcons(){const items=desktopItems();$('icons').replaceChildren(...
  });
  el.addEventListener('contextmenu',e=>shortcutContext(e,p));
  return el
- }));applyIconPositions()}
+ };$('icons').replaceChildren(...(desktopLayout==='grouped'?groupShortcuts(items,makeIcon):items.map(makeIcon)));applyIconPositions()}
 function button(text,label,cls='win-button'){const b=node('button',cls,text);b.type='button';b.setAttribute('aria-label',T(label));b.title=T(label);return b}
 function togglePin(p){if(!p.slug)return;if(pins.includes(p.repo))pins=pins.filter(x=>x!==p.repo);else pins.push(p.repo);saveWorkspace();renderDock();if($('library').open)renderLibrary()}
 function isBrowser(p){return Boolean(p.slug)}
@@ -62,9 +91,25 @@ function metrics(){$('metric-apps').textContent=apps.filter(x=>x.slug).length;$(
 function dockItem(p){const state=win.get(p.repo);const b=button('',p.title,'dock-button'+(state?' running':'')+(state&&active===p.repo&&!state.minimized?' active':''));b.append(icon(p));b.addEventListener('click',()=>{if(state&&!state.minimized&&active===p.repo)minimize(state);else open(p)});return b}
 function renderDock(){saveWorkspace();const pinned=pins.map(x=>map.get(x)).filter(x=>x?.slug);$('dock-pins').replaceChildren(...pinned.map(dockItem));const remaining=[...win.values()].map(s=>s.p).filter(x=>!pins.includes(x.repo));$('running-sep').hidden=!remaining.length;$('dock-running').replaceChildren(...remaining.map(dockItem));metrics()}
 function saveGeom(state){if(state.maximized)return;geometries[state.p.repo]={x:state.el.offsetLeft,y:state.el.offsetTop,w:state.el.offsetWidth,h:state.el.offsetHeight};saveWorkspace()}
-function geometry(state,restore=null){const {w,h}=viewport(),old=restore||geometries[state.p.repo];let ww=clamps(old?.w||Math.min(960,w-80),280,w-12),hh=clamps(old?.h||Math.min(680,h-50),200,h-10);
+function geometry(state,restore=null){const {w,h}=viewport(),old=restore||geometries[state.p.repo];let ww=clamps(old?.w||(state.p.slug?Math.min(1280,w-32):Math.min(960,w-80)),280,w-12),hh=clamps(old?.h||(state.p.slug?h-24:Math.min(680,h-50)),200,h-10);
  let x=clamps(old?.x??(w-ww)*.5+(win.size%4)*15,0,w-ww),y=clamps(old?.y??(h-hh)*.43+(win.size%4)*12,0,h-hh);
  Object.assign(state.el.style,{left:x+'px',top:y+'px',width:ww+'px',height:hh+'px'});}
+const allowedScales=['auto',80,85,90,100];
+function cleanScale(v){return allowedScales.includes(v)?v:'auto'}
+function cleanScalePrefs(v){
+ const o=v&&typeof v==='object'&&!Array.isArray(v)?v:{}, per=o.perApp&&typeof o.perApp==='object'&&!Array.isArray(o.perApp)?o.perApp:{};
+ return {global:cleanScale(o.global),perApp:Object.fromEntries(Object.entries(per).filter(([k,v])=>safeName(k)&&[80,85,90,100].includes(v)).slice(0,100))}
+}
+const scalePrefs=()=>cleanScalePrefs(storage.read('app-scale-v1',{}));
+const effectiveScale=p=>{const pref=scalePrefs();return pref.perApp[p.repo]??(pref.global==='auto'?(compact()?100:85):pref.global)};
+function applyWindowScale(state){if(!state.iframe)return;const s=effectiveScale(state.p);state.body.style.setProperty('--app-scale',String(s/100));state.body.style.setProperty('--app-viewport-size',String(10000/s)+'%');if(state.scaleSelect)state.scaleSelect.value=String(scalePrefs().perApp[state.p.repo]??'auto');if(state.scaleLabel)state.scaleLabel.textContent=s+'%';if(state.scaleSelect)state.scaleSelect.title=E('Масштаб приложения: ','App zoom: ')+s+'%';state.el.dataset.appScale=String(s)}
+function updateWindowScales(){for(const runtime of runtimeSpaces.values())for(const s of runtime.values())applyWindowScale(s)}
+function setScale(value,repo){const p=scalePrefs(),v=cleanScale(value);if(repo){if(v==='auto')delete p.perApp[repo];else p.perApp[repo]=v}else p.global=v;storage.write('app-scale-v1',p);updateWindowScales()}
+function scalePicker(label,value,onChange){
+ const select=node('select','scale-picker');select.setAttribute('aria-label',label);select.title=label;
+ for(const v of allowedScales){const option=node('option','',v==='auto'?E('Авто','Auto'):v+'%');option.value=String(v);select.append(option)}
+ select.value=String(value);select.addEventListener('change',()=>onChange(select.value==='auto'?'auto':Number(select.value)));return select
+}
 function focus(state){if(state.spaceId!==currentSpaceId)return;state.minimized=false;state.el.classList.remove('minimized');active=state.p.repo;seq++;state.el.style.zIndex=String(seq);for(const s of win.values())s.el.classList.toggle('focused',s===state);renderDock()}
 function minimize(state){state.minimized=true;state.el.classList.add('minimized');if(active===state.p.repo)active=null;const top=[...win.values()].filter(s=>!s.minimized).sort((a,b)=>Number(b.el.style.zIndex)-Number(a.el.style.zIndex))[0];if(top)focus(top);else renderDock()}
 function maximize(state){if(compact())return;if(state.maximized){state.maximized=false;state.el.classList.remove('maximized');geometry(state,state.restore)}else{saveGeom(state);state.restore=geometries[state.p.repo];state.maximized=true;state.el.classList.add('maximized')}focus(state)}
@@ -85,11 +130,11 @@ function open(p){
  if(p.slug&&!restoringWorkspace){launches[p.repo]=(Number(launches[p.repo])||0)+1;storage.write('launches',launches)}
  const el=node('section','app-window');el.dataset.repo=p.repo;el.setAttribute('aria-label',T('Окно '+T(p.title)));const title=node('div','window-titlebar');title.append(icon(p,true),node('span','window-title',p.title));const controls=node('div','window-controls');
  const state={p,el,spaceId:currentSpaceId,minimized:false,maximized:false,restore:null};
- if(p.slug){const ext=button('↗','Открыть в отдельной вкладке');ext.addEventListener('click',()=>window.open(launchHref(p),'_blank','noopener,noreferrer'));controls.append(ext)}
+ if(p.slug){const scale=node('label','window-scale-control');const label=node('span','window-scale-value');label.setAttribute('aria-hidden','true');const select=scalePicker(E('Масштаб приложения','App zoom'),scalePrefs().perApp[p.repo]??'auto',v=>setScale(v,p.repo));scale.append(label,select);state.scaleSelect=select;state.scaleLabel=label;controls.append(scale);const ext=button('↗','Открыть в отдельной вкладке');ext.addEventListener('click',()=>window.open(launchHref(p),'_blank','noopener,noreferrer'));controls.append(ext)}
  const min=button('−','Свернуть');const max=button('□','Развернуть или восстановить','win-button max-control');const cls=button('×','Закрыть окно','win-button close');min.addEventListener('click',()=>minimize(state));max.addEventListener('click',()=>maximize(state));cls.addEventListener('click',()=>close(state));controls.append(min,max,cls);title.append(controls);el.append(title);
  const body=node('div','window-body');state.body=body;
  if(p.slug){const iframe=document.createElement('iframe');iframe.title=p.title;iframe.src=launchHref(p);iframe.referrerPolicy='same-origin';// All embedded URLs are known, same-origin published app paths; not a security sandbox.
- body.append(iframe);state.iframe=iframe;iframe.addEventListener('load',()=>{try{iframe.contentWindow.addEventListener('pointerdown',()=>{if(active!==p.repo)focus(state)});iframe.contentWindow.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();ecoPalette()}})}catch{}})}
+ body.classList.add('embedded-body');body.append(iframe);state.iframe=iframe;applyWindowScale(state);iframe.addEventListener('load',()=>{try{iframe.contentWindow.addEventListener('pointerdown',()=>{if(active!==p.repo)focus(state)});iframe.contentWindow.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();ecoPalette()}})}catch{}})}
  else{let panel=node('div','system-panel');body.append(panel);state.panel=panel}
  const res=node('div','resize-handle');res.setAttribute('aria-hidden','true');el.append(body,res);$('windows').append(el);
  win.set(p.repo,state);geometry(state);dragWindow(state,title);dragWindow(state,res,true);title.addEventListener('dblclick',e=>{if(!e.target.closest('.window-controls'))maximize(state)});el.addEventListener('pointerdown',()=>{if(active!==p.repo)focus(state)},true);focus(state);
@@ -127,7 +172,15 @@ function renderSystem(state){const parent=state.panel;const kind=state.p.system;
  if(kind==='settings'){
   panelHeading(parent,'Настройки рабочего стола','Обои, ярлыки и параметры сохраняются только в текущем браузере.');
   const c=block(parent,'Обои','Выбери атмосферу рабочего пространства.');const choices=node('div','wallpapers');for(const [key,label] of [['aurora','Аврора'],['violet','Сумерки'],['ember','Закат'],['mono','Графит']]){const btn=node('button','wall-choice');btn.type='button';btn.setAttribute('aria-pressed',String(wallpaper===key));btn.append(node('div','wall-preview '+key),node('b','',label));btn.addEventListener('click',()=>{wallpaper=key;saveWorkspace();document.body.dataset.wallpaper=key;const perf=extraPrefs();if(perf.wall?.[currentSpaceId]){delete perf.wall[currentSpaceId];storage.write('appearance-v1',perf);appearance()}renderSystem(state)});choices.append(btn)}c.append(choices);
-  const layout=block(parent,'Порядок ярлыков','Перетаскивай ярлыки на свободные места или верни исходную сетку.');const reset=button('Восстановить порядок','Восстановить порядок ярлыков','btn-secondary');reset.addEventListener('click',()=>{positions={};saveWorkspace();applyIconPositions();toast('Ярлыки восстановлены')});layout.append(reset);const organize=button(uiLanguage==='en'?'Group by category':'По группам','Организовать ярлыки по категориям','btn-secondary');organize.onclick=()=>{const rows=desktopItems().slice().sort((a,b)=>a.category.localeCompare(b.category,locale)||a.title.localeCompare(b.title,locale));positions=Object.fromEntries(rows.map((p,i)=>[p.repo,defaultIconPos(i)]));saveWorkspace();applyIconPositions();toast(uiLanguage==='en'?'Shortcuts grouped':'Ярлыки сгруппированы')};layout.append(organize);
+  const layout=block(parent,E('Порядок ярлыков','Shortcut layout'),E('Группы собирают игры справа сверху, инструменты под ними; система и другие приложения отдельно. Ручная раскладка хранится независимо.','Groups place games in the upper right, utilities below, and system and other apps separately. Manual positions are kept independently.'));
+  const arrangement=node('div','plus-actions');
+  for(const [mode,label] of [['grouped',E('По категориям','Grouped')],['manual',E('Ручной режим','Manual')]]){
+   const b=button(label,label,'btn-secondary');b.setAttribute('aria-pressed',String(desktopLayout===mode));b.onclick=()=>{desktopLayout=mode;saveWorkspace();renderIcons();renderSystem(state)};arrangement.append(b)
+  }
+  const reset=button(E('Сброс ручных позиций','Reset manual positions'),E('Сбросить только ручное расположение ярлыков','Reset only manual shortcut positions'),'btn-secondary');
+  reset.addEventListener('click',()=>{positions={};saveWorkspace();renderIcons();toast(E('Ручные позиции сброшены','Manual positions reset'))});arrangement.append(reset);layout.append(arrangement);
+  const zoom=block(parent,E('Масштаб приложений','App zoom'),E('Авто: 85% на компьютере, 100% на маленьком экране. Масштаб отдельного приложения можно изменить в заголовке окна.','Auto: 85% on desktop, 100% on smaller screens. Individual overrides are available in each app titlebar.'));
+  zoom.append(scalePicker(E('Общий масштаб приложений','Global app zoom'),scalePrefs().global,v=>setScale(v)));
   const pinned=block(parent,'Dock','Закрепляй и открепляй приложения звёздочкой в библиотеке.');const library=button('Открыть библиотеку','Открыть библиотеку приложений','btn-secondary');library.addEventListener('click',showLibrary);pinned.append(library);appearancePanel(parent,state);
  }else if(kind==='id'){
   panelHeading(parent,'MIL1N ID','Профиль рабочего стола. Сейчас доступен локальный режим; серверная синхронизация не настроена.');
@@ -153,7 +206,7 @@ function startClock(){const date=new Date();$('clock').textContent=new Intl.Date
 setInterval(startClock,1000);startClock();
 function networkStatus(){const off=!navigator.onLine;$('sys-status').classList.toggle('offline',off);$('status-text').textContent=T(off?'Офлайн':'Онлайн');$('status-dot').style.background=off?'#e5b95f':'';const widget=document.querySelector('.online-chip');if(widget)widget.replaceChildren(node('i',''),document.createTextNode(off?' OFFLINE':' ONLINE'))}
 window.addEventListener('online',networkStatus);window.addEventListener('offline',networkStatus);networkStatus();
-window.addEventListener('resize',()=>{applyIconPositions();for(const state of win.values())if(!state.maximized&&!compact()&&!state.minimized)geometry(state)});
+window.addEventListener('resize',()=>{applyIconPositions();updateWindowScales();for(const state of win.values())if(!state.maximized&&!compact()&&!state.minimized)geometry(state)});
 profileBadge();
 (async()=>{try{const r=await fetch('/projects.json');if(!r.ok)throw Error('catalog unavailable');const list=await r.json();apps=list.filter(p=>safeName(p.repo)&&typeof p.title==='string'&&(!p.slug||safeSlug(p.slug)));for(const p of apps)map.set(p.repo,p);bootSpaces();renderIcons();renderDock();for(const [id,repo] of [['dock-game','@games'],['dock-store','@store'],['dock-settings','@settings']])$(id).replaceChildren(icon(map.get(repo)));initNotifications();initPlus();ecoBoot()}catch(e){toast('Не удалось загрузить каталог. Попробуй обновить страницу.');renderIcons();renderDock()}})();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{}));

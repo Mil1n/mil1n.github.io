@@ -183,8 +183,11 @@
       <div class="audio-controls">
         <button id="shareBtn" class="round" aria-label="Поделиться"><i data-icon="share-2"></i></button>
         <button class="round" data-view="queue" aria-label="Очередь"><i data-icon="list-music"></i></button>
-        <button id="muteBtn" class="round" aria-label="Выключить звук"><i data-icon="volume-2"></i></button>
-        <input id="volumeControl" type="range" min="0" max="100" value="85" aria-label="Громкость">
+        <div class="volume-group" role="group" aria-label="Управление звуком">
+          <button id="muteBtn" class="round" aria-label="Выключить звук" aria-pressed="false"><i data-icon="volume-2"></i></button>
+          <input id="volumeControl" type="range" min="0" max="100" step="1" value="85" aria-label="Громкость">
+          <span id="volumeValue" aria-hidden="true">85%</span>
+        </div>
       </div>
     </footer>
     <nav class="tabs" aria-label="Основное меню">

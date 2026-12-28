@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#10172b">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>MIL1N Browser</title><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="chrome"><div class="brand"><img src="icon.svg" width="36" height="36" alt=""><div><strong>MIL1N Browser</strong><small data-t="tagline">Навигатор рабочего пространства</small></div></div><div class="top-actions"><button type="button" id="privacy" aria-pressed="false"></button><button type="button" id="lang" aria-label="English / Русский">EN</button></div></header>
+<main>
+<section class="hero"><p class="eyebrow"><span class="live"></span> MIL1N / WEB WORKSPACE</p><h1 data-t="headline">Твой интернет.<br>Твоё пространство.</h1><p data-t="subtitle">Сайты, поисковые запросы и приложения MIL1N в одном месте.</p>
+<div class="address-area">
+<div class="controls"><button id="back" type="button" aria-label="Назад" disabled>←</button><button id="forward" type="button" aria-label="Вперёд" disabled>→</button><button id="home" type="button" aria-label="Новая вкладка">⌂</button></div>
+<form id="searchform" novalidate><label class="sr" for="address" data-t="address">Адрес или поиск</label><input id="address" maxlength="2000" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="primary" data-t="open" type="submit">Открыть ↗</button></form>
+</div><div class="options"><label><span data-t="engine">Поисковик</span><select id="engine"><option value="duck">DuckDuckGo</option><option value="google">Google</option></select></label><span data-t="explicit">↗ Сайты открываются в новой вкладке обычного браузера.</span></div>
+<div id="status" role="status" aria-live="polite"></div><div class="current" id="current" hidden><div><span class="muted" data-t="last">Выбранный адрес</span><strong id="currentLabel"></strong></div><button id="reopen" type="button" data-t="reopen">Открыть ↗</button><button id="bookmark" type="button" data-t="bookmark">☆ В закладки</button></div>
+</section>
+<section class="panel"><div class="section-head"><div><p class="eyebrow">01 / START</p><h2 data-t="quick">Быстрый доступ</h2></div><span class="badge" data-t="apps">MIL1N + WEB</span></div><div id="shortcuts" class="shortcuts"></div></section>
+<div class="columns"><section class="panel"><div class="section-head"><div><p class="eyebrow">02 / BOOKMARKS</p><h2 data-t="bookmarks">Закладки</h2></div><button type="button" id="clearBookmarks" data-t="clear">Очистить</button></div><p class="muted" data-t="bookmarkPolicy">Закладки сохраняют только домен сайта или приложение, не запросы, пути и параметры.</p><div id="bookmarks" class="list"></div></section>
+<section class="panel"><div class="section-head"><div><p class="eyebrow">03 / HISTORY</p><h2 data-t="history">История</h2></div><button id="clearHistory" type="button" data-t="clear">Очистить</button></div><label class="switch"><input id="historyEnabled" type="checkbox"><span data-t="remember">Запоминать домены и приложения</span></label><p class="muted" data-t="historyPolicy">По умолчанию выключено. Не сохраняются поисковые запросы, пути, пароли и параметры адресов.</p><div id="history" class="list"></div></section></div>
+<footer><span data-t="foot">Локальный навигатор MIL1N, без прокси и встроенных сторонних сайтов. Приватный режим относится только к этому приложению, не к истории обычного браузера.</span><a href="../../" target="_blank" rel="noopener noreferrer" data-t="portal">MIL1N Portal</a></footer>
+</main></body></html>

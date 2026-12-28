@@ -1,5 +1,16 @@
 [
   {
+    "repo": "MIL1N-Browser",
+    "title": "MIL1N Browser",
+    "category": "Инструменты",
+    "slug": "browser",
+    "description": "Поиск, адресная строка, локальные закладки и быстрые ссылки. Сайты открываются в отдельной вкладке браузера.",
+    "kind": "local",
+    "logo": "apps/browser/icon.svg",
+    "distribution": "browser-only",
+    "sourceRepo": "mil1n.github.io"
+  },
+  {
     "repo": "Calculator",
     "title": "Calculator · Math Studio",
     "category": "Инструменты",

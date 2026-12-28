@@ -7,7 +7,8 @@ class RadioPlayer {
     this.onNext = onNext;
     this.onMessage = onMessage;
     this.state = "idle";
-    this.volume = Math.min(1, Math.max(0, Number(read("volume", .85)) || 0));
+    const storedVolume = read("volume", .85);
+    this.volume = Number.isFinite(storedVolume) ? Math.min(1, Math.max(0, storedVolume)) : .85;
     this.muted = !!read("muted", false);
     this.failed = new Set();
     this.sleepEnd = 0;
@@ -41,15 +42,17 @@ class RadioPlayer {
   }
 
   setVolume(value, muted = false) {
+    if (!Number.isFinite(value)) return;
+    value = Math.min(1, Math.max(0, value));
     RadioExperience.tick(this);
     this.volume = value;
-    this.muted = muted;
+    this.muted = Boolean(muted);
     if (this.audio) {
-      this.audio.muted = muted;
+      this.audio.muted = this.muted;
       this.audio.volume = this.level;
     }
     save("volume", value);
-    save("muted", muted);
+    save("muted", this.muted);
     RadioExperience.tick(this);
     this.onChange();
   }

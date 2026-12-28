@@ -121,6 +121,18 @@ function updateTimers() {
 
 function updatePlayer() {
   const { state, current: s, track, mode, muted, volume } = player;
+  const percent = Math.round(volume * 100);
+  const muteLabel = muted ? "Включить звук" : "Выключить звук";
+  for (const [button, slider] of [[$("muteBtn"), $("volumeControl")], [$("fullMute"), $("fullVolume")]]) {
+    if (!button || !slider) continue;
+    button.innerHTML = icon(muted || !volume ? "volume-x" : "volume-2");
+    button.title = muteLabel;
+    button.setAttribute("aria-label", muteLabel);
+    button.setAttribute("aria-pressed", String(muted));
+    slider.value = String(percent);
+    slider.setAttribute("aria-valuetext", percent + "%" + (muted ? " · без звука" : ""));
+  }
+  $("volumeValue").textContent = percent + "%";
   if (!s) return;
   const playing = state === "playing";
   const labels = {
@@ -146,10 +158,6 @@ function updatePlayer() {
   const favorite = favoriteIds.has(stationId(s));
   $("currentFav").setAttribute("aria-pressed", favorite);
   $("currentFav").title = favorite ? "Убрать из избранного" : "Добавить в избранное";
-  $("muteBtn").innerHTML = icon(muted || !volume ? "volume-x" : "volume-2");
-  $("muteBtn").title = muted ? "Включить звук" : "Выключить звук";
-  $("muteBtn").setAttribute("aria-label", $("muteBtn").title);
-  $("volumeControl").value = Math.round(volume * 100);
   $("timerBtn").classList.toggle("on", !!player.sleepEnd);
   const title = player.active ? "Пауза" : "Включить";
   for (const button of [$("playPauseBtn"), $("fullPlay")].filter(Boolean)) {
@@ -160,8 +168,6 @@ function updatePlayer() {
   if ($("fullName")) {
     $("fullName").textContent = s.name;
     $("trackMeta").textContent = labels[state] || meta;
-    $("fullVolume").value = $("volumeControl").value;
-    $("fullMute").innerHTML = $("muteBtn").innerHTML;
     $("fullFav").setAttribute("aria-pressed", favorite);
   }
   $("modeBar").hidden = !mode;

@@ -3,6 +3,7 @@
 const LANG_KEY='mil1n-os:language';
 const uiLanguage=(()=>{try{return localStorage.getItem(LANG_KEY)==='en'?'en':'ru'}catch{return 'ru'}})();
 const UI_EN={
+ "Поиск, адресная строка, локальные закладки и быстрые ссылки. Сайты открываются в отдельной вкладке браузера.":"Search, address bar, local bookmarks and quick links. Websites open in a separate browser tab.",
  "Валюты, единицы, пакетные таблицы, мировые часы, форматы и собственные категории.":"Currencies, units, batch tables, world clocks, formats and custom categories.",
  "Классическая змейка, кампания с боссами, Roguelike, головоломки, мастерская и повторы.":"Classic Snake, boss campaign, roguelike, puzzles, workshop and replays.",
  "Калькулятор, математическая лаборатория, графики, программист, электроника, статистика и тетради.":"Calculator, math lab, graphs, programmer mode, electronics, statistics and workbooks.",

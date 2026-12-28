@@ -24,17 +24,17 @@ function normalizeWorkspace(candidate,def){
  const shorts=c.shortcuts===null?null:Array.isArray(c.shortcuts)?cleanAppList(c.shortcuts):d.shortcuts===null?null:cleanAppList(d.shortcuts);
  const pin=Array.isArray(c.pins)?cleanAppList(c.pins):cleanAppList(d.pins);
  const ses=Array.isArray(c.sessions)?cleanSessions(c.sessions):cleanSessions(d.sessions);
- return {id,name:name||'Пространство',label:d.label||'Свой набор приложений',wallpaper:wall,shortcuts:shorts,pins:pin,positions:validObj(c.positions),geometries:validObj(c.geometries),sessions:ses,active:typeof c.active==='string'?c.active:null,builtin:!!def}
+ return {id,name:name||'Пространство',label:d.label||'Свой набор приложений',wallpaper:wall,shortcuts:shorts,pins:pin,layout:layoutMode(c.layout),positions:validObj(c.positions),geometries:validObj(c.geometries),sessions:ses,active:typeof c.active==='string'?c.active:null,builtin:!!def}
 }
 function saveWorkspace(){
  if(!workspacesReady||restoringWorkspace)return;
  const a=activeWorkspace();if(!a)return;
- a.positions=positions;a.geometries=geometries;a.pins=[...pins];a.wallpaper=wallpaper;a.active=active;
+ a.layout=desktopLayout;a.positions=positions;a.geometries=geometries;a.pins=[...pins];a.wallpaper=wallpaper;a.active=active;
  a.sessions=[...win.values()].sort((a,b)=>Number(a.el.style.zIndex)-Number(b.el.style.zIndex)).map(s=>({repo:s.p.repo,minimized:s.minimized,maximized:s.maximized}));
  storage.write('spaces-v1',{current:currentSpaceId,spaces:workspaceList})
 }
 function updateWorkspaceLabel(){const a=activeWorkspace();if(a)$('space-name').textContent=a.builtin?T(a.name):a.name;$('local-label').textContent=a?(a.builtin?T(a.name):a.name):T('локальный режим')}
-function applyWorkspace(a){positions=validObj(a.positions);geometries=validObj(a.geometries);pins=cleanAppList(a.pins);wallpaper=validWall.includes(a.wallpaper)?a.wallpaper:'aurora';document.body.dataset.wallpaper=wallpaper;active=a.active||null;updateWorkspaceLabel();appearance()}
+function applyWorkspace(a){desktopLayout=layoutMode(a.layout);positions=validObj(a.positions);geometries=validObj(a.geometries);pins=cleanAppList(a.pins);wallpaper=validWall.includes(a.wallpaper)?a.wallpaper:'aurora';document.body.dataset.wallpaper=wallpaper;active=a.active||null;updateWorkspaceLabel();appearance()}
 function restoreSessions(a){
  const saved=cleanSessions(a.sessions),savedActive=a.active;restoringWorkspace=true;
  for(const entry of saved){const p=map.get(entry.repo);if(!p)continue;open(p);const state=win.get(p.repo);if(!state)continue;if(entry.maximized)maximize(state);if(entry.minimized)minimize(state)}

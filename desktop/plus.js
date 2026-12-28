@@ -54,7 +54,7 @@ function showSearch(state){
  const d=studioData();for(const k of ['md','html','css','js','json'])if(match(d[k]))result('Studio · '+k.toUpperCase(),'Совпадение в локальном документе','@studio');if(!list.children.length)list.append(node('p','muted','Ничего не найдено.'))}input.oninput=render;render();setTimeout(()=>input.focus(),30)
 }
 const backupGroups=[
- ['Рабочие пространства и профиль',['mil1n-desktop:spaces-v1','mil1n-desktop:profile','mil1n-desktop:appearance-v1','mil1n-desktop:launches','mil1n-hub:favs','mil1n-hub:theme','mil1n-os:recent','mil1n-os:language']],
+ ['Рабочие пространства и профиль',['mil1n-desktop:spaces-v1','mil1n-desktop:profile','mil1n-desktop:appearance-v1','mil1n-desktop:app-scale-v1','mil1n-desktop:launches','mil1n-hub:favs','mil1n-hub:theme','mil1n-os:recent','mil1n-os:language']],
  ['Документы Studio',['mil1n-desktop:studio-v1']],
  ['Локальные задачи To-Do',['todo.v4.local','todo.theme.v1','todo.accent.v1']],
  ['Локальный прогресс Guess the Number',['guess-number-profile-v2']]
@@ -68,6 +68,7 @@ async function validateBackup(key,v){
   const cleanGeo=(g,window=false)=>Object.fromEntries(Object.entries(obj(g)?g:{}).filter(([k,a])=>map.has(k)&&obj(a)&&[a.x,a.y,...(window?[a.w,a.h]:[])].every(n=>Number.isFinite(n)&&n>=0&&n<=20000)).map(([k,a])=>[k,window?{x:a.x,y:a.y,w:a.w,h:a.h}:{x:a.x,y:a.y}]));
   return {current:v.current,spaces:v.spaces.map(a=>({...normalizeWorkspace(a,workspaceDefaults.find(x=>x.id===a.id)),positions:cleanGeo(a.positions),geometries:cleanGeo(a.geometries,true)}))};
  }
+ if(key==='mil1n-desktop:app-scale-v1'){if(!obj(v))throw Error('Неверный масштаб приложений');return cleanScalePrefs(v)}
  if(key==='mil1n-desktop:profile'){if(!obj(v)||!str(v.name)||v.name.length>32)throw Error('Неверный профиль');return{name:v.name}}
  if(key==='mil1n-desktop:appearance-v1'){if(!obj(v)||!Object.hasOwn(accentColors,v.accent)||typeof v.motion!=='boolean')throw Error('Неверное оформление');const wall=Object.fromEntries(Object.entries(obj(v.wall)?v.wall:{}).filter(([k,s])=>/^[a-z0-9-]{1,60}$/.test(k)&&str(s)&&s.length<=1200000&&/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(s)).slice(0,10));return{accent:v.accent,motion:v.motion,wall}}
  if(key==='mil1n-desktop:launches'){if(!obj(v))throw Error('Неверные запуски');return Object.fromEntries(Object.entries(v).filter(([k,n])=>safeName(k)&&count(n)))}

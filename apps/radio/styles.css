@@ -185,8 +185,12 @@ main > section { margin-inline: auto; max-width: 1430px; }
 #playPauseBtn [data-symbol=play] { margin-left: 3px; }
 .transport #shuffleStation, .transport #timerBtn { color: var(--muted); }
 .transport #timerBtn.on { color: var(--accent); }
-.audio-controls { justify-content: flex-end; gap: 5px; }
-#volumeControl { width: clamp(72px, 8.5vw, 160px); padding: 0; height: 5px; }
+.audio-controls { justify-content: flex-end; gap: 5px; min-width: 0; }
+.volume-group { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 0 8px 0 0; border: 1px solid var(--line); border-radius: 22px; background: var(--panel); }
+#volumeControl { width: clamp(70px, 8.5vw, 142px); min-width: 0; padding: 0; height: 38px; margin: 0; accent-color: var(--accent); background: transparent; border: 0; }
+#muteBtn, #volumeControl { outline-offset: 2px; }
+#muteBtn[aria-pressed=true] { color: var(--accent); }
+#volumeValue { flex: 0 0 4ch; text-align: right; color: var(--sub); font-size: 12px; font-variant-numeric: tabular-nums; }
 #modeBar { background: var(--panel); display: flex; align-items: center; justify-content: center; gap: 16px; padding: 9px 16px; color: var(--sub); font-size: 13px; }
 #modeTime { font-variant-numeric: tabular-nums; }
 #stay { color: var(--accent); font-weight: 800; }
@@ -234,21 +238,21 @@ body:has(dialog[open]) { overflow: hidden; }
   .tabs { display: flex; height: var(--tabs); border-top: 1px solid var(--line); justify-content: space-around; }
   .tabs button { flex-direction: column; flex: 1; gap: 3px; color: var(--muted); font-size: 11px; }
   .tabs button[aria-current=page] { color: var(--accent); }
-  .audio-controls #volumeControl, #muteBtn { display: none; }
+  .audio-controls > button { display: none; }
   .audio-controls { justify-self: end; }
   .player { grid-template-columns: minmax(0, 1fr) auto auto; }
   .hero { padding-inline: 28px; margin-bottom: 24px; }
   .hero h1 { font-size: 38px; }
 }
 @media (max-width: 760px) {
-  :root { --pad: 17px; --head: 62px; --dock: 70px; }
+  :root { --pad: 17px; --head: 62px; --dock: 108px; }
   main { padding-top: 14px; }
   .top-actions { justify-content: end; }
   .brand { font-size: 21px; }
   .brand svg { width: 31px; margin-right: 8px; }
   .top { gap: 6px; }
   #addStation { width: 36px; height: 36px; padding: 0; border-radius: 50%; }
-  #addStation span, #shuffleStation, #timerBtn, .audio-controls, .search { display: none; }
+  #addStation span, #shuffleStation, #timerBtn, .search { display: none; }
   body[data-view=search] .top .brand { display: none; }
   body[data-view=search] .search { display: flex; height: 39px; padding-inline: 9px; gap: 6px; font-size: 13px; }
   .hero { background-position: 79% center; border-radius: 17px; min-height: 208px; padding: 24px 20px; }
@@ -256,7 +260,11 @@ body:has(dialog[open]) { overflow: hidden; }
   .hero h1 { font-size: 32px; margin: 9px 0 5px; }
   .hero p { font-size: 13px; max-width: 55%; }
   .eyebrow { font-size: 10px; }
-  .player { grid-template-columns: minmax(0, 1fr) auto; gap: 6px; padding: 0 12px; }
+  .player { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 54px 44px; gap: 0 6px; padding: 4px 12px 6px; }
+  .audio-controls { grid-column: 1 / -1; width: 100%; }
+  .volume-group { width: 100%; }
+  #volumeControl { flex: 1 1 0; width: auto; height: 42px; }
+  #muteBtn { width: 44px; height: 42px; }
   .transport { gap: 2px; }
   .transport #playPauseBtn { width: 42px; height: 42px; }
   .transport #playPauseBtn .icon { width: 19px; height: 19px; }
