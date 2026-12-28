@@ -19,6 +19,7 @@ const UI_EN={
  "Зашифрованные копии без облака":"Encrypted backups without cloud",
 
   "Локальная доска проектов, задачи, заметки и JSON-экспорт.": "Local project board, tasks, notes and JSON export.",
+  "Панель GitHub, отдельные Kanban-доски, релизы, CI и roadmap.": "GitHub dashboard, individual Kanban boards, releases, CI and roadmap.",
   "Предпросмотр антиспам-виджета; для защиты нужен сервер.": "Anti-spam widget preview; real protection requires a server.",
   "Безопасная локальная инвентаризация Windows и сравнение JSON-отчётов.": "Read-only Windows inventory and JSON report comparison.",
   "Учебный backend с локальным JSON health API.": "Educational backend with a local JSON health API.",

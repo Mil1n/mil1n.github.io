@@ -8,7 +8,7 @@ function ecoState(){const s=storage.read(ecoKey,{});return {history:Array.isArra
 function ecoSave(s){localStorage.setItem('mil1n-desktop:'+ecoKey,JSON.stringify(s))}
 const ecoTemplates=[
  {id:'focus',ru:'Глубокая работа',en:'Deep work',textRu:'Задачи, радио и таймер',textEn:'Tasks, radio & timer',apps:['To-Do','Radio-Online','Ultimate-Timer'],minutes:25},
- {id:'project',ru:'Проектная студия',en:'Project studio',textRu:'Доска проекта, заметки и Studio',textEn:'Project board, notes & Studio',apps:['my-project','@drive','@studio','Ultimate-Timer'],minutes:50},
+ {id:'project',ru:'Проектная студия',en:'Project studio',textRu:'Dev Center, заметки и Studio',textEn:'Dev Center, notes & Studio',apps:['my-project','@drive','@studio','Ultimate-Timer'],minutes:50},
  {id:'study',ru:'Учёба',en:'Study',textRu:'Задачи, калькулятор и таймер',textEn:'Tasks, calculator & timer',apps:['To-Do','Calculator','Ultimate-Timer'],minutes:30},
  {id:'play',ru:'Игровой вечер',en:'Game night',textRu:'Игровой центр и выбранные игры',textEn:'Game Center & selected games',apps:['@games','Chess','Snake-Game'],minutes:20}
 ];
@@ -20,7 +20,7 @@ function ecoPath(entries,item){const names=[item.name];let p=item.parent;for(let
 async function ecoOpenFile(id){open(map.get('@drive'));const state=win.get('@drive');if(state?.driveOpenItem)await state.driveOpenItem(id)}
 function ecoMatches(q,...s){return s.some(v=>String(v||'').normalize('NFKC').toLocaleLowerCase(locale).includes(q))}
 function ecoBoard(){const p=readLocal('mil1n-project-board-v1',{});return p&&typeof p==='object'?p:{}}
-function ecoProjects(){const b=ecoBoard();const p=Array.isArray(b.projects)?b.projects:[b];return p.filter(x=>x&&typeof x.name==='string'&&x.name.trim())}
+function ecoProjects(){const v=readLocal('mil1n-dev-center-v2',null);const b=ecoBoard();const p=v?.version===2&&v.boards&&typeof v.boards==='object'&&!Array.isArray(v.boards)?Object.values(v.boards).slice(0,200):Array.isArray(b.projects)?b.projects:[b];return p.filter(x=>x&&typeof x.name==='string'&&x.name.trim())}
 function ecoCommands(){
  const c=[
   [E('Рабочие сценарии','Workflows'),E('Собери рабочее пространство','Set up a workspace'),'workflow automation сценарий автоматизация',()=>open(map.get('@workflow'))],
@@ -46,7 +46,7 @@ async function ecoSearch(){
  if(q){
  for(const a of [...sys,...apps].filter(a=>ecoMatches(q,a.title,T(a.title),a.description,T(a.description),a.repo,a.category)).slice(0,18))add(T(a.title),a.system?E('Система','System'):T(a.category),()=>open(a));
  for(const t of localTasks().filter(t=>ecoMatches(q,t.title,t.notes)).slice(0,12))add(t.title,E('Задача · To-Do','Task · To-Do'),()=>open(map.get('To-Do')));
- for(const p of ecoProjects().filter(p=>ecoMatches(q,p.name,p.notes)).slice(0,8))add(p.name,'Project Board',()=>open(map.get('my-project')));
+ for(const p of ecoProjects().filter(p=>ecoMatches(q,p.name,p.notes)).slice(0,8))add(p.name,'MIL1N Dev Center',()=>open(map.get('my-project')));
  const d=studioData();for(const k of ['md','html','css','js','json'])if(ecoMatches(q,d[k]))add('Studio · '+k.toUpperCase(),E('Совпадение в документе','Document match'),()=>open(map.get('@studio')));
  try{const files=await Mil1nDrive.read();for(const x of files.filter(x=>ecoMatches(q,x.name,x.kind==='file'?x.text:'')).slice(0,20))add(x.name,'Drive · '+ecoPath(files,x),()=>ecoOpenFile(x.id))}catch{}
  }

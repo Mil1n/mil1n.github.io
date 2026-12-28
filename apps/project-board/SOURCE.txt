@@ -1,3 +1,3 @@
-Source: https://github.com/Mil1n/my-project/tree/f3aa691eccd7c6623326ad4ce56164d99b3a2ee6
-Snapshot: f3aa691eccd7c6623326ad4ce56164d99b3a2ee6
+Source: https://github.com/Mil1n/my-project/tree/f825da16bd5e25de9a2419d23a02f4a6ef75369a
+Snapshot: f825da16bd5e25de9a2419d23a02f4a6ef75369a
 Public browser build; original licenses retained.

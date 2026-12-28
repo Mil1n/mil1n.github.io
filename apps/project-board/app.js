@@ -1,31 +1,90 @@
-import {blank,normalize,completion,arrange,githubIssue} from './model.mjs';
+import {completion} from './model.mjs';
+import {LOCAL,boardKey,normalizeCenter,getBoard,withBoard,repoRows,publicSnapshot,currentStats,tasksByView,taskFields,nextStage,validateImport,workflowSummary,releaseSummary} from './dev-model.mjs';
 const $=id=>document.getElementById(id);
-const key='mil1n-project-board-v1';
-let state=blank(), editing=null;
-try {state=normalize(JSON.parse(localStorage.getItem(key)));}catch{}
+const key='mil1n-dev-center-v2',legacyKey='mil1n-project-board-v1',cacheKey='mil1n-dev-center-public-v1';
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+let state=normalizeCenter(read(key),read(legacyKey)),repos=[],checkedAt='',dataSource='Снимок',view='overview',editing=null;
+const details=new Map();
 const today=()=>new Date().toLocaleDateString('sv-SE');
-function save(){try{localStorage.setItem(key,JSON.stringify(state));$('status').textContent='Сохранено локально.';}catch{$('status').textContent='Не удалось сохранить. Скачайте JSON.';}}
-function node(tag,text){const n=document.createElement(tag);if(text)n.textContent=text;return n;}
-function reset(){editing=null;$('task').value='';$('due').value='';$('priority').value='normal';$('issue').value='';$('submitTask').textContent='Добавить';$('cancelEdit').hidden=true;}
-function render(){
-  const stats=completion(state.tasks);$('percent').textContent=stats.percent+'%';$('counts').textContent=stats.done+' из '+stats.total+' задач';$('progress').max=Math.max(1,stats.total);$('progress').value=stats.done;
-  const list=arrange(state.tasks,{query:$('query').value,filter:$('filter').value,sort:$('sort').value,today:today()});
-  $('tasks').replaceChildren();$('empty').hidden=!!list.length;$('empty').textContent=state.tasks.length?'Нет подходящих задач.':'Добавьте первую задачу.';
-  for(const task of list){const li=node('li');li.dataset.done=String(task.done);const check=node('input');check.type='checkbox';check.checked=task.done;check.setAttribute('aria-label','Выполнена: '+task.text);check.onchange=()=>{task.done=check.checked;save();render();};const body=node('div');body.className='task-body';body.append(node('span',task.text));const detail=node('small',({high:'Высокий',normal:'Обычный',low:'Низкий'}[task.priority])+(task.due?' · '+task.due:'')+(!task.done&&task.due&&task.due<today()?' · Просрочено':''));body.append(detail);if(task.issue){const a=node('a','GitHub issue ↗');a.href=task.issue;a.target='_blank';a.rel='noopener noreferrer';body.append(a);}const edit=node('button','Изменить');edit.type='button';edit.onclick=()=>{editing=task.id;$('task').value=task.text;$('priority').value=task.priority;$('due').value=task.due;$('issue').value=task.issue;$('submitTask').textContent='Сохранить';$('cancelEdit').hidden=false;$('task').focus();};const del=node('button','Убрать');del.type='button';del.onclick=()=>{if(confirm('Убрать задачу?')){state.tasks=state.tasks.filter(x=>x!==task);if(editing===task.id)reset();save();render();}};li.append(check,body,edit,del);$('tasks').append(li);}
+const formatDate=d=>d?new Date(d).toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'}):'—';
+const shortDate=d=>d?new Date(d).toLocaleDateString('ru-RU',{day:'numeric',month:'short'}):'—';
+const priorityLabel={high:'Высокий',normal:'Обычный',low:'Низкий'};
+const kindLabel={feature:'Функция',bug:'Исправление',release:'Релиз',idea:'Идея'};
+const stageLabel={todo:'В планах',doing:'В работе',done:'Готово'};
+const selectedRepo=()=>repos.find(r=>r.key===state.selected);
+const titleFor=k=>k===LOCAL?(state.boards[k]?.name||'Личная доска'):(repos.find(r=>r.key===k)?.name||k.slice(5));
+function el(tag,cls='',text=''){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+function btn(text,cb,cls='secondary',label=''){const b=el('button',cls,text);b.type='button';b.onclick=cb;if(label)b.setAttribute('aria-label',label);return b}
+function badge(t,cls=''){return el('span','badge '+cls,t)}
+function link(text,url){const a=el('a','',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
+function note(text,error=false){$('boardStatus').textContent=text;$('globalStatus').textContent=text;$('globalStatus').className=error?'error':''}
+function persist(silent=false){try{localStorage.setItem(key,JSON.stringify(state));const b=getBoard(state,LOCAL);localStorage.setItem(legacyKey,JSON.stringify(b));if(!silent)note('Сохранено локально');return true}catch{note('Не удалось сохранить. Сделайте резервную копию JSON.',true);return false}}
+function refreshSource(){const date=checkedAt?new Date(checkedAt).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';$('sourceStatus').textContent=checkedAt?dataSource+' · '+date:dataSource;}
+function show(v,scroll=true){if(!['overview','repos','board','roadmap'].includes(v))v='overview';view=v;for(const p of document.querySelectorAll('.view'))p.hidden=p.id!==v;for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-current',b.dataset.view===v?'page':'false');$('crumb').textContent=v.toUpperCase();$('pageTitle').textContent={overview:'Панель разработчика',repos:'Репозитории',board:'Рабочая доска',roadmap:'План развития'}[v];if(v==='board'){renderBoard(true)}else if(v==='repos')renderRepos();else if(v==='overview')renderOverview();else renderRoadmap();if(scroll)window.scrollTo({top:0,behavior:'instant'})}
+function chooseBoard(k){if(k!==state.selected){state.selected=k;editing=null;resetForm()}persist(true);show('board')}
+function side(){const local=getBoard(state,LOCAL);$('localCount').textContent=String(local.tasks.filter(t=>!t.done).length);$('sideFavorites').replaceChildren();for(const k of state.favorites){const b=btn('★ '+titleFor(k),()=>chooseBoard(k),'','Открыть '+titleFor(k));$('sideFavorites').append(b)}}
+function allTasks(){return Object.entries(state.boards).flatMap(([k,b])=>b.tasks.map(t=>({...t,project:k,projectName:titleFor(k)})))}
+function row(title,sub,action,label='Открыть'){const r=el('div','data-row'),m=el('div','row-main');m.append(el('strong','',title),el('small','',sub));r.append(m,btn(label,action));return r}
+function empty(text){return el('p','empty',text)}
+function refreshViews(){side();renderOverview();renderRepos();renderRoadmap();if(view==='board')renderBoard(false)}
+function renderOverview(){
+ const s=currentStats(state,repos,today());const metrics=[['Публичные репозитории',s.repos,'Публичный каталог'],['Звёзды GitHub',s.stars,'Суммарно по каталогу'],['Открытые задачи',s.open,s.overdue+' просрочено'],['Недавняя активность',s.recent,'Репозитории за 7 дней']];
+ $('metrics').replaceChildren(...metrics.map(([label,val,desc],i)=>{const a=el('article','metric');a.append(el('small','',label),el('strong',i===2?'accent':'',String(val)),el('small','',desc));return a}));
+ const latest=[...repos].filter(r=>r.pushed).sort((a,b)=>b.pushed.localeCompare(a.pushed)).slice(0,5);
+ $('recent').replaceChildren(...(latest.length?latest.map(r=>row(r.name,(r.language||'—')+' · '+formatDate(r.pushed),()=>chooseBoard(r.key),'Доска →')):[empty('Нет данных активности. Обнови GitHub.')]));
+ const upcoming=allTasks().filter(t=>!t.done).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')).slice(0,5);
+ $('upcoming').replaceChildren(...(upcoming.length?upcoming.map(t=>row(t.text,t.projectName+' · '+(t.due||'Без срока'),()=>chooseBoard(t.project),'К задаче →')):[empty('Здесь будут задачи и сроки твоих проектов. Добавь первую на рабочей доске.')]));
+ const counts={};for(const r of repos)counts[r.language]=(counts[r.language]||0)+1;
+ const langs=Object.entries(counts).sort((a,b)=>b[1]-a[1]);$('languages').replaceChildren(...(langs.length?langs.map(([name,n])=>{const line=el('div','language-line'),head=el('span');head.append(el('strong','',name),el('span','',String(n)));const bar=el('div','bar'),fill=el('i');fill.style.width=(n/repos.length*100)+'%';bar.append(fill);line.append(head,bar);return line}):[empty('Нет данных о языках')]));
 }
-$('name').value=state.name;$('notes').value=state.notes;
-for(const field of ['name','notes'])$(field).oninput=()=>{state[field]=$(field).value;save();};
-for(const field of ['query','filter','sort'])$(field).oninput=render;
-$('cancelEdit').onclick=reset;
-$('add').onsubmit=e=>{e.preventDefault();const text=$('task').value.trim(),issue=githubIssue($('issue').value);if(!text||(!editing&&state.tasks.length>=200))return;if($('issue').value&&!issue){$('status').textContent='Введите HTTPS-адрес публичной GitHub issue без параметров.';return;}const fields={text,priority:$('priority').value,due:$('due').value,issue};if(editing){const task=state.tasks.find(t=>t.id===editing);if(task)Object.assign(task,fields);}else state.tasks.push({id:globalThis.crypto?.randomUUID?.()??Date.now()+'-'+Math.random(),done:false,...fields});reset();save();render();};
-$('export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='mil1n-project.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
-$('import').onchange=async()=>{const file=$('import').files[0];$('import').value='';if(!file||file.size>300000)return;try{const raw=JSON.parse(await file.text());if(!raw||typeof raw.name!=='string'||!Array.isArray(raw.tasks))throw Error();if(!confirm('Заменить текущую доску данными из JSON?'))return;state=normalize(raw);$('name').value=state.name;$('notes').value=state.notes;reset();save();render();}catch{$('status').textContent='Неверный формат JSON.';}};
-render();
-
-// Optional, explicit same-origin integration; standalone use remains unchanged.
-try {
-  if(window.parent!==window&&window.parent.location.origin===location.origin){
-    $('mil1nWorkspace').hidden=false;
-    $('mil1nWorkspace').onclick=()=>window.parent.postMessage({type:'MIL1N_PROJECT_WORKSPACE',name:state.name.slice(0,100)},location.origin);
-  }
-}catch{}
+function renderRepos(){
+ const prev=$('lang').value;const langs=[...new Set(repos.map(r=>r.language))].sort();$('lang').replaceChildren(new Option('Все языки',''),...langs.map(x=>new Option(x,x)));if(langs.includes(prev))$('lang').value=prev;
+ const q=$('repoQuery').value.trim().toLowerCase(),lng=$('lang').value,sort=$('repoSort').value;
+ const list=repos.filter(r=>(!q||[r.name,r.description,r.language].join(' ').toLowerCase().includes(q))&&(!lng||r.language===lng)&&(!$('onlyFav').checked||state.favorites.includes(r.key)))
+ .sort((a,b)=>sort==='name'?a.name.localeCompare(b.name):sort==='stars'?b.stars-a.stars||a.name.localeCompare(b.name):b.pushed.localeCompare(a.pushed)||a.name.localeCompare(b.name));
+ $('repoCount').textContent=list.length+' / '+repos.length;$('repoEmpty').hidden=!!list.length;
+ $('repoGrid').replaceChildren(...list.map(r=>{const c=el('article','repo-card');const head=el('div','card-top'),fav=state.favorites.includes(r.key),star=btn(fav?'★':'☆',()=>{state.favorites=fav?state.favorites.filter(k=>k!==r.key):[...state.favorites,r.key];persist(true);side();renderRepos()},'star',(fav?'Убрать из избранного: ':'В избранное: ')+r.name);star.setAttribute('aria-pressed',String(fav));head.append(el('h3','',r.name),star);c.append(head,el('p','',r.description||'Описание не указано'));const data=el('div','repo-data');data.append(badge(r.language),el('span','','★ '+r.stars),el('span','','⑂ '+r.forks),el('span','','◉ '+r.issues));if(r.archived)data.append(badge('Архив','amber'));c.append(data);
+ const b=getBoard(state,r.key),stats=completion(b.tasks),pb=el('progress');pb.max=Math.max(1,stats.total);pb.value=stats.done;pb.setAttribute('aria-label','Выполнено задач '+stats.percent+'%');c.append(el('small','muted',(r.branch||'—')+' · обновлён '+formatDate(r.pushed)),pb,el('small','muted',stats.total?stats.done+' / '+stats.total+' локальных задач':'Локальная доска ещё пуста'));const actions=el('div','card-actions');actions.append(btn('Открыть доску →',()=>chooseBoard(r.key),'primary'),link('GitHub ↗','https://github.com/Mil1n/'+encodeURIComponent(r.name)));c.append(actions);return c}));
+}
+function resetForm(){editing=null;$('add').reset();$('submitTask').textContent='Добавить задачу';$('cancelEdit').hidden=true}
+function editTask(t){editing=t.id;for(const f of ['task','kind','priority','due','stage','issue'])$(f).value=f==='task'?t.text:t[f]||'';$('submitTask').textContent='Сохранить задачу';$('cancelEdit').hidden=false;$('task').focus();$('task').scrollIntoView({block:'center',behavior:'smooth'})}
+function renderBoard(full=false){
+ const r=selectedRepo(),b=getBoard(state,state.selected);const title=titleFor(state.selected);$('boardTitle').textContent=title;
+ if(full){const keys=[...new Set([LOCAL,...Object.keys(state.boards),...repos.map(r=>r.key),state.selected])];$('boardPicker').replaceChildren(...keys.map(k=>new Option(k===LOCAL?'Личная доска':titleFor(k),k)));$('boardPicker').value=state.selected;$('name').value=b.name|| (state.selected===LOCAL?'':title);$('notes').value=b.notes||''}
+ $('repoDetails').hidden=!r;$('repoLink').hidden=!r;if(r)$('repoLink').href='https://github.com/Mil1n/'+encodeURIComponent(r.name);
+ const stats=completion(b.tasks);$('percent').textContent=stats.percent+'%';$('counts').textContent=stats.done+' из '+stats.total+' задач';$('progress').max=Math.max(1,stats.total);$('progress').value=stats.done;
+ const tasks=tasksByView(b,{query:$('query').value,stage:$('filter').value,kind:$('taskKind').value,today:today(),sort:$('sort').value});$('kanban').replaceChildren();
+ for(const stage of ['todo','doing','done']){const col=el('section','column'),head=el('div','column-heading'),list=tasks.filter(t=>t.stage===stage);head.append(el('span','',stageLabel[stage]),badge(String(list.length),stage==='done'?'green':''));col.append(head);if(!list.length)col.append(empty('Нет задач'));for(const t of list){const card=el('article','task-card '+stage);card.append(el('strong','',t.text));const tags=el('div','inline');tags.append(badge(kindLabel[t.kind]||'Функция'),badge(priorityLabel[t.priority],t.priority==='high'?'amber':''));if(t.due)tags.append(badge(t.due,!t.done&&t.due<today()?'red':''));card.append(tags);if(t.issue)card.append(link('GitHub issue ↗',t.issue));
+ const actions=el('div','inline');actions.append(btn(stage==='todo'?'Начать →':stage==='doing'?'Готово ✓':'Вернуть в планы',()=>{const cur=withBoard(state,state.selected);cur.tasks=cur.tasks.map(x=>x.id===t.id?nextStage(x):x);persist();refreshViews()},'task-next',stageLabel[stage]+': '+t.text),btn('Изменить',()=>editTask(t),'secondary','Изменить: '+t.text),btn('Убрать',()=>{if(confirm('Убрать задачу «'+t.text+'»?')){const cur=withBoard(state,state.selected);cur.tasks=cur.tasks.filter(x=>x.id!==t.id);if(editing===t.id)resetForm();persist();refreshViews()}},'secondary','Убрать: '+t.text));card.append(actions);col.append(card)}$('kanban').append(col)}
+ if(full)renderDetails();
+}
+function renderRoadmap(){const q=$('roadQuery').value.toLowerCase(),f=$('roadFilter').value,k=$('roadKind').value;const list=allTasks().filter(t=>(!q||[t.text,t.projectName].join(' ').toLowerCase().includes(q))&&(k==='all'||t.kind===k)&&(f==='all'||f==='done'&&t.done||f==='open'&&!t.done||f==='overdue'&&!t.done&&t.due&&t.due<today())).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||a.projectName.localeCompare(b.projectName));$('roadList').replaceChildren(...(list.length?list.map(t=>{const r=row(t.text,t.projectName+' · '+(kindLabel[t.kind]||'Функция')+' · '+(t.due||'Без срока')+' · '+stageLabel[t.stage],()=>{chooseBoard(t.project);editTask(t)},'Редактировать →');return r}):[empty('Нет задач по выбранным фильтрам.')]))}
+function renderDetails(){const r=selectedRepo();if(!r)return;const d=details.get(r.key);$('checkStatus').disabled=!!d?.loading;$('detailStatus').textContent=d?.loading?'Проверяю публичные данные…':d?.checkedAt?'Проверено '+new Date(d.checkedAt).toLocaleString('ru-RU'):'Нажми «Проверить статус», чтобы получить данные GitHub.';$('release').replaceChildren();$('workflows').replaceChildren();if(!d||d.loading){$('release').append(el('p','muted','—'));$('workflows').append(el('p','muted','—'));return}
+ if(d.release?.tag){$('release').append(el('strong','',d.release.tag),el('p','muted',d.release.name||'Релиз'),el('p','muted',formatDate(d.release.date)),link('Все релизы ↗','https://github.com/Mil1n/'+encodeURIComponent(r.name)+'/releases'))}else $('release').append(el('p','muted',d.releaseError||'Опубликованных стабильных релизов нет'));
+ if(d.workflows?.length){for(const w of d.workflows){const row=el('div','data-row'),main=el('div','row-main');main.append(w.id?link(w.name||'Workflow','https://github.com/Mil1n/'+encodeURIComponent(r.name)+'/actions/runs/'+w.id):el('strong','',w.name),el('small','',shortDate(w.date)));let status=w.conclusion||w.status||'unknown';row.append(main,badge(status,status==='success'?'green':status==='failure'||status==='cancelled'?'red':'amber'));$('workflows').append(row)}}else $('workflows').append(el('p','muted',d.workflowError||'Публичных запусков не найдено'));
+}
+async function request(path){const r=await fetch('https://api.github.com'+path,{credentials:'omit',referrerPolicy:'no-referrer',headers:{Accept:'application/vnd.github+json'},signal:AbortSignal.timeout(12000)});if(r.status===404)return null;if(!r.ok)throw Error(r.status===403||r.status===429?'Лимит GitHub API, попробуй позже':'GitHub HTTP '+r.status);return r.json()}
+async function checkStatus(){
+ const r=selectedRepo();if(!r)return;const previous=details.get(r.key);if(previous?.loading)return;details.set(r.key,{loading:true});renderDetails();
+ const path='/repos/Mil1n/'+encodeURIComponent(r.name);const [rel,ci]=await Promise.allSettled([request(path+'/releases/latest'),request(path+'/actions/runs?per_page=6&branch='+encodeURIComponent(r.branch||'master'))]);
+ const out={checkedAt:new Date().toISOString()};if(rel.status==='fulfilled'){try{out.release=rel.value===null?null:releaseSummary(rel.value)}catch(e){out.releaseError=e.message}}else out.releaseError=rel.reason.message;
+ if(ci.status==='fulfilled'){try{if(ci.value===null)out.workflowError='Статус Actions недоступен';else out.workflows=workflowSummary(ci.value)}catch(e){out.workflowError=e.message}}else out.workflowError=ci.reason.message;
+ details.set(r.key,out);if(selectedRepo()?.key===r.key&&view==='board')renderDetails();
+}
+async function refresh(){if($('refresh').disabled)return;$('refresh').disabled=true;$('sourceStatus').textContent='Обновляю GitHub…';try{let raw=await request('/users/Mil1n/repos?type=owner&per_page=100');if(!raw)throw Error('Публичный каталог GitHub недоступен');const rows=repoRows(raw,true);if(!rows.length&&repos.length)throw Error('Пустой ответ GitHub: сохранён каталог');repos=rows;checkedAt=new Date().toISOString();dataSource='GitHub · сейчас';try{localStorage.setItem(cacheKey,JSON.stringify({checkedAt,repos}))}catch{}refreshViews();refreshSource()}catch(e){dataSource='Снимок · '+e.message;refreshSource()}finally{$('refresh').disabled=false}}
+async function init(){
+ try{const response=await fetch('./public-repos.json');if(!response.ok)throw Error();const v=publicSnapshot(await response.json());repos=v.repos;checkedAt=v.checkedAt;dataSource='Снимок GitHub'}catch{dataSource='Каталог недоступен'}
+ try{const cached=publicSnapshot(read(cacheKey));if(Date.parse(cached.checkedAt)>Date.parse(checkedAt||'1970-01-01')){repos=cached.repos;checkedAt=cached.checkedAt;dataSource='Локальный кэш GitHub'}}catch{}
+ refreshSource();refreshViews();show(view,false);
+}
+for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>show(b.dataset.view);for(const b of document.querySelectorAll('[data-go]'))b.onclick=()=>show(b.dataset.go);
+$('openLocal').onclick=()=>chooseBoard(LOCAL);$('boardPicker').onchange=()=>chooseBoard($('boardPicker').value);$('newRoadmap').onclick=()=>{chooseBoard(state.selected);$('task').focus()};
+for(const f of ['repoQuery','lang','repoSort','onlyFav'])$(f).oninput=renderRepos;for(const f of ['query','filter','taskKind','sort'])$(f).oninput=()=>renderBoard(false);for(const f of ['roadQuery','roadFilter','roadKind'])$(f).oninput=renderRoadmap;
+$('refresh').onclick=refresh;$('checkStatus').onclick=checkStatus;
+for(const f of ['name','notes'])$(f).oninput=()=>{try{withBoard(state,state.selected)[f]=$(f).value;persist();side();if(f==='name'&&state.selected===LOCAL)$('boardTitle').textContent=titleFor(LOCAL)}catch(e){note(e.message,true)}};
+$('cancelEdit').onclick=resetForm;$('add').onsubmit=e=>{e.preventDefault();try{const fields=taskFields({text:$('task').value,kind:$('kind').value,priority:$('priority').value,due:$('due').value,stage:$('stage').value,issue:$('issue').value});const b=withBoard(state,state.selected);if(editing){const t=b.tasks.find(t=>t.id===editing);if(!t)throw Error('Задача уже удалена');Object.assign(t,fields)}else{if(b.tasks.length>=200)throw Error('Лимит 200 задач на доску');b.tasks.push({id:globalThis.crypto?.randomUUID?.()??Date.now()+'-'+Math.random(),...fields})}if(!b.name&&state.selected!==LOCAL)b.name=titleFor(state.selected);resetForm();persist();refreshViews()}catch(e){note(e.message,true)}};
+$('export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));const a=el('a');a.href=url;a.download='mil1n-dev-center.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+$('import').onchange=async()=>{const file=$('import').files[0];$('import').value='';if(!file)return;try{if(file.size>20*1024*1024)throw Error('Копия слишком большая (20 МБ)');const raw=JSON.parse(await file.text());const next=validateImport(raw);if(!confirm(raw?.version===2?'Заменить все локальные доски резервной копией?':'Импорт старой доски заменит только личную доску. Продолжить?'))return;if(raw?.version===2)state=next;else {state.boards[LOCAL]=next.boards[LOCAL];state.selected=LOCAL}resetForm();persist();refreshViews();show('board')}catch(e){note('Не удалось импортировать: '+e.message,true)}};
+window.addEventListener('storage',e=>{if(e.key===key){state=normalizeCenter(read(key),read(legacyKey));resetForm();refreshViews();if(view==='board')renderBoard(true)}});
+try{if(window.parent!==window&&window.parent.location.origin===location.origin){$('mil1nWorkspace').hidden=false;$('mil1nWorkspace').onclick=()=>window.parent.postMessage({type:'MIL1N_PROJECT_WORKSPACE',name:(getBoard(state,state.selected).name||titleFor(state.selected)).slice(0,100)},location.origin)}}catch{}
+persist(true);side();show('overview',false);init();

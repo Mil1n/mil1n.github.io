@@ -291,10 +291,10 @@
   },
   {
     "repo": "my-project",
-    "title": "Project Board",
-    "category": "Продуктивность",
+    "title": "MIL1N Dev Center",
+    "category": "AI и разработка",
     "slug": "project-board",
-    "description": "Локальная доска проектов, задачи, заметки и JSON-экспорт.",
+    "description": "Панель GitHub, отдельные Kanban-доски, релизы, CI и roadmap.",
     "kind": "local",
     "logo": "apps/project-board/favicon.svg",
     "branch": "master"
