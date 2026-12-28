@@ -8,6 +8,8 @@ to the caller. No GitHub token, private repository, or remote mutation is used.
 from pathlib import Path
 import argparse, datetime, json, os, re, shutil, subprocess, tempfile, urllib.request, concurrent.futures, base64, hashlib
 
+from build_echo_portal import build_echo
+
 ROOT=Path(__file__).resolve().parents[1]
 APP_DIRS={
  'Radio-Online':('radio',['assets','js','css']),
@@ -27,6 +29,7 @@ APP_DIRS={
  'Checkers':('checkers',['src']),
  'MAISON-ROYALE':('maison',[]),
  '3D-Game-Vector':('vector',None),
+ 'Echo-Arena-Survival':('echo-arena',None),
  'Chess':('chess',None),
  'Habit-Tracker':('habits',None),
  'Chat-Bot':('milo',None),
@@ -88,6 +91,9 @@ def unpack_maison_assets(dst):
 def build_bundled(src,dst,name,tmp):
  env={k:v for k,v in os.environ.items() if not re.search(r'TOKEN|SECRET|PASSWORD|API_KEY|AUTHORIZATION|CREDENTIAL',k,re.I)}
  env.update({'npm_config_cache':str(tmp/'npm-cache'),'XDG_CACHE_HOME':str(tmp/'cache'),'XDG_DATA_HOME':str(tmp/'data')})
+ if name=='Echo-Arena-Survival':
+  cmd('pnpm','--store-dir='+str(tmp/'pnpm'),'install','--frozen-lockfile','--ignore-scripts',cwd=src,env=env)
+  return build_echo(src,dst,env,cmd('git','rev-parse','HEAD',cwd=src))
  if name=='3D-Game-Vector':
   cmd('pnpm','--store-dir='+str(tmp/'pnpm'),'install','--frozen-lockfile','--ignore-scripts',cwd=src,env=env)
   cmd('pnpm','run','build',cwd=src,env=env)

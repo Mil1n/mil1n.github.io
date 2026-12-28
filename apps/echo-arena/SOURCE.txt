@@ -1,4 +1,3 @@
-MIL1N Echo Arena: Paradox 3.0
-Public browser distribution only; upstream source repository remains private.
-Build ID: 7f77a88e5eccbebdafb89f36dcd5a3ce197d3ecf
-Original license and third-party notices included.
+Source: https://github.com/Mil1n/Echo-Arena-Survival/tree/3c862c42fafc77e1ca0299322bec63e9d106683b
+Snapshot: 3c862c42fafc77e1ca0299322bec63e9d106683b
+Public browser build; original licenses retained.
