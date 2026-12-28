@@ -1,0 +1,25 @@
+:root{color-scheme:dark;font:15px system-ui;color:#e3edf2;background:#101b25;--mint:#99f2c4}*{box-sizing:border-box}main{max-width:680px;margin:auto;padding:20px}header{display:flex;align-items:center;gap:12px}header div{flex:1}h1{font-size:27px;margin:0}header p{margin:4px 0;color:#a6bbc9}aside,section,#status{border:1px solid #345262;border-radius:16px;padding:17px;margin:14px 0;background:#142533}aside{color:#c1dcdc}h2{font-size:19px;color:var(--mint);margin-top:0}p,label{line-height:1.55;color:#b9c9d4}label{display:block;margin:10px 0 4px}input:not([type=checkbox]){width:100%;padding:11px;border:1px solid #456374;border-radius:8px;background:#0e1e2b;color:inherit;}input[type=checkbox]{accent-color:#74d7a7}button{padding:10px 14px;margin:10px 0 0;border-radius:9px;background:#214c48;color:#eafdf4;border:1px solid #538d7b;cursor:pointer;font:inherit}button:disabled{opacity:.42;cursor:not-allowed}button:focus-visible,input:focus-visible{outline:2px solid #e6bf77}details{margin:12px 0}#files{max-height:230px;overflow:auto;overflow-wrap:anywhere}#preview{white-space:pre-wrap;overflow-wrap:anywhere}#status{position:sticky;bottom:8px;min-height:44px;background:#173d3a}#status:empty{display:none}.row{display:flex;flex-wrap:wrap;gap:8px}@media(max-width:440px){main{padding:10px}section{padding:12px}h1{font-size:22px}}
+
+/* Use adjacent task panels in desktop windows; preserve natural flow on phones. */
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 82% 0,#1d4647 0,transparent 58%),#101b25}
+main{max-width:1120px;padding:clamp(12px,2.4vw,25px)}
+header{padding:9px 5px}
+header img{border-radius:13px;background:#1a3b45;padding:4px}
+aside,section,#status{background:linear-gradient(145deg,#172e3b,#142533);box-shadow:0 12px 30px #05131e45}
+h2{font-size:20px;letter-spacing:-.02em}
+button:not(:disabled):hover{background:#2c6259;border-color:#99f2c4}
+section>p{margin:5px 0 12px}
+@media(min-width:850px){
+ main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;align-items:start}
+ header,aside,main>section:nth-of-type(3),#status{grid-column:1/-1}
+ main>aside,main>section,#status{margin:0;min-width:0}
+}
+@media(max-height:700px) and (min-width:850px){
+ main{padding:10px 24px;gap:10px}
+ section,aside{padding:13px}
+ h2{margin-bottom:6px}
+ p,label{line-height:1.35}
+ label{margin:7px 0 3px}
+ input:not([type=checkbox]){padding:8px}
+ button{padding:7px 12px;margin:6px 0 0}
+}

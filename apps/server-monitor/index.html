@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="dark">
+  <title>MIL1N Server Monitor</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><img src="./icon.svg" width="38" height="38" alt=""><div><span class="overline">MIL1N OS / INFRA</span><h1 data-i18n="title">Мониторинг сервера</h1></div></div>
+      <div class="header-actions"><span class="status" id="status" data-mode="demo"><i></i><span id="statusText">DEMO</span></span><button type="button" class="language" id="language" aria-label="English">EN</button></div>
+    </header>
+    <section class="summary panel">
+      <div class="summary-copy">
+        <p class="overline" data-i18n="summaryEyebrow">ПАНЕЛЬ РЕСУРСОВ</p>
+        <h2 data-i18n="summaryTitle">Состояние системы</h2>
+        <p class="muted" id="sourceMessage" role="status" aria-live="polite"></p>
+        <div class="summary-meta"><span id="sampleTime">—</span><span id="endpointLabel"></span></div>
+      </div>
+      <div class="summary-actions">
+        <button id="refresh" type="button" class="primary" data-i18n="refresh">Обновить</button>
+        <button id="demo" type="button" class="secondary" data-i18n="demo">Демо</button>
+        <button id="disconnect" type="button" class="secondary" data-i18n="disconnect" hidden>Отключиться</button>
+      </div>
+    </section>
+    <section class="panel connection" aria-labelledby="connectionTitle">
+      <div class="section-header"><div><h2 id="connectionTitle" data-i18n="connectionTitle">Подключение</h2><p class="muted" data-i18n="connectionHint">Адрес HTTPS-прокси и выданный владельцем токен. Никаких запросов без подключения.</p></div><span class="chip" data-i18n="readOnly">ТОЛЬКО ЧТЕНИЕ</span></div>
+      <form id="connectForm" autocomplete="off">
+        <label><span data-i18n="endpoint">Адрес HTTPS</span><input id="endpoint" type="url" required maxlength="500" placeholder="https://monitor.example.com" autocomplete="off" spellcheck="false"></label>
+        <label><span data-i18n="token">Токен доступа</span><input id="token" type="password" required minlength="32" maxlength="128" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="••••••••••••••••••••••••"></label>
+        <button class="primary" type="submit" id="connect" data-i18n="connect">Подключить</button>
+      </form>
+      <div class="form-footer"><p class="muted" data-i18n="privacy">Токен только в памяти этой страницы. После отключения или перезагрузки он удаляется.</p><label class="poll"><input id="poll" type="checkbox" disabled><span data-i18n="poll">Автообновление 15 сек.</span></label></div>
+      <p class="notice" id="notice" role="status" aria-live="polite"></p>
+    </section>
+    <section aria-labelledby="metricsTitle" class="metrics-section">
+      <div class="section-header"><div><h2 id="metricsTitle" data-i18n="metrics">Ресурсы</h2><p class="muted" data-i18n="metricsHint">Текущий снимок · история только в этой вкладке.</p></div><span id="historyCount" class="chip">—</span></div>
+      <div class="cards">
+        <article class="card panel"><div class="card-head"><span class="metric-icon cpu">⌁</span><h3 data-i18n="cpu">Процессор</h3></div><strong id="cpuValue">—</strong><p id="cpuDetail" class="muted">—</p><div class="meter" aria-hidden="true"><i id="cpuMeter"></i></div></article>
+        <article class="card panel"><div class="card-head"><span class="metric-icon ram">▥</span><h3 data-i18n="memory">ОЗУ</h3></div><strong id="memoryValue">—</strong><p id="memoryDetail" class="muted">—</p><div class="meter" aria-hidden="true"><i id="memoryMeter"></i></div></article>
+        <article class="card panel"><div class="card-head"><span class="metric-icon swap">⇄</span><h3>Swap</h3></div><strong id="swapValue">—</strong><p id="swapDetail" class="muted">—</p><div class="meter" aria-hidden="true"><i id="swapMeter"></i></div></article>
+        <article class="card panel"><div class="card-head"><span class="metric-icon disk">▤</span><h3 data-i18n="disk">Диск /</h3></div><strong id="diskValue">—</strong><p id="diskDetail" class="muted">—</p><div class="meter" aria-hidden="true"><i id="diskMeter"></i></div></article>
+        <article class="card panel"><div class="card-head"><span class="metric-icon temp">◉</span><h3 data-i18n="temperature">Температура</h3></div><strong id="tempValue">—</strong><p id="tempDetail" class="muted">—</p><div class="meter" aria-hidden="true"><i id="tempMeter"></i></div></article>
+        <article class="card panel"><div class="card-head"><span class="metric-icon uptime">◷</span><h3 data-i18n="uptime">Время работы</h3></div><strong id="uptimeValue">—</strong><p id="uptimeDetail" class="muted">—</p></article>
+      </div>
+    </section>
+    <section class="panel history" aria-labelledby="historyTitle">
+      <div class="section-header"><div><h2 id="historyTitle" data-i18n="history">История ресурсов</h2><p class="muted" data-i18n="historyHint">Последние 30 снимков; только текущий сеанс.</p></div><span class="chip">CPU / RAM</span></div>
+      <div class="chart-wrap"><svg id="chart" viewBox="0 0 640 160" preserveAspectRatio="none" role="img"></svg><div class="chart-scale"><span>100%</span><span>50%</span><span>0%</span></div></div>
+      <div class="chart-legend"><span><i class="line cpu"></i> CPU</span><span><i class="line ram"></i> RAM</span><span id="chartNote" class="muted"></span></div>
+    </section>
+    <section class="panel docker" aria-labelledby="dockerTitle">
+      <div class="section-header"><div><h2 id="dockerTitle">Docker</h2><p id="dockerStatus" class="muted">—</p></div><span class="chip" data-i18n="optional">ОПЦИОНАЛЬНО</span></div>
+      <div class="docker-grid"><div><span data-i18n="running">Запущено</span><strong id="running">—</strong></div><div><span data-i18n="healthy">Healthy</span><strong id="healthy">—</strong></div><div><span data-i18n="unhealthy">Unhealthy</span><strong id="unhealthy">—</strong></div></div>
+    </section>
+    <footer><span>MIL1N SERVER MONITOR</span><span data-i18n="footer">Метрики агрегированы. Управление сервером и команды отсутствуют.</span></footer>
+  </main>
+</body>
+</html>

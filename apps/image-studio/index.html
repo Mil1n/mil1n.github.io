@@ -1,0 +1,41 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#10172b"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' blob: data:; connect-src https: http://127.0.0.1:* http://localhost:* http://[::1]:*; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>MIL1N Image Studio</title><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script>
+</head><body>
+<header class="chrome"><div class="brand"><img src="icon.svg" width="36" height="36" alt=""><div><strong>MIL1N Image Studio</strong><small data-t="tagline">Лаборатория изображений</small></div></div><div class="top-actions"><span class="badge" id="modeBadge" data-t="localBadge">● ЛОКАЛЬНО</span><button type="button" id="lang" aria-label="English / Русский">EN</button></div></header>
+<main>
+<section class="hero"><p class="eyebrow"><span class="live"></span> MIL1N / CREATIVE STUDIO</p><h1 data-t="headline">От идеи к изображению.</h1><p data-t="subtitle">Создавай уникальные векторные иллюстрации и обои, подбирай цвета и экспортируй в PNG или SVG.</p></section>
+<div class="studio"><section class="panel controls">
+<div class="section-head"><div><p class="eyebrow">01 / DESIGN</p><h2 data-t="compose">Композиция</h2></div><span class="badge" data-t="engine">ПРОЦЕДУРНО</span></div>
+<p class="muted" data-t="localNote">Локальный редактор понимает ключевые слова и рисует процедурную графику. Это не нейросеть; фотореализм и точное изображение сложных сцен недоступны.</p>
+<label for="prompt" data-t="prompt">Описание</label><textarea id="prompt" maxlength="500" rows="3" autocomplete="off" spellcheck="false"></textarea>
+<div class="presets" role="group" aria-label="Presets"><button class="preset" type="button" data-preset="mountain"><span>⛰</span><span data-t="mountain">Горы</span></button><button class="preset" type="button" data-preset="space"><span>◉</span><span data-t="space">Космос</span></button><button class="preset" type="button" data-preset="ocean"><span>≋</span><span data-t="ocean">Океан</span></button><button class="preset" type="button" data-preset="abstract"><span>✦</span><span data-t="abstract">Абстракция</span></button></div>
+<div class="fields">
+<label><span data-t="style">Стиль</span><select id="style"><option value="auto" data-t="auto">Авто</option><option value="landscape" data-t="landscape">Пейзаж</option><option value="space" data-t="space">Космос</option><option value="waves" data-t="waves">Волны</option><option value="geometric" data-t="geometric">Геометрия</option><option value="poster" data-t="poster">Постер</option><option value="avatar" data-t="avatar">Аватар</option></select></label>
+<label><span data-t="palette">Палитра</span><select id="palette"><option value="auto" data-t="auto">Авто</option><option value="aurora" data-t="aurora">Сияние</option><option value="sunset" data-t="sunset">Закат</option><option value="ocean" data-t="ocean">Океан</option><option value="forest" data-t="forest">Лес</option><option value="candy" data-t="candy">Пастель</option><option value="mono" data-t="mono">Монохром</option><option value="midnight" data-t="midnight">Полночь</option><option value="desert" data-t="desert">Пустыня</option></select></label>
+<label><span data-t="ratio">Размер</span><select id="ratio"><option value="16:9" selected>16:9 • 1920 × 1080</option><option value="1:1">1:1 • 1080 × 1080</option><option value="9:16">9:16 • 1080 × 1920</option><option value="3:2">3:2 • 1536 × 1024</option><option value="2:3">2:3 • 1024 × 1536</option></select></label>
+<label><span data-t="seed">Seed (0–4294967295)</span><div class="seed-row"><input type="number" id="seed" min="0" max="4294967295" step="1" value="2606"><button id="randomize" type="button" title="Random seed" aria-label="Random seed">↻</button></div></label>
+</div>
+<label for="caption" data-t="caption">Надпись / инициалы (необязательно)</label><input id="caption" type="text" maxlength="70" autocomplete="off">
+<div class="button-row"><button class="primary fill" id="generate" type="button" data-t="generate">✦ Создать локально</button><button id="variant" type="button" data-t="variant">↻ Вариант</button></div>
+<div id="status" role="status" aria-live="polite"></div></section>
+<section class="panel preview">
+<div class="section-head"><div><p class="eyebrow">02 / CANVAS</p><h2 data-t="preview">Предпросмотр</h2></div><span class="badge" id="imageSize"></span></div>
+<div class="artboard" id="artboard"><img id="image" alt="Generated preview"></div>
+<div class="art-meta"><div id="resultInfo" class="muted"></div><div class="swatches" id="swatches" aria-label="Palette"></div></div>
+<div class="button-row"><button class="primary" id="downloadPng" type="button" data-t="png">↓ Скачать PNG</button><button id="downloadSvg" type="button" data-t="svg">↓ Скачать SVG</button><button id="backLocal" type="button" data-t="backLocal" hidden>Вернуть локальное</button></div>
+<p class="muted" data-t="privacyNote">Описание, seed и изображения не сохраняются в браузере автоматически. Локальное создание и экспорт не обращаются к интернету.</p></section></div>
+<details class="panel ai" id="aiPanel">
+<summary><div><p class="eyebrow">03 / OPTIONAL AI</p><h2 data-t="aiTitle">Настоящий ИИ через свой сервер</h2></div><span class="badge" data-t="optional">ОПЦИЯ · ПЛАТНО</span></summary>
+<p class="muted" data-t="aiNote">Не подключён по умолчанию. Нужен ваш приватный шлюз MIL1N Image и настроенный владельцем OpenAI API. Только запрос и выбранные параметры отправляются на указанный вами сервер. Каждый запуск требует подтверждения возможной оплаты; никаких автоматических попыток и повторов.</p>
+<label class="switch"><input id="aiEnabled" type="checkbox"><span data-t="enable">Включить внешнее создание изображений на эту сессию</span></label>
+<div id="aiFields" hidden><label for="endpoint" data-t="endpoint">Адрес своего приватного шлюза (HTTPS или loopback HTTP)</label><input id="endpoint" type="url" autocomplete="off" spellcheck="false" maxlength="500" placeholder="http://127.0.0.1:8767/v1/generate">
+<label for="bearer" data-t="token">Токен доступа шлюза (НЕ OpenAI API key)</label><input id="bearer" type="password" maxlength="128" autocomplete="off">
+<div class="fields"><label><span data-t="aiSize">Размер ИИ</span><select id="aiSize"><option>1024x1024</option><option>1536x1024</option><option>1024x1536</option></select></label><label><span data-t="quality">Качество ИИ</span><select id="quality"><option value="low" data-t="low">Низкое</option><option value="medium" data-t="medium">Среднее</option><option value="high" data-t="high">Высокое</option></select></label></div>
+<div class="button-row"><button class="primary" id="generateAI" type="button" data-t="generateAI">✦ Запросить ИИ (возможна плата)</button><button id="cancelAI" type="button" disabled data-t="cancelAI">Отменить ожидание</button></div><p class="muted" data-t="aiLimits">Сеть/ключи/модель должны быть настроены владельцем. Цена зависит от модели и качества; студия не оценивает стоимость. Отмена ожидания не отменяет расходы на уже отправленный запрос. ИИ выдаёт PNG; процедурный SVG остаётся отдельным.</p></div>
+<div id="aiStatus" role="status" aria-live="polite"></div>
+</details>
+<footer><span data-t="footer">MIL1N Image Studio · локальная графика + необязательный приватный сервер</span><a href="../../" target="_blank" rel="noopener noreferrer">MIL1N Portal ↗</a></footer>
+</main></body></html>

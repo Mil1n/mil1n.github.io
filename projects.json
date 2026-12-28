@@ -11,6 +11,72 @@
     "sourceRepo": "mil1n.github.io"
   },
   {
+    "repo": "MIL1N-Image-Studio",
+    "title": "MIL1N Image Studio",
+    "category": "Медиа",
+    "slug": "image-studio",
+    "description": "Локальный генератор графики по описанию и подключаемая нейросетевая генерация.",
+    "kind": "local",
+    "logo": "apps/image-studio/icon.svg",
+    "distribution": "browser-only",
+    "sourceRepo": "mil1n.github.io"
+  },
+  {
+    "repo": "MIL1N-Sync",
+    "title": "MIL1N Sync",
+    "category": "Продуктивность",
+    "slug": "sync",
+    "description": "Зашифрованный перенос выбранных настроек и документов. Серверная синхронизация после подключения.",
+    "kind": "local",
+    "logo": "apps/sync/icon.svg",
+    "distribution": "browser-only",
+    "sourceRepo": "mil1n.github.io"
+  },
+  {
+    "repo": "MIL1N-Server-Monitor",
+    "title": "MIL1N Server Monitor",
+    "category": "AI и разработка",
+    "slug": "server-monitor",
+    "description": "Мониторинг состояния Raspberry Pi и сервера через защищённый адаптер. Деморежим доступен без сервера.",
+    "kind": "local",
+    "logo": "apps/server-monitor/icon.svg",
+    "distribution": "browser-only",
+    "sourceRepo": "mil1n.github.io"
+  },
+  {
+    "repo": "MIL1N-Dev-Toolbox",
+    "title": "MIL1N Dev Toolbox",
+    "category": "AI и разработка",
+    "slug": "dev-toolbox",
+    "description": "Инструменты разработчика: JSON, сравнение текстов, регулярные выражения, кодировки и хэши.",
+    "kind": "local",
+    "logo": "apps/dev-toolbox/icon.svg",
+    "distribution": "browser-only",
+    "sourceRepo": "mil1n.github.io"
+  },
+  {
+    "repo": "MIL1N-Finance",
+    "title": "MIL1N Finance",
+    "category": "Продуктивность",
+    "slug": "finance",
+    "description": "Личный бюджет, доходы и расходы, цели и рассрочки. Данные хранятся локально.",
+    "kind": "local",
+    "logo": "apps/finance/icon.svg",
+    "distribution": "browser-only",
+    "sourceRepo": "mil1n.github.io"
+  },
+  {
+    "repo": "MIL1N-PDF-Studio",
+    "title": "MIL1N PDF Studio",
+    "category": "Инструменты",
+    "slug": "pdf-studio",
+    "description": "Локальная работа с PDF: просмотр, объединение, извлечение и поворот страниц.",
+    "kind": "local",
+    "logo": "apps/pdf-studio/icon.svg",
+    "distribution": "browser-only",
+    "sourceRepo": "mil1n.github.io"
+  },
+  {
     "repo": "Calculator",
     "title": "Calculator · Math Studio",
     "category": "Инструменты",

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#10172b"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self'; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>MIL1N PDF Studio</title><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="chrome"><div class="brand"><img src="icon.svg" alt="" width="42" height="42"><div><strong>MIL1N PDF Studio</strong><small data-t="tagline">Локальная документная мастерская</small></div></div><div class="top-actions"><span class="secure"><i></i><span data-t="secure">Без загрузки файлов</span></span><button id="lang" aria-label="English / Русский">EN</button></div></header>
+<main>
+<section class="intro"><div><p class="eyebrow">MIL1N / DOCUMENT WORKSPACE</p><h1 data-t="headline">Документы под контролем.</h1><p data-t="subtitle">Просматривай, собирай и редактируй PDF прямо в браузере.</p></div><div class="intro-badge"><span>LOCAL</span><strong>PDF + IMG</strong><small data-t="private">Файлы остаются у тебя</small></div></section>
+<div class="studio">
+<section class="panel source-panel" aria-labelledby="source-title">
+ <div class="section-head"><div><p class="eyebrow">01 / SOURCES</p><h2 id="source-title" data-t="files">Исходные файлы</h2></div><button id="clear" class="quiet" data-t="clear" disabled>Очистить</button></div>
+ <label id="drop" class="drop-area"><input id="files" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" multiple><span class="drop-icon">＋</span><strong data-t="add">Выбрать файлы</strong><small data-t="drop">или перетащить PDF, PNG, JPEG</small></label>
+ <div id="file-list" class="file-list"></div><p id="file-stats" class="muted" aria-live="polite"></p>
+ <p class="muted limits" data-t="limits">До 12 файлов, 35 МБ каждый, 60 МБ суммарно, 500 страниц. Изображения до 16 Мп.</p>
+</section>
+<section class="panel tools-panel" aria-labelledby="tools-title">
+ <div class="section-head"><div><p class="eyebrow">02 / WORKSHOP</p><h2 id="tools-title" data-t="tools">Инструменты</h2></div><span class="badge" data-t="newCopy">Новая копия</span></div>
+ <div class="operations" role="group" aria-label="PDF tools">
+ <button data-mode="merge" aria-pressed="true"><span>↳</span><strong data-t="merge">Объединить</strong></button>
+ <button data-mode="extract" aria-pressed="false"><span>▤</span><strong data-t="extract">Извлечь</strong></button>
+ <button data-mode="split" aria-pressed="false"><span>◫</span><strong data-t="split">Разделить</strong></button>
+ <button data-mode="rotate" aria-pressed="false"><span>↻</span><strong data-t="rotate">Повернуть</strong></button>
+ <button data-mode="images" aria-pressed="false"><span>▧</span><strong data-t="images">Фото → PDF</strong></button>
+ </div>
+ <div id="tool-options"><p id="tool-description"></p>
+ <label class="field" id="target-wrap" hidden><span data-t="target">Исходный PDF</span><select id="target"></select></label>
+ <label class="field" id="range-wrap" hidden><span data-t="pages">Страницы</span><input id="range" type="text" maxlength="3500" autocomplete="off" spellcheck="false"><small id="range-help"></small></label>
+ <label class="field" id="turn-wrap" hidden><span data-t="angle">Поворот</span><select id="turn"><option value="90">90° ↻</option><option value="180">180°</option><option value="270">90° ↺</option></select></label>
+ <label class="field" id="orientation-wrap" hidden><span data-t="orientation">Формат страницы A4</span><select id="orientation"><option value="auto" data-t="auto">Авто</option><option value="portrait" data-t="portrait">Книжная</option><option value="landscape" data-t="landscape">Альбомная</option></select></label>
+ <button id="run" class="primary" data-t="create" disabled>Создать PDF</button>
+ <button id="cancel" class="quiet" data-t="cancel" hidden>Отменить обработку</button>
+ </div><div id="status" role="status" aria-live="polite"></div>
+ <div class="output" id="output" hidden><h3 data-t="results">Готовые файлы</h3><div id="result-list"></div></div>
+ <p class="muted disclaimer" data-t="disclaimer">Оригиналы не меняются. Аннотации и интерактивные действия удаляются; закладки, формы и подписи могут не сохраниться.</p>
+</section>
+<section class="panel preview-panel" aria-labelledby="preview-title">
+ <div class="section-head"><div><p class="eyebrow">03 / REVIEW</p><h2 id="preview-title" data-t="preview">Предпросмотр</h2></div><span class="badge" id="preview-format">PDF</span></div>
+ <div id="preview-empty" class="preview-empty"><svg viewBox="0 0 90 112" aria-hidden="true"><path d="M12 5h48l20 20v82H12z" fill="#16273c" stroke="#71819c" stroke-width="2"/><path d="M60 5v21h20M26 43h40M26 57h40M26 71h30" fill="none" stroke="#788cac" stroke-width="3" stroke-linecap="round"/><circle cx="69" cy="93" r="13" fill="#243d55" stroke="#f59bb6"/><path d="m64 93 3 3 7-7" fill="none" stroke="#f59bb6" stroke-width="2"/></svg><strong data-t="emptyPreview">Открой документ</strong><small data-t="emptyPreviewHelp">Выбери исходный файл или готовый результат.</small></div>
+ <div id="preview-content" hidden><p id="preview-name"></p><div id="preview-meta" class="meta"></div><div class="page-controls" id="page-controls"><button id="prev" aria-label="Previous page">‹</button><span id="page-number"></span><button id="next" aria-label="Next page">›</button></div><div id="canvas-wrap" class="canvas-wrap"><canvas id="canvas" hidden></canvas><img id="image-preview" alt="" hidden><p id="preview-message" role="status" hidden></p></div><a id="open-native" class="native-link" download data-t="native">Скачать файл ↓</a></div>
+</section>
+</div>
+<footer><span data-t="footer">Локальная обработка · pdf-lib 1.17.1 · PDF.js 4.10.38 · Файлы не сохраняются после закрытия.</span><a href="../../" target="_blank" rel="noopener noreferrer">MIL1N Portal ↗</a></footer>
+</main>
+</body></html>

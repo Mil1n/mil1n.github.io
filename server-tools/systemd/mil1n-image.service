@@ -1,0 +1,17 @@
+[Unit]
+Description=MIL1N optional image generation gateway
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.local/share/mil1n-server-tools/image
+EnvironmentFile=%h/.config/mil1n-server-tools/image.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 %h/.local/share/mil1n-server-tools/image/gateway.py
+Restart=on-failure
+RestartSec=8
+UMask=0077
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

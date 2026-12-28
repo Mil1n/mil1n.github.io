@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#10172b"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>MIL1N Finance</title><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script>
+</head><body>
+<header><div class="brand"><img src="icon.svg" alt="" width="42" height="42"><div><strong>MIL1N Finance</strong><small data-t="tagline">Личный финансовый журнал</small></div></div><div class="actions"><span class="badge" data-t="local">ЛОКАЛЬНО</span><button id="lang" type="button" aria-label="English / Русский">EN</button></div></header>
+<main>
+<section class="hero"><div><p class="eyebrow">01 / MONEY OVERVIEW</p><h1 data-t="title">Твои деньги. Твои правила.</h1><p class="sub" data-t="intro">Доходы, расходы и цели в одном месте. Без подключения банков.</p></div><label class="month"><span data-t="month">Месяц</span><input id="month" type="month"></label></section>
+<div class="stats"><article><span data-t="income">Доходы</span><strong id="income" class="positive">0 ₽</strong></article><article><span data-t="expense">Расходы</span><strong id="expense" class="negative">0 ₽</strong></article><article><span data-t="balance">Баланс месяца</span><strong id="balance">0 ₽</strong></article><article><span data-t="remaining">Остаток рассрочек</span><strong id="remaining">0 ₽</strong></article></div>
+<section class="panel"><div class="section-head"><div><p class="eyebrow">02 / TRANSACTIONS</p><h2 data-t="transactions">Операции</h2></div><button id="addRecord" class="primary" data-t="addRecord" type="button">+ Операция</button></div><div id="records" class="list"></div></section>
+<div class="columns">
+<section class="panel"><div class="section-head"><div><p class="eyebrow">03 / EXPENSE MAP</p><h2 data-t="chart">Расходы по категориям</h2></div></div><div id="chart" class="bars"></div></section>
+<section class="panel"><div class="section-head"><div><p class="eyebrow">04 / LIMITS</p><h2 data-t="budgets">Бюджеты</h2></div><button id="addBudget" data-t="add" type="button">+ Добавить</button></div><p class="sub" data-t="budgetHint">Месячный лимит каждой категории. Прогресс выбранного месяца.</p><div id="budgets" class="list"></div></section>
+<section class="panel"><div class="section-head"><div><p class="eyebrow">05 / SAVINGS</p><h2 data-t="goals">Цели</h2></div><button id="addGoal" data-t="add" type="button">+ Добавить</button></div><p class="sub" data-t="goalHint">Накопления отмечаются вручную и не изменяют баланс.</p><div id="goals" class="list"></div></section>
+<section class="panel"><div class="section-head"><div><p class="eyebrow">06 / INSTALLMENTS</p><h2 data-t="installments">Рассрочки</h2></div><button id="addInstallment" data-t="add" type="button">+ Добавить</button></div><p class="sub" data-t="installmentHint">Отметь платёж вручную. Он добавится в расходы, не отправляя деньги.</p><div id="installments" class="list"></div></section>
+</div>
+<section class="panel"><div class="section-head"><div><p class="eyebrow">07 / LOCAL VAULT</p><h2 data-t="backup">Резервная копия</h2></div></div><p class="sub" data-t="privacy">Данные хранятся только в этом браузере, не зашифрованы и не синхронизируются. Экспортируй резервную копию для переноса или восстановления. Не вводи данные банковской карты.</p><div class="actions wrap"><button id="export" data-t="export" type="button">Экспорт JSON</button><button id="csv" data-t="csv" type="button">CSV за месяц</button><button id="import" data-t="import" type="button">Импорт JSON</button><input id="file" type="file" accept=".json,application/json" hidden><button id="clear" class="danger" data-t="clear" type="button">Очистить всё</button></div><p id="status" role="status" aria-live="polite"></p></section>
+<footer>MIL1N Finance · <span data-t="footer">Личный журнал, не финансовый совет.</span></footer>
+</main>
+<dialog id="dialog" aria-labelledby="modalTitle"><form id="modalForm"><div class="section-head"><h2 id="modalTitle"></h2><button id="close" type="button" aria-label="Close">×</button></div><div id="fields"></div><p role="alert" id="formError"></p><div class="actions"><button id="submit" class="primary" type="submit" data-t="save">Сохранить</button><button id="cancel" type="button" data-t="cancel">Отмена</button></div></form></dialog>
+</body></html>

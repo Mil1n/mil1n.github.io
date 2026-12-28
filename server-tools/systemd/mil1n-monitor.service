@@ -1,0 +1,17 @@
+[Unit]
+Description=MIL1N read-only server monitor
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.local/share/mil1n-server-tools/monitor
+EnvironmentFile=%h/.config/mil1n-server-tools/monitor.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 %h/.local/share/mil1n-server-tools/monitor/monitor.py
+Restart=on-failure
+RestartSec=8
+UMask=0077
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

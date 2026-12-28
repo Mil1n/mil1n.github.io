@@ -3,6 +3,13 @@
 const LANG_KEY='mil1n-os:language';
 const uiLanguage=(()=>{try{return localStorage.getItem(LANG_KEY)==='en'?'en':'ru'}catch{return 'ru'}})();
 const UI_EN={
+ "Локальная работа с PDF: просмотр, объединение, извлечение и поворот страниц.":"Local PDF viewer, merging, page extraction and rotation.",
+ "Личный бюджет, доходы и расходы, цели и рассрочки. Данные хранятся локально.":"Personal budgeting, income and expenses, goals and installments. Data stays local.",
+ "Инструменты разработчика: JSON, сравнение текстов, регулярные выражения, кодировки и хэши.":"Developer tools: JSON, text comparison, regular expressions, encodings and hashes.",
+ "Мониторинг состояния Raspberry Pi и сервера через защищённый адаптер. Деморежим доступен без сервера.":"Raspberry Pi and server status through an authenticated adapter. Demo works without a server.",
+ "Зашифрованный перенос выбранных настроек и документов. Серверная синхронизация после подключения.":"Encrypted transfer of selected settings and documents. Server synchronization after connection.",
+ "Локальный генератор графики по описанию и подключаемая нейросетевая генерация.":"Local prompt-based graphics and optional neural image generation.",
+
  "Поиск, адресная строка, локальные закладки и быстрые ссылки. Сайты открываются в отдельной вкладке браузера.":"Search, address bar, local bookmarks and quick links. Websites open in a separate browser tab.",
  "Валюты, единицы, пакетные таблицы, мировые часы, форматы и собственные категории.":"Currencies, units, batch tables, world clocks, formats and custom categories.",
  "Классическая змейка, кампания с боссами, Roguelike, головоломки, мастерская и повторы.":"Classic Snake, boss campaign, roguelike, puzzles, workshop and replays.",
