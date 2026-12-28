@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>Checkers Grandmaster</title>
+  <rect x="1" y="1" width="62" height="62" rx="16" fill="#121d30"/>
+  <path d="M12 12h16v16H12zm24 24h16v16H36z" fill="#315369" opacity=".8"/>
+  <path d="M12 36h16v16H12zm24-24h16v16H36z" fill="#24394e" opacity=".65"/>
+  <circle cx="23" cy="24" r="13" fill="#f5c542"/>
+  <circle cx="23" cy="23" r="8" fill="none" stroke="#674a18" stroke-width="2.5"/>
+  <circle cx="41" cy="40" r="13" fill="#eef2ff"/>
+  <circle cx="41" cy="39" r="8" fill="none" stroke="#69829d" stroke-width="2.5"/>
+</svg>

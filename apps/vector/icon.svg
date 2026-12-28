@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>VECTOR//NULL</title>
+  <rect x="1" y="1" width="62" height="62" rx="16" fill="#07151c"/>
+  <path d="M8 16h12l12 29 12-29h12L37 53H27z" fill="#42e8ef"/>
+  <path d="m32 36 8-20h7L32 51 18 16h7z" fill="#f0fcff"/>
+  <path d="M12 8h12M40 56h12" stroke="#277f91" stroke-width="2" stroke-linecap="round"/>
+</svg>

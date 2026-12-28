@@ -86,7 +86,7 @@
     "slug": null,
     "description": "Заметки, Markdown и аккаунты. Нужен backend.",
     "kind": "server",
-    "logo": null,
+    "logo": "project-icons/mini-blog-notes.svg",
     "branch": "master"
   },
   {
@@ -136,7 +136,7 @@
     "slug": "checkers",
     "description": "Русские шашки, разбор партии и локальная игра.",
     "kind": "local",
-    "logo": null,
+    "logo": "apps/checkers/icon.svg",
     "branch": "master"
   },
   {
@@ -156,7 +156,7 @@
     "slug": "vector",
     "description": "Браузерный sci-fi FPS на Three.js.",
     "kind": "web",
-    "logo": null,
+    "logo": "apps/vector/icon.svg",
     "branch": "master"
   },
   {
@@ -186,7 +186,7 @@
     "slug": "cybersec",
     "description": "Учебный помощник по защитной кибербезопасности; локальная база знаний.",
     "kind": "local",
-    "logo": null,
+    "logo": "apps/cybersec/favicon.svg",
     "branch": "master"
   },
   {
@@ -196,7 +196,7 @@
     "slug": null,
     "description": "Сокращение ссылок и аналитика. Нужен Python-сервер.",
     "kind": "server",
-    "logo": null,
+    "logo": "project-icons/url-shortener.svg",
     "branch": "master"
   },
   {
@@ -206,7 +206,7 @@
     "slug": null,
     "description": "Социальная сеть, аккаунты и общение. Нужен Node.js-сервер.",
     "kind": "server",
-    "logo": null,
+    "logo": "project-icons/social-network.svg",
     "branch": "master"
   },
   {
@@ -216,7 +216,7 @@
     "slug": null,
     "description": "Сайт и серверный прототип. Нужен Flask-сервер.",
     "kind": "server",
-    "logo": null,
+    "logo": "project-icons/dummy-site.svg",
     "branch": "master"
   },
   {
@@ -226,7 +226,7 @@
     "slug": null,
     "description": "Менеджер достижений Steam для Windows.",
     "kind": "download",
-    "logo": null,
+    "logo": "project-icons/steam-achievement-manager.svg",
     "branch": "master"
   },
   {
@@ -236,7 +236,7 @@
     "slug": null,
     "description": "Настройка Windows 11 и системных параметров.",
     "kind": "download",
-    "logo": null,
+    "logo": "project-icons/win11tweaker.svg",
     "branch": "master"
   },
   {
@@ -246,7 +246,7 @@
     "slug": null,
     "description": "Инструменты для Windows; инструкция и версии в репозитории.",
     "kind": "download",
-    "logo": null,
+    "logo": "project-icons/zapret-discord-youtube.svg",
     "branch": "master"
   },
   {
@@ -256,7 +256,7 @@
     "slug": null,
     "description": "Пользовательский скрипт для Telegram Web.",
     "kind": "download",
-    "logo": null,
+    "logo": "project-icons/telegram-media-downloader.svg",
     "branch": "master"
   },
   {
@@ -266,7 +266,7 @@
     "slug": null,
     "description": "Безопасная локальная инвентаризация Windows и сравнение JSON-отчётов.",
     "kind": "source",
-    "logo": null,
+    "logo": "project-icons/win10tweaker.svg",
     "branch": "master"
   },
   {
@@ -276,7 +276,7 @@
     "slug": null,
     "description": "Учебный backend с локальным JSON health API.",
     "kind": "source",
-    "logo": null,
+    "logo": "project-icons/backend-project-lvl1.svg",
     "branch": "main"
   },
   {
@@ -286,7 +286,7 @@
     "slug": "project-board",
     "description": "Локальная доска проектов, задачи, заметки и JSON-экспорт.",
     "kind": "local",
-    "logo": null,
+    "logo": "apps/project-board/favicon.svg",
     "branch": "master"
   },
   {
@@ -296,7 +296,7 @@
     "slug": "captcha",
     "description": "Учебная локальная игра с арифметическими заданиями.",
     "kind": "web",
-    "logo": null,
+    "logo": "apps/captcha/favicon.svg",
     "branch": "master"
   }
 ]

@@ -108,8 +108,8 @@
       "slug": "checkers",
       "title": "Grandmaster",
       "branch": "master",
-      "publishedSha": "2ab2f847bebb5b109cc1cf7c3c736c5ee72a1ce5",
-      "publishedAt": "2026-12-28T01:12:19.705343+00:00"
+      "publishedSha": "e5f5f20679c6c37bc7ec57ea79cb704b2a417935",
+      "publishedAt": "2026-12-28T06:00:31.181560+00:00"
     },
     {
       "repo": "Chess",
@@ -125,8 +125,8 @@
       "slug": "vector",
       "title": "VECTOR//NULL",
       "branch": "master",
-      "publishedSha": "a3780118d51245430f4ad1e18b990313ed11eefa",
-      "publishedAt": "2026-12-28T01:13:36.004091+00:00",
+      "publishedSha": "48029a83ac11370abf9e2c65e7181324b0e3b04f",
+      "publishedAt": "2026-12-28T06:00:31.181560+00:00",
       "packageVersion": "0.1.0"
     },
     {
@@ -152,8 +152,8 @@
       "slug": "cybersec",
       "title": "CyberSec AI",
       "branch": "master",
-      "publishedSha": "a5ed733de046ec5e03889a32555561bb8bb3a286",
-      "publishedAt": "2026-12-28T01:07:56.111237+00:00",
+      "publishedSha": "90f62f6576882625814c17f6fc90859bad0e4a76",
+      "publishedAt": "2026-12-28T06:00:31.181560+00:00",
       "packageVersion": "1.0.0"
     },
     {
@@ -161,20 +161,20 @@
       "slug": "project-board",
       "title": "Project Board",
       "branch": "master",
-      "publishedSha": "4fa0e4eeba697d0d287db5d6468bfa9c74a9b352",
-      "publishedAt": "2026-12-28T01:10:07.198529+00:00"
+      "publishedSha": "f3aa691eccd7c6623326ad4ce56164d99b3a2ee6",
+      "publishedAt": "2026-12-28T06:00:31.181560+00:00"
     },
     {
       "repo": "captcha",
       "slug": "captcha",
       "title": "Challenge Lab",
       "branch": "master",
-      "publishedSha": "3cf5c5a6e0c5bbf23c85b78b0a5c91aaaa2cfa4f",
-      "publishedAt": "2026-12-28T01:10:08.996866+00:00"
+      "publishedSha": "37deade74c83196a949933297383a827c1ee0c75",
+      "publishedAt": "2026-12-28T06:00:31.181560+00:00"
     }
   ],
   "portalVersion": "3.0.0",
-  "updatedAt": "2026-12-28T04:27:41.234884+00:00",
+  "updatedAt": "2026-12-28T06:00:31.181560+00:00",
   "lastCheckedAt": "2026-12-28T01:16:21.404Z",
   "latestHeads": {
     "Calculator": "f02581d279a18be6a33c1a0344ab356c40a80d51",
@@ -189,13 +189,13 @@
     "Snake-Game": "ab79c1233edefec1c8ddbae8c61ba175a69ce1a3",
     "Tic-Tac-Toe-Game": "f51167325bcc5cf9b6a16b4d94c70ebfe87058e5",
     "Guess-The-Number-Game": "67e103b7de32b9fa7afe45c9182a7536df330c45",
-    "Checkers": "2ab2f847bebb5b109cc1cf7c3c736c5ee72a1ce5",
+    "Checkers": "e5f5f20679c6c37bc7ec57ea79cb704b2a417935",
     "Chess": "868a7ce9189bd67263cc327644d38fed8c43b963",
-    "3D-Game-Vector": "a3780118d51245430f4ad1e18b990313ed11eefa",
+    "3D-Game-Vector": "48029a83ac11370abf9e2c65e7181324b0e3b04f",
     "MAISON-ROYALE": "43aac0ffc22b4de00a26cf8ddee2b719a8842da1",
     "Chat-Bot": "b18d809719876fdbe732aeda20c5891655ec0d8d",
-    "Chat-Bot-Hacker": "a5ed733de046ec5e03889a32555561bb8bb3a286",
-    "my-project": "4fa0e4eeba697d0d287db5d6468bfa9c74a9b352",
-    "captcha": "3cf5c5a6e0c5bbf23c85b78b0a5c91aaaa2cfa4f"
+    "Chat-Bot-Hacker": "90f62f6576882625814c17f6fc90859bad0e4a76",
+    "my-project": "f3aa691eccd7c6623326ad4ce56164d99b3a2ee6",
+    "captcha": "37deade74c83196a949933297383a827c1ee0c75"
   }
 }

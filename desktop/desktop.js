@@ -30,7 +30,7 @@ const validWall=['aurora','violet','ember','mono'];if(!validWall.includes(wallpa
 document.body.dataset.wallpaper=wallpaper;
 function toast(message){$('toast').textContent=T(message);$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true},2300)}
 function icon(p,small=false){
- const el=node('span',small?'mini-logo':'app-logo');if(p.logo&&/^apps\/[a-z0-9-]+\/[A-Za-z0-9_./-]+$/.test(p.logo)&&!p.logo.includes('..')){let img=document.createElement('img');img.src='/'+p.logo;img.alt='';img.draggable=false;img.addEventListener('error',()=>el.replaceChildren(vectorIcon(p)),{once:true});el.append(img)}
+ const el=node('span',small?'mini-logo':'app-logo');if(p.logo&&/^(?:apps\/[a-z0-9-]+\/[A-Za-z0-9_./-]+|project-icons\/[a-z0-9-]+\.svg)$/.test(p.logo)&&!p.logo.includes('..')){let img=document.createElement('img');img.src='/'+p.logo;img.alt='';img.draggable=false;img.addEventListener('error',()=>el.replaceChildren(vectorIcon(p)),{once:true});el.append(img)}
  else el.append(vectorIcon(p));return el
 }
 const launchHref=p=>p.slug?'/apps/'+encodeURIComponent(p.slug)+'/':'https://github.com/Mil1n/'+encodeURIComponent(p.repo);

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Mini Blog Notes">
+  <rect x="1" y="1" width="62" height="62" rx="15" fill="#10182d"/>
+  <rect x="15" y="12" width="35" height="40" rx="6" fill="#83e9d2"/>
+  <path d="M25 14v36" stroke="#1b3651" stroke-width="4"/>
+  <path d="M30 24h12m-12 8h12m-12 8h8" stroke="#10182d" stroke-width="4" stroke-linecap="round"/>
+  <path d="M13 21h7m-7 11h7m-7 11h7" stroke="#f4fbff" stroke-width="3" stroke-linecap="round"/>
+</svg>

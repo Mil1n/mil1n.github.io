@@ -1,3 +1,3 @@
-Source: https://github.com/Mil1n/Chat-Bot-Hacker/tree/a5ed733de046ec5e03889a32555561bb8bb3a286
-Snapshot: a5ed733de046ec5e03889a32555561bb8bb3a286
+Source: https://github.com/Mil1n/Chat-Bot-Hacker/tree/90f62f6576882625814c17f6fc90859bad0e4a76
+Snapshot: 90f62f6576882625814c17f6fc90859bad0e4a76
 Public browser build; original licenses retained.
