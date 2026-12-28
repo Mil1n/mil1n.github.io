@@ -117,9 +117,9 @@
       "slug": "chess",
       "title": "Chess Prime",
       "branch": "master",
-      "publishedSha": "868a7ce9189bd67263cc327644d38fed8c43b963",
-      "publishedAt": "2026-12-28T01:13:28.539036+00:00",
-      "packageVersion": "1.0.0"
+      "publishedSha": "ee4663d863aa25701690138f1fec249ebf1026bf",
+      "publishedAt": "2026-12-28T14:17:40.400738+00:00",
+      "packageVersion": "2.0.0"
     },
     {
       "repo": "3D-Game-Vector",
@@ -185,7 +185,7 @@
     }
   ],
   "portalVersion": "3.0.0",
-  "updatedAt": "2026-12-28T13:51:37.861940+00:00",
+  "updatedAt": "2026-12-28T14:17:40.400738+00:00",
   "lastCheckedAt": "2026-12-28T01:16:21.404Z",
   "latestHeads": {
     "Calculator": "f02581d279a18be6a33c1a0344ab356c40a80d51",
@@ -201,7 +201,7 @@
     "Tic-Tac-Toe-Game": "fbf0e24e843443873968365388d09d7f24661b71",
     "Guess-The-Number-Game": "67e103b7de32b9fa7afe45c9182a7536df330c45",
     "Checkers": "4d5c27ab9995ab8853d3fa0233976fbdb88b0b52",
-    "Chess": "868a7ce9189bd67263cc327644d38fed8c43b963",
+    "Chess": "ee4663d863aa25701690138f1fec249ebf1026bf",
     "3D-Game-Vector": "48029a83ac11370abf9e2c65e7181324b0e3b04f",
     "MAISON-ROYALE": "43aac0ffc22b4de00a26cf8ddee2b719a8842da1",
     "Chat-Bot": "b18d809719876fdbe732aeda20c5891655ec0d8d",
