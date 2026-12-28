@@ -1,4 +1,5 @@
 import { sanitizeData } from './tasks.js';
+import { hasStudioData, STUDIO_VERSION } from './studio-state.js';
 
 const GUEST = 'todo.v4.local';
 const ACCOUNT = 'todo.v4.session';
@@ -123,10 +124,26 @@ export class Workspace {
     this.notify('Синхронизация…');
     try {
       if (base.dirty) {
-        const { version } = await this.request('data', 'PUT', {
+        if (hasStudioData(base.data.studio)) {
+          // A legacy server discards the extension. Never send new metadata
+          // to it or replace a local copy with a stripped server response.
+          const capability = await this.request('data');
+          if (generation !== this.generation) return;
+          if (capability.name !== base.name) throw Object.assign(new Error('Войдите заново.'), {status:401});
+          if (capability.studioVersion !== STUDIO_VERSION) throw new Error('Для синхронизации Task Studio обновите сервер. Локальные данные сохранены.');
+          if (capability.version !== base.version) {
+            this.conflict = capability;
+            this.notify('Конфликт версий');
+            return;
+          }
+        }
+        const { version, studioVersion } = await this.request('data', 'PUT', {
           name: base.name, version: base.version, data: base.data,
         });
         if (generation !== this.generation) return;
+        if (hasStudioData(base.data.studio) && studioVersion !== STUDIO_VERSION) {
+          throw new Error('Для синхронизации Task Studio обновите сервер. Локальные данные сохранены.');
+        }
         // Keep edits made while the upload was in flight.
         this.persist({ ...this.account, version, dirty: this.account !== base });
         if (this.account.dirty) this.schedule();
@@ -134,6 +151,9 @@ export class Workspace {
         const remote = await this.request('data');
         if (generation !== this.generation) return;
         if (remote.name !== base.name) throw Object.assign(new Error('Войдите заново.'), { status: 401 });
+        if (hasStudioData(base.data.studio) && remote.studioVersion !== STUDIO_VERSION) {
+          throw new Error('Для синхронизации Task Studio обновите сервер. Локальные данные сохранены.');
+        }
         if (remote.version !== base.version) {
           if (this.account !== base) {
             this.conflict = remote;

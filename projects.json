@@ -64,7 +64,7 @@
     "title": "To-Do",
     "category": "Продуктивность",
     "slug": "todo",
-    "description": "Задачи, календарь и фокус. Синхронизация требует сервер.",
+    "description": "Task Studio: Kanban, неделя, проекты, шаблоны и обзор. Синхронизация через свой сервер.",
     "kind": "local",
     "logo": "apps/todo/icon.svg",
     "branch": "master"

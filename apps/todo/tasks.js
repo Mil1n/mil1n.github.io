@@ -1,3 +1,4 @@
+import { normalizeStudio } from './studio-state.js';
 import { asDate, dayKey, shiftDay, shiftMonth, validDay } from './planner.js';
 
 export const FILTERS = Object.freeze({ all: 'all', active: 'active', completed: 'completed' });
@@ -250,7 +251,7 @@ export function sanitizeData(value) {
   const history = (Array.isArray(raw.history) ? raw.history : [])
     .filter(entry => typeof entry?.category === 'string' && timestamp(entry.completedAt))
     .map(({ category, completedAt }) => ({ category, completedAt }));
-  return { categories, tasks, history };
+  return { categories, tasks, history, studio: normalizeStudio(raw.studio, tasks) };
 }
 
 export function addCategory(data, name) {

@@ -58,9 +58,9 @@
       "slug": "todo",
       "title": "To-Do",
       "branch": "master",
-      "publishedSha": "fe1bfc67d5d66dfdd610e063220c598a497b105d",
-      "publishedAt": "2026-12-28T01:10:05.477972+00:00",
-      "packageVersion": "3.0.0"
+      "publishedSha": "4295415f277732b736c8b3697c7fb8e373941dfd",
+      "publishedAt": "2026-12-28T11:29:56.784562+00:00",
+      "packageVersion": "3.3.0"
     },
     {
       "repo": "Habit-Tracker",
@@ -176,7 +176,7 @@
     }
   ],
   "portalVersion": "3.0.0",
-  "updatedAt": "2026-12-28T10:52:58.351382+00:00",
+  "updatedAt": "2026-12-28T11:29:56.784562+00:00",
   "lastCheckedAt": "2026-12-28T01:16:21.404Z",
   "latestHeads": {
     "Calculator": "f02581d279a18be6a33c1a0344ab356c40a80d51",
@@ -185,7 +185,7 @@
     "Ultimate-Timer": "203236066f1568934535eade8d6d066cfa2ab9ac",
     "Weather-Pulse": "3d00f758343628e99a834688fdb23591f608b1d7",
     "Calculator-BMI": "1c4fb9effb123c633de608629453820592b01ba1",
-    "To-Do": "fe1bfc67d5d66dfdd610e063220c598a497b105d",
+    "To-Do": "4295415f277732b736c8b3697c7fb8e373941dfd",
     "Habit-Tracker": "30599e83d5fd6d93da9525361345322c895c3ba9",
     "Radio-Online": "6ee0d4dedf3a1d0a11d2c0df379df443cbe2e97e",
     "Snake-Game": "ab79c1233edefec1c8ddbae8c61ba175a69ce1a3",

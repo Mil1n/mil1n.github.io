@@ -1,7 +1,12 @@
-const cacheName = 'todo-app-v3.2.0';
+const prefix = 'todo-app:' + self.registration.scope + ':';
+const cacheName = prefix + 'v4.0';
 const assets = [
   './', './index.html', './icon.svg', './landscape.svg', './styles.css', './manifest.webmanifest',
   './main.js', './planner.js', './focus.js', './tasks.js', './storage.js', './render.js', './icons.js',
+  './studio-state.js', './studio-shell.js', './studio-shell.css',
+  './studio-board.js', './studio-board.css', './studio-week.js', './studio-week.css',
+  './studio-projects.js', './studio-projects.css', './studio-templates.js', './studio-templates.css',
+  './studio-review.js', './studio-review.css',
 ];
 const urls = new Set(assets.map(asset => new URL(asset, self.registration.scope).href));
 
@@ -14,7 +19,7 @@ self.addEventListener('message', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(key => key.startsWith('todo-app-') && key !== cacheName)
+    await Promise.all(keys.filter(key => key.startsWith(prefix) && key !== cacheName)
       .map(key => caches.delete(key)));
     await self.clients.claim();
   })());

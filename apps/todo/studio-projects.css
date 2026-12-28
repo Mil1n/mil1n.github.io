@@ -1,0 +1,22 @@
+.tsp-root{display:grid;gap:18px;min-width:0}
+.tsp-top{display:grid;gap:8px;max-width:75ch}
+.tsp-layout{display:grid;grid-template-columns:minmax(210px,1fr) minmax(0,2fr);gap:16px;align-items:start}
+.tsp-card{background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:16px;min-width:0;display:grid;gap:14px;box-shadow:var(--shadow)}
+.tsp-card h3,.tsp-task-title,.tsp-choice strong,.tsp-check strong{overflow-wrap:anywhere;min-width:0}
+.tsp-form{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.tsp-form input,.tsp-form select{flex:1 1 130px;min-width:0;width:100%;border:1px solid var(--edge);border-radius:9px;padding:10px;background:var(--bg)}
+.tsp-project-list,.tsp-progress,.tsp-group{display:grid;gap:8px;min-width:0}
+.tsp-choice{display:grid;text-align:left;justify-content:stretch;gap:6px;border:1px solid var(--edge);padding:11px;width:100%;background:var(--bg)}
+.tsp-choice[aria-pressed=true]{border-color:var(--primary);background:var(--light)}
+.tsp-progress progress{width:100%;height:9px;accent-color:var(--primary)}
+.tsp-heading,.tsp-check,.tsp-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tsp-check{justify-content:flex-start;flex:1;min-width:0}
+.tsp-heading .danger{padding:7px;min-height:36px;font-size:.85rem}
+.tsp-group{padding-top:15px;border-top:1px solid var(--edge)}
+.tsp-tasks{list-style:none;padding:0;display:grid;gap:4px}
+.tsp-task{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--edge);padding:8px 0;flex-wrap:wrap}
+.tsp-task-info{display:grid;gap:3px;flex:1 1 150px;min-width:0}
+.tsp-actions button{min-height:36px;padding:6px 10px}
+.tsp-milestone{border:1px solid var(--edge);border-radius:12px;padding:12px;display:grid;gap:10px;background:var(--bg);min-width:0}
+@media(max-width:900px){.tsp-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.tsp-card{padding:12px}.tsp-form button{flex:1 1 auto}.tsp-actions{justify-content:flex-start}.tsp-task-info{flex-basis:100%}}

@@ -8,7 +8,7 @@ const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '
 const views = {
   all: ['Все задачи', 'list'], myDay: ['Мой день', 'sun'], calendar: ['Календарь', 'calendar'],
   pinned: ['Закреплённые', 'pin'], overdue: ['Просроченные', 'alert'],
-  completed: ['Выполненные', 'circle'], stats: ['Статистика', 'chart'],
+  completed: ['Выполненные', 'circle'], stats: ['Статистика', 'chart'], studio: ['Task Studio', 'list'],
 };
 const priorities = { high: 'Высокий', medium: 'Средний', low: 'Низкий' };
 const repeats = { none: 'Без повтора', daily: 'Каждый день', weekly: 'Каждую неделю', monthly: 'Каждый месяц' };
@@ -48,7 +48,7 @@ function nav(data, ui) {
   $('views').innerHTML = Object.entries(views).map(([id, [name, glyph]]) => {
     const n = filterTasks(data.tasks, id, ui.today).filter(t => !t.completed || id === 'completed').length;
     return '<button data-view="' + id + '" aria-current="' + (ui.view === id) + '">' +
-      icon(glyph) + name + (['calendar', 'stats'].includes(id) ? '' : count(n)) + '</button>';
+      icon(glyph) + name + (['calendar', 'stats', 'studio'].includes(id) ? '' : count(n)) + '</button>';
   }).join('');
   const totals = new Map();
   for (const t of data.tasks) {
@@ -146,8 +146,10 @@ export function render(data, ui) {
   $('progress').value = stats.percent;
   $('summary').textContent = 'Готово ' + stats.completed + ' из ' + stats.total;
   $('analytics').hidden = ui.view !== 'stats';
-  $('workspace').hidden = ui.view === 'stats';
-  $('search-input').disabled = ui.view === 'stats';
+  $('workspace').hidden = ['stats','studio'].includes(ui.view);
+  $('task-studio').hidden = ui.view !== 'studio';
+  $('search-input').disabled = ['stats','studio'].includes(ui.view);
+  if (ui.view === 'studio') return;
   if (ui.view === 'stats') {
     $('analytics').innerHTML = statistics(data, ui);
     return;

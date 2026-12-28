@@ -484,7 +484,7 @@ const UI_EN={
   "Time Studio: таймеры, Pomodoro, график смен, план дня, бюджеты времени, дедлайны и отчёты.": "Time Studio: timers, Pomodoro, work log, day planner, time budgets, deadlines and reports.",
   "Intelligence: прогноз, архив погоды, поездки, ансамбль моделей, личные предупреждения и качество воздуха.": "Intelligence: forecast, weather archive, trips, model ensemble, personal alerts and air quality.",
   "Body Studio: ИМТ, дневник измерений, тренды, привычки и PDF-отчёты.": "Body Studio: BMI, measurement diary, trends, habits and PDF reports.",
-  "Задачи, календарь и фокус. Синхронизация требует сервер.": "Tasks, calendar and focus. Sync requires a server.",
+  "Task Studio: Kanban, неделя, проекты, шаблоны и обзор. Синхронизация через свой сервер.": "Task Studio: Kanban, week planner, projects, templates and review. Sync via your own server.",
   "Трекер привычек, целей и ежедневных отметок; данные локально.": "Habit and goal tracker with daily check-ins; local data.",
   "Заметки, Markdown и аккаунты. Нужен backend.": "Notes, Markdown and accounts. Backend required.",
   "Интернет-радио, подбор станций и карта мира.": "Internet radio, station discovery and world map.",

@@ -1,0 +1,26 @@
+/* Task Studio templates; scoped to the workshop and host palette. */
+.ts-template-panel{display:grid;gap:14px;min-width:0}
+.ts-template-panel :is(h2,h3,h4,p){margin:0}
+.ts-template-note{font-size:.87rem;line-height:1.55;opacity:.82;overflow-wrap:anywhere}
+.ts-template-status{font-size:.9rem;line-height:1.4;overflow-wrap:anywhere}
+.ts-template-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px;min-width:0}
+.ts-template-card,.ts-template-item-editor,.ts-template-preview-item{display:grid;gap:10px;min-width:0;padding:13px;border:1px solid var(--line,#ffffff26);border-radius:12px}
+.ts-template-card[hidden]{display:none}
+.ts-template-card summary{cursor:pointer;font-weight:650}
+.ts-template-stack{display:grid;gap:10px;min-width:0}
+.ts-template-item-editor{grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))}
+.ts-template-field{display:grid;gap:5px;font-size:.88rem;min-width:0}
+.ts-template-field[hidden]{display:none}
+.ts-template-field :is(input,textarea,select),.ts-template-panel input[type=search]{min-width:0;width:100%;max-width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line,#ffffff26);border-radius:9px;color:inherit;background:var(--panel,transparent);font:inherit}
+.ts-template-field textarea{resize:vertical}
+.ts-template-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ts-template-button{min-height:42px;padding:8px 12px;border:1px solid var(--line,#ffffff26);border-radius:9px;color:inherit;background:var(--panel,transparent);font:inherit;cursor:pointer}
+.ts-template-primary{border-color:var(--accent,#79ddc4)}
+.ts-template-button:disabled{opacity:.5;cursor:not-allowed}
+.ts-template-source-list{display:grid;gap:6px;max-height:270px;overflow:auto;min-width:0}
+.ts-template-checkbox{display:flex;gap:8px;align-items:center;min-height:36px;font-size:.9rem;overflow-wrap:anywhere;cursor:pointer}
+.ts-template-checkbox input{flex:none;width:20px;height:20px;accent-color:var(--accent,#79ddc4)}
+.ts-template-notes{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9rem}
+.ts-template-steps{margin:0;padding-inline-start:20px;overflow-wrap:anywhere;font-size:.88rem}
+.ts-template-panel :is(button,input,select,textarea):focus-visible{outline:2px solid var(--accent,#79ddc4);outline-offset:2px}
+@media(max-width:520px){.ts-template-card,.ts-template-item-editor,.ts-template-preview-item{padding:10px}.ts-template-grid,.ts-template-item-editor{grid-template-columns:1fr}.ts-template-button{flex:1 1 100%}}

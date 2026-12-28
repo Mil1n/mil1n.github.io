@@ -1,7 +1,7 @@
 {
   "name": "To-Do · Мой план",
   "short_name": "To-Do",
-  "description": "Задачи, календарь и таймер фокуса",
+  "description": "Задачи, Kanban, проекты, недельный план и таймер фокуса",
   "lang": "ru",
   "start_url": "./",
   "scope": "./",

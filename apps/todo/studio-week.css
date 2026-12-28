@@ -1,0 +1,21 @@
+.studio-week{display:grid;gap:12px;container-type:inline-size;min-width:0}
+.studio-week-note,.studio-week-empty,.studio-week-status{color:var(--dim);font-size:.9rem}
+.studio-week-status:empty{display:none}
+.studio-week-nav,.studio-week-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.studio-week-nav button{min-width:38px;min-height:40px;padding-inline:12px}
+.studio-week-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px;background:var(--card);border:1px solid var(--edge);border-radius:14px}
+.studio-week-form h3,.studio-week-form .studio-week-actions{grid-column:1/-1}
+.studio-week-form label{display:grid;min-width:0;gap:4px;color:var(--dim);font-size:.86rem}
+.studio-week-form select,.studio-week-form input{width:100%;min-width:0;color:var(--ink);border:1px solid var(--edge);border-radius:8px;background:var(--bg);padding:8px;min-height:40px}
+.studio-week-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:start}
+.studio-week-day{display:grid;gap:8px;min-width:0;padding:10px;border:1px solid var(--edge);border-radius:12px;background:var(--card)}
+.studio-week-today{border-color:var(--brand)}
+.studio-week-day h3{font-size:.9rem;overflow-wrap:anywhere}
+.studio-week-block{display:grid;gap:4px;padding:8px;border-radius:8px;background:var(--light);min-width:0}
+.studio-week-time{font-variant-numeric:tabular-nums;font-size:.81rem}
+.studio-week-task{text-align:left;justify-content:flex-start;overflow-wrap:anywhere;display:block;font-size:.9rem}
+.studio-week-done .studio-week-task{text-decoration:line-through;color:var(--dim)}
+.studio-week-actions .text-btn{font-size:.8rem;min-height:32px}
+.studio-week-add{min-height:36px;padding:0 6px}
+@container (min-width:760px){.studio-week-grid{grid-template-columns:repeat(7,minmax(0,1fr))}.studio-week-form{grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) repeat(2,minmax(0,1fr))}}
+@container (max-width:330px){.studio-week-form{grid-template-columns:minmax(0,1fr)}}

@@ -1,0 +1,14 @@
+#task-studio {min-width:0;}
+body:has(#task-studio:not([hidden])) main > #task-studio {width:min(100%,1120px);}
+.studio-shell-intro {padding:clamp(14px,2.7vw,24px);background:linear-gradient(120deg,var(--light),var(--card));border:1px solid var(--edge);border-radius:18px;margin-bottom:14px;}
+.studio-shell-kicker {color:var(--primary);font-size:11px;font-weight:800;letter-spacing:.13em;}
+.studio-shell-intro h2 {font-size:clamp(19px,2.5vw,25px);margin:7px 0;}
+.studio-shell-intro p {font-size:13px;color:var(--dim);}
+.studio-shell-tabs {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:6px;margin:12px 0;}
+.studio-shell-tabs button {display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 5px;color:var(--dim);font-weight:700;min-width:0;white-space:normal;overflow-wrap:anywhere;border:1px solid transparent;}
+.studio-shell-tabs button[aria-selected=true] {border-color:var(--edge);background:var(--light);color:var(--primary);}
+.studio-shell-symbol {font-size:21px;line-height:1.2;color:var(--primary);}
+.studio-shell-content {min-width:0;}
+.studio-shell-panel {min-width:0;background:var(--card);border:1px solid var(--edge);border-radius:18px;padding:clamp(12px,2vw,20px);}
+@media(max-width:670px){.studio-shell-tabs {grid-template-columns:repeat(3,minmax(0,1fr));}.studio-shell-panel{padding:10px;}.studio-shell-tabs button{font-size:13px;}}
+@media(max-width:350px){.studio-shell-tabs {grid-template-columns:repeat(2,minmax(0,1fr));}}

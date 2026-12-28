@@ -6,6 +6,8 @@ import { Workspace, read, write } from './storage.js';
 import { $, choices, fields, preview, render } from './render.js';
 import { setupFocus } from './focus.js';
 import { icon } from './icons.js';
+import { emptyStudio, normalizeStudio } from './studio-state.js';
+import { mountTaskStudio } from './studio-shell.js';
 
 const ui = {
   today: dayKey(), day: dayKey(), view: 'all', category: '', period: 7, filter: 'all',
@@ -21,6 +23,7 @@ let toastTimer;
 let editing = null;
 let dragging = null;
 let store;
+let studioController=null;
 try {
   store = new Workspace(replaced, accountStatus);
 } catch (error) {
@@ -65,6 +68,15 @@ function repaint() {
   const old = $('new-category').value;
   $('new-category').innerHTML = choices(store.data.categories);
   if (store.data.categories.includes(old)) $('new-category').value = old;
+  if (ui.view === 'studio') {
+    if (!studioController) studioController=mountTaskStudio($('task-studio'),{
+      getData:()=>structuredClone({...store.data,studio:store.data.studio||emptyStudio()}),
+      change:(label,operation)=>change(label,draft=>{draft.studio??=emptyStudio();operation(draft);}),
+      today:()=>ui.today,
+      openTask:id=>{const task=store.data.tasks.find(t=>t.id===id);if(task)edit(task);},
+    });
+    else studioController.update();
+  }
 }
 
 function resetSelection() {
@@ -91,6 +103,7 @@ function replaced(background = false) {
     repaint();
   } else {
     ui.open.clear();
+    studioController?.destroy(); studioController=null;
     $('edit').close();
     navigate('all');
     resetForm();
@@ -103,6 +116,7 @@ function change(label, operation) {
   const before = store.data;
   try {
     operation(data);
+    data.studio=normalizeStudio(data.studio,data.tasks);
     store.save(data);
     undo = before;
   } catch (error) {
@@ -118,7 +132,7 @@ function change(label, operation) {
 
 // Keep the DOM update synchronous so rapid clicks and undo always see current data.
 function animateChanges(before) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return repaint();
+  if (ui.view==='studio'||matchMedia('(prefers-reduced-motion: reduce)').matches) return repaint();
   const old = new Map(before.tasks.map(task => [task.id, task.completed]));
   const rows = new Map([...list.children].map(row => [row.dataset.id, { row, rect: row.getBoundingClientRect() }]));
   repaint();
@@ -464,7 +478,7 @@ $('import-file').onchange = async event => {
   if (!file) return;
   try {
     const data = sanitizeData(JSON.parse(await file.text()));
-    if (!confirm('Заменить текущий список и историю? Задач в файле — ' + data.tasks.length + '.')) return;
+    if (!confirm('Заменить текущий список, историю и данные Task Studio? Задач в файле — ' + data.tasks.length + '.')) return;
     $('settings').close();
     if (change('Задачи импортированы', draft => Object.assign(draft, data))) navigate('all');
   } catch (error) {
@@ -539,11 +553,11 @@ document.addEventListener('keydown', event => {
     repaint();
   } else if (mod && event.code === 'KeyK') {
     event.preventDefault();
-    if (ui.view === 'stats') navigate('all');
+    if (['stats','studio'].includes(ui.view)) navigate('all');
     $('search-input').focus();
   } else if (!typing && event.key === '/') {
     event.preventDefault();
-    if (ui.view === 'stats') navigate('all');
+    if (['stats','studio'].includes(ui.view)) navigate('all');
     $('task-input').focus();
   } else if (mod && event.code === 'KeyZ' && (!typing || !event.target.value)) {
     event.preventDefault();
