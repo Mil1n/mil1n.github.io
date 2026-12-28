@@ -498,7 +498,7 @@ const UI_EN={
   "Игровой зал, логические игры, тренировки и локальные турниры.": "Game lounge, logic games, practice and local tournaments.",
   "Локальный чат с базой знаний. Серверные модели недоступны на Pages.": "Local chat with a knowledge base. Server models are unavailable on Pages.",
   "Учебный помощник по защитной кибербезопасности; локальная база знаний.": "Educational defensive cybersecurity assistant with a local knowledge base.",
-  "Сокращение ссылок и аналитика. Нужен Python-сервер.": "Link shortening and analytics. Python server required.",
+  "Link Studio: папки, QR-карточки, аналитика, журнал и безопасность. Нужен Python-сервер.": "Link Studio: folders, QR cards, analytics, audit and security. Python server required.",
   "Социальная сеть, аккаунты и общение. Нужен Node.js-сервер.": "Social network, accounts and messaging. Node.js server required.",
   "Сайт и серверный прототип. Нужен Flask-сервер.": "Website and server prototype. Flask server required.",
   "Менеджер достижений Steam для Windows.": "Steam achievement manager for Windows.",

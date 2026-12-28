@@ -191,10 +191,10 @@
   },
   {
     "repo": "URL-Shortener",
-    "title": "LinkOS",
+    "title": "LinkOS · Link Studio",
     "category": "AI и разработка",
     "slug": null,
-    "description": "Сокращение ссылок и аналитика. Нужен Python-сервер.",
+    "description": "Link Studio: папки, QR-карточки, аналитика, журнал и безопасность. Нужен Python-сервер.",
     "kind": "server",
     "logo": "project-icons/url-shortener.svg",
     "branch": "master"
