@@ -201,10 +201,10 @@
   },
   {
     "repo": "Social-Network",
-    "title": "Сфера",
+    "title": "MIL1N Connect",
     "category": "Веб-сервисы",
     "slug": null,
-    "description": "Социальная сеть, аккаунты и общение. Нужен Node.js-сервер.",
+    "description": "MIL1N Connect: общение, опросы, папки, поиск, заметки и календарь. Нужен Node.js-сервер.",
     "kind": "server",
     "logo": "project-icons/social-network.svg",
     "branch": "master"

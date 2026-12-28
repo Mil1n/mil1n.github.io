@@ -1,9 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <rect width="48" height="48" rx="14" fill="#6556df"/>
-  <g fill="none" stroke="#fff" stroke-width="3">
-    <circle cx="24" cy="24" r="15"/>
-    <circle cx="24" cy="24" r="5"/>
-    <circle cx="35" cy="14" r="4" fill="#6556df"/>
-    <circle cx="13" cy="34" r="4" fill="#6556df"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="MIL1N Connect">
+  <defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6357f4"/><stop offset="1" stop-color="#4530bd"/></linearGradient></defs>
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#a)"/>
+  <path d="M17 21h14a8 8 0 0 1 8 8v3a8 8 0 0 1-8 8H23l-8 6V29a8 8 0 0 1 2-8Z" fill="#fff" opacity=".97"/>
+  <path d="M38 15h9a7 7 0 0 1 7 7v15l-7-5h-9a7 7 0 0 1-7-7v-3a7 7 0 0 1 7-7Z" fill="#83f2d8"/>
+  <path d="m22 31 4 4 8-9" fill="none" stroke="#5844d5" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M39 23h7" stroke="#235c69" stroke-width="3" stroke-linecap="round"/>
 </svg>
