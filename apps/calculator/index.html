@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#6746ed">
-  <title>Calculator · Калькулятор, графики и блокнот</title>
+  <title>Calculator · MIL1N Math Studio</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="styles.css">
@@ -13,12 +13,13 @@
 <body>
   <header>
     <div class="topbar">
-      <a class="brand" href="#calculator"><img src="icon.svg" width="36" height="36" alt="">Calculator<span>2.0</span></a>
+      <a class="brand" href="#calculator"><img src="icon.svg" width="36" height="36" alt="">Calculator<span>STUDIO</span></a>
       <nav aria-label="Инструменты">
         <a href="#calculator"><i data-icon="calculator"></i>Калькулятор</a>
         <a href="#graph"><i data-icon="wave"></i>График</a>
         <a href="#notebook"><i data-icon="book"></i>Блокнот</a>
         <a href="#finance"><i data-icon="wallet"></i>Финансы</a>
+        <a href="#studio"><i data-icon="grid"></i>Math Studio</a>
       </nav>
       <div class="toolbar">
         <button data-panel="history" aria-label="История и избранное"><i data-icon="history"></i><span>История</span></button>
@@ -181,6 +182,20 @@
         <button class="primary">Рассчитать</button>
       </form>
       <div id="finResult" aria-live="polite"></div>
+    </section>
+    <section class="panel page studio-page" id="studio" data-view hidden>
+      <div class="studio-hero">
+        <div><p class="studio-kicker">MIL1N / MATH STUDIO</p><h1>Математическая лаборатория</h1><p>От формул и графиков до инженерных расчётов. Всё работает локально, без аккаунта.</p></div>
+        <span class="studio-hero-symbol" aria-hidden="true">∑</span>
+      </div>
+      <div class="studio-layout">
+        <div class="studio-tabs" id="studio-tabs" role="tablist" aria-label="Инструменты лаборатории"></div>
+        <div class="studio-main"><div class="studio-heading"><h2 id="studio-active-title"></h2><p class="hint" id="studio-active-desc"></p></div><div id="studio-content"></div></div>
+      </div>
+      <details class="studio-records"><summary>История результатов Math Studio</summary>
+        <div class="studio-actions"><button type="button" id="studio-ledger-export">Скачать JSON</button><button type="button" id="studio-ledger-clear">Очистить историю</button></div><div id="studio-ledger"></div>
+      </details>
+      <p class="hint studio-foot">Результаты численных методов являются приближёнными. Для ответственных расчётов проверяйте результат и исходные данные.</p>
     </section>
     <footer class="row">
       <span id="offline" hidden><b></b>Доступно офлайн</span>

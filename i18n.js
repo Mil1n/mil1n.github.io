@@ -3,6 +3,7 @@
 const LANG_KEY='mil1n-os:language';
 const uiLanguage=(()=>{try{return localStorage.getItem(LANG_KEY)==='en'?'en':'ru'}catch{return 'ru'}})();
 const UI_EN={
+ "Калькулятор, математическая лаборатория, графики, программист, электроника, статистика и тетради.":"Calculator, math lab, graphs, programmer mode, electronics, statistics and workbooks.",
  "Экосистема MIL1N":"MIL1N ecosystem",
  "Рабочий стол, который работает вместе с тобой.":"A desktop that works with you.",
  "Объединяй приложения, находи документы и переноси данные между устройствами.":"Connect apps, find documents and move data between devices.",

@@ -5,6 +5,7 @@ import { read, save } from './history.js';
 import { setupGraph } from './graph.js';
 import { setupLibrary } from './library.js';
 import { setupNotebook, setupFinance } from './pages.js';
+import { setupStudio } from './studio.js';
 
 for (const placeholder of document.querySelectorAll('[data-icon]')) {
   placeholder.replaceWith(icon(placeholder.dataset.icon));
@@ -61,6 +62,7 @@ route();
 const refreshGraph = setupGraph(options);
 const refreshBook = setupNotebook(options);
 setupFinance(params.get('mode') === 'household' ? 'vat' : 'loan');
+const refreshStudio=setupStudio({options,getOptions:options,sendToCalculator(expression){if(typeof expression==='string'&&expression.length<=4096)load(expression,false)}});
 const library = setupLibrary({
   load, insert, options,
   changed(fromCalculator) {
@@ -218,6 +220,7 @@ $('locale').onchange = $('angleMode').onchange = $('angles').onchange = event =>
   updateSettings();
   refreshGraph();
   refreshBook();
+  refreshStudio();
   preview();
 };
 

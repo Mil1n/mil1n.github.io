@@ -3,11 +3,11 @@
     {
       "repo": "Calculator",
       "slug": "calculator",
-      "title": "Calculator",
+      "title": "Calculator · Math Studio",
       "branch": "master",
-      "publishedSha": "b818692dd6dd542fc9204d357c1f7175eb1ea118",
-      "publishedAt": "2026-12-28T01:09:54.606932+00:00",
-      "packageVersion": "2.2.0"
+      "publishedSha": "f02581d279a18be6a33c1a0344ab356c40a80d51",
+      "publishedAt": "2026-12-28T03:24:39.058473+00:00",
+      "packageVersion": "3.0.0"
     },
     {
       "repo": "Global-Converter",
@@ -174,10 +174,10 @@
     }
   ],
   "portalVersion": "3.0.0",
-  "updatedAt": "2026-12-28T01:16:21.404Z",
+  "updatedAt": "2026-12-28T03:24:39.058473+00:00",
   "lastCheckedAt": "2026-12-28T01:16:21.404Z",
   "latestHeads": {
-    "Calculator": "b818692dd6dd542fc9204d357c1f7175eb1ea118",
+    "Calculator": "f02581d279a18be6a33c1a0344ab356c40a80d51",
     "Global-Converter": "f4b2c540e4a528ddfc45914f282a041ede26ab91",
     "Password-Generator": "31cf71dd2324bb71bcda14728204624fc2ec2b70",
     "Ultimate-Timer": "a9eda71ee7bcd27b0a63a0a58d233e8fe6047976",

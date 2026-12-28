@@ -1,10 +1,10 @@
 [
   {
     "repo": "Calculator",
-    "title": "Calculator",
+    "title": "Calculator · Math Studio",
     "category": "Инструменты",
     "slug": "calculator",
-    "description": "Научный калькулятор, графики, история и конвертация.",
+    "description": "Калькулятор, математическая лаборатория, графики, программист, электроника, статистика и тетради.",
     "kind": "web",
     "logo": "apps/calculator/icon.svg",
     "branch": "master"

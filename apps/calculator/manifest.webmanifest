@@ -1,5 +1,5 @@
 {
-  "name": "Calculator",
+  "name": "Calculator · MIL1N Math Studio",
   "short_name": "Calc",
   "start_url": ".",
   "display": "standalone",
@@ -13,6 +13,6 @@
       "purpose": "any maskable"
     }
   ],
-  "description": "Калькулятор с графиками, формулами и блокнотом. Работает офлайн.",
+  "description": "Калькулятор, математическая лаборатория, графики, инженерные режимы и тетради. Работает офлайн.",
   "scope": "."
 }
