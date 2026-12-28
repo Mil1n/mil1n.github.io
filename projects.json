@@ -11,10 +11,10 @@
   },
   {
     "repo": "Global-Converter",
-    "title": "Global Converter",
+    "title": "Global Converter · Convert Studio",
     "category": "Инструменты",
     "slug": "converter",
-    "description": "Валюты, единицы, часовые пояса и быстрые вычисления.",
+    "description": "Валюты, единицы, пакетные таблицы, мировые часы, форматы и собственные категории.",
     "kind": "web",
     "logo": "apps/converter/icons/icon.svg",
     "branch": "master"

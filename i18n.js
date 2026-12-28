@@ -3,6 +3,7 @@
 const LANG_KEY='mil1n-os:language';
 const uiLanguage=(()=>{try{return localStorage.getItem(LANG_KEY)==='en'?'en':'ru'}catch{return 'ru'}})();
 const UI_EN={
+ "Валюты, единицы, пакетные таблицы, мировые часы, форматы и собственные категории.":"Currencies, units, batch tables, world clocks, formats and custom categories.",
  "Классическая змейка, кампания с боссами, Roguelike, головоломки, мастерская и повторы.":"Classic Snake, boss campaign, roguelike, puzzles, workshop and replays.",
  "Калькулятор, математическая лаборатория, графики, программист, электроника, статистика и тетради.":"Calculator, math lab, graphs, programmer mode, electronics, statistics and workbooks.",
  "Экосистема MIL1N":"MIL1N ecosystem",

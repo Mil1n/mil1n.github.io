@@ -23,6 +23,7 @@
           <a href="#currency"><i data-icon="exchange"></i><span data-i18n="currencies"></span></a>
           <a href="#units"><i data-icon="ruler"></i><span data-i18n="units"></span></a>
           <a href="#history"><i data-icon="history"></i><span data-i18n="history"></span></a>
+          <a href="#studio"><i data-icon="spark"></i><span data-i18n="studio"></span></a>
         </nav>
         <div class="tools">
           <label class="locale"
@@ -228,10 +229,15 @@
             <ol id="historyList"></ol>
           </article>
         </section>
+        <section id="studio" class="cs-view" hidden>
+          <div class="cs-hero"><div><p class="cs-eyebrow">MIL1N / CONVERT STUDIO</p><h1 data-i18n="studioHeading"></h1><p data-i18n="studioIntro"></p></div><div class="cs-orbit" aria-hidden="true"><span>⇄</span><i></i><i></i></div></div>
+          <div class="card cs-workspace"><div class="cs-row cs-space-head"><div><p class="cs-eyebrow" data-i18n="studioWorkspaces"></p><select id="cs-workspaces"></select></div><div class="cs-row"><button type="button" class="primary" id="cs-new"></button><button type="button" id="cs-edit"></button><button type="button" id="cs-delete" class="danger"></button></div></div><p id="cs-status" class="subtle" role="status"></p><div id="cs-manage" hidden></div></div>
+          <div class="cs-layout"><div id="cs-tabs" class="cs-tabs" role="tablist" aria-label="Convert Studio"></div><article class="card cs-body"><div class="cs-heading"><h2 id="cs-active-title"></h2><p id="cs-active-desc" class="subtle"></p></div><div id="cs-content"></div></article></div>
+        </section>
       </div>
     </main>
     <footer class="wrap">
-      <span>Global Converter · 2.0</span>
+      <span>Global Converter · MIL1N Convert Studio</span>
       <a href="https://www.exchangerate-api.com" rel="noopener" target="_blank">Rates by ExchangeRate-API</a>
       <time id="liveClock"></time>
     </footer>

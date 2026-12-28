@@ -1,5 +1,5 @@
 const PREFIX = "global-converter-shell-";
-const CACHE_NAME = PREFIX + "v4";
+const CACHE_NAME = PREFIX + "v5";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -23,6 +23,12 @@ const APP_SHELL = [
     "ui",
     "unit-view",
     "units",
+    "studio",
+    "studio-batch",
+    "studio-finance",
+    "studio-clocks",
+    "studio-developer",
+    "studio-custom",
   ].map((name) => "./src/" + name + ".js"),
   ...["latin", "latin-ext", "cyrillic"].map((name) => "./fonts/manrope-" + name + "-wght-normal.woff2"),
 ];

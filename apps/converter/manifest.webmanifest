@@ -1,5 +1,5 @@
 {
-  "name": "Global Converter",
+  "name": "Global Converter · MIL1N Convert Studio",
   "short_name": "Converter",
   "description": "Currency, crypto and unit converter with offline fallback.",
   "start_url": "./index.html",
@@ -8,6 +8,11 @@
   "background_color": "#6246ee",
   "theme_color": "#6246ee",
   "icons": [
-    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
   ]
 }

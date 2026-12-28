@@ -1,4 +1,11 @@
 const labels = {
+  studio: ["Studio", "Studio", "Studio"],
+  studioTitle: ["MIL1N Convert Studio", "MIL1N Convert Studio", "MIL1N Convert Studio"],
+  studioHeading: ["Лаборатория преобразований", "Conversion workspace", "Лабораторія перетворень"],
+  studioIntro: ["Таблицы, финансы, часовые пояса, форматы и собственные единицы. Настройте своё рабочее пространство.", "Tables, finances, time zones, formats and custom units. Make your own workspace.", "Таблиці, фінанси, часові пояси, формати та власні одиниці. Налаштуйте робочий простір."],
+  studioWorkspaces: ["РАБОЧЕЕ ПРОСТРАНСТВО", "WORKSPACE", "РОБОЧИЙ ПРОСТІР"],
+  studioLanguageConfirm: ["При смене языка локальные поля Studio будут перезагружены. Скачайте несохранённые результаты. Продолжить?", "Changing language reloads Studio inputs. Download any unsaved results. Continue?", "Зміна мови перезавантажить поля Studio. Завантажте незбережені результати. Продовжити?"],
+
   currencies: ["Валюты", "Currencies", "Валюти"],
   units: ["Единицы", "Units", "Одиниці"],
   history: ["История", "History", "Історія"],
@@ -101,7 +108,7 @@ const labels = {
   defaultCurrency: ["Основная валюта", "Default currency", "Основна валюта"],
   historyLimit: ["Записей в истории", "History limit", "Записів в історії"],
   showQuickRates: ["Популярные курсы", "Popular rates", "Популярні курси"],
-  clearAll: ["Удалить локальные данные", "Delete local data", "Видалити локальні дані"],
+  clearAll: ["Удалить данные основного конвертера", "Delete main converter data", "Видалити дані основного конвертера"],
   confirm: [
     "Действие нельзя отменить. Продолжить?",
     "This cannot be undone. Continue?",

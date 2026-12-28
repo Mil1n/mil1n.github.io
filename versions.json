@@ -12,10 +12,10 @@
     {
       "repo": "Global-Converter",
       "slug": "converter",
-      "title": "Global Converter",
+      "title": "Global Converter · Convert Studio",
       "branch": "master",
-      "publishedSha": "f4b2c540e4a528ddfc45914f282a041ede26ab91",
-      "publishedAt": "2026-12-28T01:09:56.618247+00:00"
+      "publishedSha": "1e446ed4f43bf60dc45bddf74fd9c448fa130f85",
+      "publishedAt": "2026-12-28T03:48:02.751017+00:00"
     },
     {
       "repo": "Password-Generator",
@@ -174,11 +174,11 @@
     }
   ],
   "portalVersion": "3.0.0",
-  "updatedAt": "2026-12-28T03:37:27.488057+00:00",
+  "updatedAt": "2026-12-28T03:48:02.751017+00:00",
   "lastCheckedAt": "2026-12-28T01:16:21.404Z",
   "latestHeads": {
     "Calculator": "f02581d279a18be6a33c1a0344ab356c40a80d51",
-    "Global-Converter": "f4b2c540e4a528ddfc45914f282a041ede26ab91",
+    "Global-Converter": "1e446ed4f43bf60dc45bddf74fd9c448fa130f85",
     "Password-Generator": "31cf71dd2324bb71bcda14728204624fc2ec2b70",
     "Ultimate-Timer": "a9eda71ee7bcd27b0a63a0a58d233e8fe6047976",
     "Weather-Pulse": "6d0f2ace83b4160072445c3c29ebfa3924739483",

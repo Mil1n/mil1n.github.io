@@ -16,10 +16,12 @@ import {
 import { addHistory, bindHistory, limitHistory, renderHistory } from "./history.js";
 import { parseQuery } from "./query.js";
 import { icon } from "./icons.js";
+import { setupStudio } from "./studio.js";
 
 const save = (entry) => addHistory(entry, settings.historyLimit);
 const saveSettings = () => writeJson(STORAGE_KEYS.settings, settings);
 const root = document.documentElement;
+const studio = setupStudio();
 const examples = {
   ru: ["100 USD в RUB", "15 км в мили", "36,6 °C в °F", "#FF5733 в RGB"],
   en: ["100 USD to EUR", "15 km to miles", "36.6 °C to °F", "#FF5733 to RGB"],
@@ -28,10 +30,12 @@ const examples = {
 
 function page() {
   const name = location.hash.slice(1);
-  return ["units", "history"].includes(name) ? name : "currency";
+  return ["units", "history", "studio"].includes(name) ? name : "currency";
 }
 function navigate() {
   const name = page();
+  root.dataset.view = name;
+  if (name === "studio") studio.show();
   $("pageTitle").textContent = tr(name + "Title");
   document.title = $("pageTitle").textContent + " · Global Converter";
   for (const section of document.querySelectorAll(".views > section")) section.hidden = section.id !== name;
@@ -115,6 +119,7 @@ function bindSearch() {
       !e.target.matches("input,select,textarea")
     ) {
       e.preventDefault();
+      if (page() === "studio") { history.pushState(null, "", "#currency"); navigate(); }
       $("query").focus();
       $("query").select();
     }
@@ -183,7 +188,9 @@ function bindSettings() {
     preview();
   };
   $("languageSelect").onchange = (e) => {
+    if (studio.hasMounted() && !confirm(tr("studioLanguageConfirm"))) { e.target.value = prefs.lang; return; }
     prefs.lang = e.target.value;
+    studio.languageChanged();
     writeString(STORAGE_KEYS.language, prefs.lang);
     applyLanguage();
   };
