@@ -1,3 +1,3 @@
-Source: https://github.com/Mil1n/Global-Converter/tree/d27232d44050964769224c789fd19f67810aeb5f
-Snapshot: d27232d44050964769224c789fd19f67810aeb5f
+Source: https://github.com/Mil1n/Global-Converter/tree/f4b2c540e4a528ddfc45914f282a041ede26ab91
+Snapshot: f4b2c540e4a528ddfc45914f282a041ede26ab91
 Public browser build; original licenses retained.

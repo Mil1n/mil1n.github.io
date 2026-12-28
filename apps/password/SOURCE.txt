@@ -1,3 +1,3 @@
-Source: https://github.com/Mil1n/Password-Generator/tree/01452baa0e8486fd26461f43151a9dceda26901d
-Snapshot: 01452baa0e8486fd26461f43151a9dceda26901d
+Source: https://github.com/Mil1n/Password-Generator/tree/31cf71dd2324bb71bcda14728204624fc2ec2b70
+Snapshot: 31cf71dd2324bb71bcda14728204624fc2ec2b70
 Public browser build; original licenses retained.

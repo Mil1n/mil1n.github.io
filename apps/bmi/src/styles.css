@@ -331,3 +331,5 @@ dialog::backdrop { background: #0d243768; }
   :root { scroll-behavior: auto; }
   * { transition: none !important; }
 }
+
+#journal-form{display:grid;gap:12px;margin:12px 0}#journal-list article{padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}#journal-list strong{cursor:pointer}#journal-list p{white-space:pre-wrap}#journal-form textarea{width:100%;font:inherit}

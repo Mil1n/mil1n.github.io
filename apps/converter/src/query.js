@@ -61,7 +61,25 @@ function splitSource(left) {
 export function parseQuery(text, rates, locale = "ru") {
   if (text.length > 180) invalid();
   const parts = text.trim().split(/\s+(?:в|у|to|into)\s+|\s*(?:→|->|=)\s*/i);
-  if (parts.length !== 2 || !parts[1]) invalid();
+  if (parts.length < 2 || parts.length > 6 || parts.some(p=>!p.trim())) invalid();
+  if (parts.length > 2) {
+    // All following stages keep the first stage's category; unit ambiguity can't silently switch categories.
+    const first = parseQuery(parts.slice(0,2).join(' → '), rates, locale);
+    const chain = [first];
+    for (const dest of parts.slice(2)) {
+      const prev=chain.at(-1), from=prev.to, amount=prev.result;
+      if (prev.type === 'unit') {
+        const to=resolve(unitDefinitions[prev.categoryKey].units,dest.trim());
+        if (!to) invalid();
+        chain.push({type:'unit',categoryKey:prev.categoryKey,from,to,amount,result:convertUnitValue(prev.categoryKey,amount,from,to)});
+      } else {
+        const to=currencyCode(dest.trim(),locale,rates);
+        if (!to) invalid();
+        chain.push({type:'currency',from,to,amount,result:convertCurrencyAmount(amount,from,to,rates),fee:0});
+      }
+    }
+    return {...chain.at(-1),chain};
+  }
   let [raw, source] = splitSource(parts[0]);
   const dest = parts[1];
   const sizes = source.match(/^(одежда|одяг|clothing|обувь|взуття|shoes)\s+(.+)$/i);

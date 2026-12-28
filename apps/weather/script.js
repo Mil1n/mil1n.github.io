@@ -1,5 +1,5 @@
 import { setupMap } from './modules/map.js';
-import { saveCard, toggleAlerts } from './modules/features.js';
+import { saveCard, showForecastNotification } from './modules/features.js';
 import { getAirQuality, getCoordinates, getWeather, getPrecipitation } from './modules/api.js';
 import { RAINY_CODES, SNOWY_CODES, STORM_CODES, WEATHER_CODE_MAP } from './modules/constants.js';
 import { cityKey, describeAqi, describeUv, distance, formatDay, formatDirection, formatHour, placeLabel, speed, temp } from './modules/formatters.js';
@@ -422,9 +422,10 @@ async function shareForecast() {
 async function enableNotifications() {
   els.notifyBtn.disabled = true;
   try {
-    await toggleAlerts(state.place);
+    if (!state.weather || !state.place) return;
+    await showForecastNotification(state.place.name, state.stale);
   } catch {
-    $('subscription').textContent = 'Не удалось изменить уведомления. Проверь разрешения браузера.';
+    $('subscription').textContent = 'Не удалось показать сводку. Проверь разрешения браузера.';
   } finally {
     els.notifyBtn.disabled = false;
   }
@@ -528,5 +529,16 @@ updateUnitButtons();
 renderCityChips();
 addChatMessage('Привет! Можно написать обычный запрос: «Будет ли дождь завтра в Сочи?» или выбрать город и спросить про одежду, прогулку, UV и зонт.');
 const lastCity = state.recentCities[0];
-if (lastCity && getForecastCache(lastCity,{allowStale:true})) handleSearch(lastCity);
+const lastForecast = lastCity && getForecastCache(lastCity, { allowStale: true });
+if (lastForecast) {
+  // Restore local data only. Refreshing a stored location requires a user action.
+  state.place = lastCity;
+  state.weather = lastForecast.weather;
+  state.airQuality = lastForecast.airQuality;
+  state.savedAt = lastForecast.savedAt;
+  state.stale = !!lastForecast.stale;
+  els.cityInput.value = lastCity.name;
+  renderWeather();
+  setStatus('Сохранённый прогноз. Нажми «Обновить», чтобы запросить свежие данные.');
+}
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

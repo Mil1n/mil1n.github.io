@@ -124,6 +124,27 @@ function renderHistory() {
   $('[data-export-history]').disabled = !visible.length;
 }
 
+function renderJournal() {
+  const list=$('#journal-list');list.replaceChildren();
+  const rows=BMIHistory.readJournal(storage);
+  for(const row of rows) {
+    const article=document.createElement('article'),title=document.createElement('strong'),note=document.createElement('p'),remove=document.createElement('button');
+    title.textContent=row.date+' · '+fmt.t[{good:'moodGood',okay:'moodOkay',low:'moodLow'}[row.mood]]+(row.sleep===null?'':' · '+row.sleep+' h');
+    note.textContent=row.note; remove.className='link';remove.textContent=fmt.t.journalDelete;
+    remove.onclick=()=>{if(confirm(fmt.t.journalDelete+'?')){BMIHistory.deleteJournal(row.date,storage);renderJournal()}};
+    title.onclick=()=>{$('#journal-date').value=row.date;$('#journal-mood').value=row.mood;$('#journal-sleep').value=row.sleep??'';$('#journal-note').value=row.note};
+    article.append(title,note,remove);list.append(article);
+  }
+  $('#journal-download').disabled=!rows.length;
+}
+const localToday=new Date();
+$('#journal-date').value=[localToday.getFullYear(),String(localToday.getMonth()+1).padStart(2,'0'),String(localToday.getDate()).padStart(2,'0')].join('-');
+$('#journal-form').onsubmit=e=>{
+ e.preventDefault();
+ try{BMIHistory.saveJournal({date:$('#journal-date').value,mood:$('#journal-mood').value,sleep:$('#journal-sleep').value===''?null:$('#journal-sleep').valueAsNumber,note:$('#journal-note').value},storage);renderJournal()}catch{alert(fmt.t.importError)}
+};
+$('#journal-download').onclick=()=>download(new Blob([JSON.stringify({version:1,journal:BMIHistory.readJournal(storage)},null,2)],{type:'application/json'}),'bmi-wellness-journal.json');
+
 function localize() {
   fmt = createFormat(lang, units);
   document.documentElement.lang = lang;
@@ -142,6 +163,7 @@ function localize() {
   updateUnits();
   renderResult();
   renderHistory();
+  renderJournal();
 }
 
 function clearError() {

@@ -1,3 +1,3 @@
-Source: https://github.com/Mil1n/captcha/tree/0a89e04bb78d5761688db4251b033cbcfc6bff96
-Snapshot: 0a89e04bb78d5761688db4251b033cbcfc6bff96
+Source: https://github.com/Mil1n/captcha/tree/3cf5c5a6e0c5bbf23c85b78b0a5c91aaaa2cfa4f
+Snapshot: 3cf5c5a6e0c5bbf23c85b78b0a5c91aaaa2cfa4f
 Public browser build; original licenses retained.

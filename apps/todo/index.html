@@ -44,6 +44,7 @@
     <section id="analytics" hidden aria-label="Продуктивность"></section>
     <div id="workspace">
       <section id="calendar" hidden aria-label="Календарь"></section>
+      <button id="day-planner" class="secondary" type="button">🗓 Составить план на день</button>
       <form id="task-form" autocomplete="off">
         <div class="quick">
           <i data-icon="plus"></i>
@@ -78,6 +79,13 @@
     </div>
   </main>
 
+  <dialog id="day-planner-dialog">
+    <h2>План на день</h2><p>Задайте время начала, бюджет и оценку длительности. Сначала учитываются ближайшие сроки. План не меняет дедлайны.</p>
+    <div class="fields"><label>Начало<input type="time" value="09:00" id="plan-start"></label><label>Доступно минут<input type="number" value="120" min="15" max="720" id="plan-minutes"></label></div>
+    <h3>Оценки задач (минуты)</h3><div id="plan-estimates"></div>
+    <button id="plan-preview" type="button" class="secondary">Рассчитать план</button><div id="plan-result" aria-live="polite"></div>
+    <button id="plan-apply" type="button" class="primary">Добавить в «Мой день»</button>
+  </dialog>
   <dialog id="edit" aria-labelledby="edit-heading">
     <form id="edit-form">
       <h2 id="edit-heading">Задача</h2>

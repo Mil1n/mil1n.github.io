@@ -172,9 +172,37 @@ function lock() {
     $(id).disabled = running || busy || (editing && id !== "edit");
   $("map").disabled ||= ["classic", "campaign"].includes(user.mode);
   $("importMap").disabled = $("exportMap").disabled = running || busy || editing;
+  $("saveSlot").disabled=$("loadSlot").disabled=running||busy||editing;
   $("pauseBtn").disabled = !running || !!room;
   $("exit").disabled = !running;
 }
+let undoMaps=[],redoMaps=[];
+function mapAudit(){
+  const m=SnakeCore.analyseMap(user.custom);
+  text("mapAudit", "Стен: "+m.walls+" · доступно "+m.reachable+"/"+m.free+" клеток"+(m.isolated?" · изолировано "+m.isolated:" · всё поле связано"));
+  $("undoWall").disabled=!undoMaps.length;$("redoWall").disabled=!redoMaps.length;
+}
+function replaceWalls(next,record=true){
+  if(record){undoMaps.push(user.custom.map(c=>[...c]));undoMaps=undoMaps.slice(-100);redoMaps=[];}
+  user.custom=next;
+  g=Arena.create("challenge",user.difficulty,"custom",user.custom);
+  mapAudit();
+}
+$("useTemplate").onclick=()=>{if(editing)replaceWalls(SnakeCore.editorTemplate($("mapTemplate").value));};
+$("undoWall").onclick=()=>{if(!editing||!undoMaps.length)return;redoMaps.push(user.custom);replaceWalls(undoMaps.pop(),false);};
+$("redoWall").onclick=()=>{if(!editing||!redoMaps.length)return;undoMaps.push(user.custom);replaceWalls(redoMaps.pop(),false);};
+function slots(){try{const values=JSON.parse(localStorage.getItem("neon-map-slots-v1")||"[]");return [0,1,2].map(i=>{try{return SnakeCore.encodeMap(SnakeCore.decodeMap(values[i]));}catch{return null;}});}catch{return [null,null,null];}}
+$("saveSlot").onclick=()=>{
+ if(running||busy||editing)return;
+ try{const values=slots(),i=Number($("mapSlot").value);if(values[i]&&!confirm("Заменить карту в слоте?"))return;values[i]=SnakeCore.encodeMap(user.custom);localStorage.setItem("neon-map-slots-v1",JSON.stringify(values));text("slotStatus","Слот "+(i+1)+" сохранён.");}catch(e){text("slotStatus",e.message);}
+};
+$("loadSlot").onclick=()=>{
+ if(running||busy||editing)return;
+ const i=Number($("mapSlot").value),raw=slots()[i];
+ if(!raw){text("slotStatus","Слот пуст.");return;}
+ if(user.custom.length&&!confirm("Заменить текущую карту?"))return;
+ user.custom=SnakeCore.decodeMap(raw);user.mode=$("mode").value="challenge";user.map=$("map").value="custom";save();preview();text("slotStatus","Карта из слота "+(i+1)+" загружена.");
+};
 function preview() {
   g = Arena.create(user.mode, user.difficulty, user.map, user.custom);
   seat = 0;
@@ -218,7 +246,8 @@ $("edit").onclick = () => {
   save();
   preview();
   $("overlay").hidden = editing;
-  $("clear").hidden = !editing;
+  $("clear").hidden = !editing; $("editorTools").hidden=!editing;
+  if(editing){undoMaps=[];redoMaps=[];mapAudit();}
   text("edit", editing ? "Сохранить карту" : "＋　Редактор карты");
   message(
     editing
@@ -227,8 +256,7 @@ $("edit").onclick = () => {
   );
 };
 $("clear").onclick = () => {
-  user.custom = [];
-  g = Arena.create("challenge", user.difficulty, "custom", []);
+  if(editing)replaceWalls([]);
 };
 function start() {
   if (paused) return pause();
@@ -323,9 +351,11 @@ canvas.onpointerdown = (e) => {
       y = Math.floor((20 * (e.clientY - r.top)) / r.height);
     if (y === 10 && x >= 3 && x <= 6) return;
     const i = user.custom.findIndex(([a, b]) => a === x && b === y);
-    if (i >= 0) user.custom.splice(i, 1);
-    else if (user.custom.length < 100) user.custom.push([x, y]);
-    g = Arena.create("challenge", user.difficulty, "custom", user.custom);
+    const next=user.custom.map(c=>[...c]);
+    if (i >= 0) next.splice(i, 1);
+    else if(x>=0&&x<20&&y>=0&&y<20&&next.length<100)next.push([x,y]);
+    else return;
+    replaceWalls(next);
   } else {
     origin = e;
     canvas.setPointerCapture(e.pointerId);

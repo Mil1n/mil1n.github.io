@@ -1,4 +1,4 @@
-import { dayKey, parseInput, resolveDue, shiftMonth, calendarFile } from './planner.js';
+import { dayKey, parseInput, resolveDue, shiftMonth, calendarFile, planDay } from './planner.js';
 import {
   addCategory, addTask, archiveCompleted, completeMany, deleteManyTasks, moveTask, sanitizeData, toggleTask, updateTask,
 } from './tasks.js';
@@ -410,6 +410,37 @@ $('theme-toggle').onclick = () => { settings.dark = !settings.dark; theme(); };
 $('accent-input').oninput = event => { settings.accent = event.target.value; theme(); };
 $('settings-button').onclick = () => { menu(false); $('settings').showModal(); };
 
+let dayPlan = [];
+function refreshDayPlan() {
+  const estimates=Object.fromEntries([...$('plan-estimates').querySelectorAll('input')].map(el=>[el.dataset.task,Number(el.value)]));
+  const result=$('plan-result');result.replaceChildren();
+  try {
+    const plan=planDay(store.data.tasks,ui.today,$('plan-start').value,$('plan-minutes').valueAsNumber,estimates);
+    const time=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+    dayPlan=plan.blocks.map(b=>b.task.id);
+    for(const block of plan.blocks) {
+      const row=document.createElement('p');row.textContent=time(block.start)+' – '+time(block.end)+' · '+block.task.title;result.append(row);
+    }
+    const note=document.createElement('p');note.textContent='Не поместилось: '+plan.omitted.length+' · Осталось '+plan.remaining+' мин.';result.append(note);
+    $('plan-apply').disabled=!dayPlan.length;
+  } catch(error) { dayPlan=[];$('plan-apply').disabled=true;result.textContent=error.message; }
+}
+$('day-planner').onclick=()=>{
+  const list=$('plan-estimates');list.replaceChildren();dayPlan=[];
+  for(const task of store.data.tasks.filter(t=>!t.completed)) {
+    const row=document.createElement('label'),name=document.createElement('span'),input=document.createElement('input');
+    name.textContent=task.title;input.type='number';input.min=5;input.max=720;input.value=25;input.dataset.task=task.id;input.setAttribute('aria-label','Минуты: '+task.title);
+    row.append(name,input);list.append(row);
+  }
+  $('day-planner-dialog').showModal();refreshDayPlan();
+};
+$('plan-preview').onclick=refreshDayPlan;
+$('plan-apply').onclick=()=>{
+  const ids=new Set(dayPlan);
+  if(change('План дня обновлён', data=>{data.tasks=data.tasks.map(t=>ids.has(t.id)&&!t.completed?{...t,planned:ui.today}:t)})){
+    $('day-planner-dialog').close();navigate('myDay');
+  }
+};
 function backup() {
   const blob = new Blob([JSON.stringify(store.data, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');

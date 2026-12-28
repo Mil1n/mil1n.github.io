@@ -1,4 +1,4 @@
-import { randomInt } from './core.js';
+import { randomInt, inspectPassword } from './core.js';
 
 const hex = bytes => Array.from(new Uint8Array(bytes), x => x.toString(16).padStart(2, '0')).join('');
 const base64url = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -48,4 +48,13 @@ export async function checkExposure(value, { fetcher = globalThis.fetch, signal 
   }
   if (!rows) throw new Error('exposureUnavailable');
   return matches;
+}
+
+// Only aggregate signals leave this function. Do not retain, hash, send, or display password values.
+export function localSafetyLab(values) {
+  if (!Array.isArray(values)||values.length>3||values.some(v=>typeof v!=='string'||v.length>256)) throw new RangeError('range');
+  const filled=values.filter(Boolean);
+  return {count:filled.length,duplicates:filled.length-new Set(filled).size,
+    short:filled.filter(v=>[...v].length<16).length,
+    common:filled.filter(v=>!inspectPassword(v).checks.noPatterns).length};
 }

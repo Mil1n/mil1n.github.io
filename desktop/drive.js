@@ -77,6 +77,8 @@ function showDrive(state){
  tools.append(makeBtn('↓ Копия Drive','↓ Drive backup',async()=>{if(!canLeave())return;try{const a=await D.read();downloadLocal(JSON.stringify({format:'mil1n-drive-backup-v1',entries:a.map(({id,parent,kind,name,text})=>({id,parent,kind,name,text}))},null,2),'mil1n-drive-backup-'+dayKey()+'.json');info(B('Резервная копия скачана. Храни её в надёжном месте.','Backup downloaded. Keep it somewhere safe.'))}catch(e){displayError(e)}}),makeBtn('↑ Восстановить','↑ Restore',()=>backup.click()),backup);
  search.oninput=()=>{query=search.value.toLowerCase().trim();paintList()};
  state.driveHasUnsaved=()=>dirty||saving;
+ state.driveOpenItem=async id=>{if(!canLeave())return;try{const all=await D.read(),item=all.find(x=>x.id===id);if(!item)return;if(item.kind==='folder')await goFolder(item.id);else{await goFolder(item.parent);await openFile(item.id)}}catch(e){displayError(e)}};
+ state.driveCreateFile=()=>create('file');
  drawEditor(null);refresh().catch(displayError)
 }
 window.addEventListener('beforeunload',event=>{if(Mil1nDrive.pending()||(typeof runtimeSpaces!=='undefined'&&[...runtimeSpaces.values()].some(m=>[...m.values()].some(s=>s.driveHasUnsaved?.())))){event.preventDefault();event.returnValue=''}});

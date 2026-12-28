@@ -38,7 +38,7 @@ function outcomeTitle() {
   if (round.result === 'timeout') return 'Время вышло';
   if (round.result === 'gaveUp') return 'Раунд завершён';
   if (round.result === 'lost') return round.mode === 'survival' && !round.lives ? 'Жизни закончились' : 'Попытки закончились';
-  if (round.mode === 'duel') return `Игрок ${round.history.at(-1).player} победил!`;
+  if (['duel','logicDuel'].includes(round.mode)) return `Игрок ${round.history.at(-1).player} победил!`;
   if (round.mode === 'reverse') return 'Я угадал!';
   return 'Победа!';
 }

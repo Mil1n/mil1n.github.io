@@ -62,14 +62,16 @@ export function precipitationTimeline(weather) {
   return {step,rows};
 }
 
-export function planWindows(weather,date,activity='walk',duration=1) {
+export function planWindows(weather,date,activity='walk',duration=1, preferences={}) {
   const profile=activities[activity];
   if(!profile||![1,2,3].includes(duration))return [];
+  const {from='00:00',to='23:59',maxRain=100,daylightOnly=false}=preferences;
+  if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(from)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(to)||from>=to||!Number.isFinite(maxRain)||maxRain<0||maxRain>100)return [];
   const h=weather.hourly, now=weather.current.time;
   const candidates=[];
   for(let i=0;i+duration<h.time.length;i++){
     const start=h.time[i],end=h.time[i+duration];
-    if(!start.startsWith(date)||start<now||!end.startsWith(date))continue;
+    if(!start.startsWith(date)||start<now||!end.startsWith(date)||start.slice(11,16)<from||end.slice(11,16)>to)continue;
     // Do not suggest a window with missing samples or discontinuous local timestamps.
     if(Date.parse(end+'Z')-Date.parse(start+'Z')!==duration*3600000)continue;
     const points=Array.from({length:duration},(_,j)=>i+j);
@@ -81,6 +83,7 @@ export function planWindows(weather,date,activity='walk',duration=1) {
     const uv=peak(points.map(j=>h.uv_index[j]));
     const storm=points.some(j=>STORM_CODES.includes(h.weather_code[j]));
     const daylight=points.every(j=>Boolean(h.is_day?.[j] ?? (Number(h.time[j].slice(11,13))>=7&&Number(h.time[j].slice(11,13))<21)));
+    if(rain>maxRain||daylightOnly&&!daylight)continue;
     const favorable=!storm&&rain<=profile.rain&&wind<=profile.wind&&(gust==null||gust<40)&&t>=-10&&t<=32;
     const score=100-Math.abs(t-profile.ideal)*2-rain*.6-wind*.9-(gust??wind)*.25-uv*2-(daylight?0:20)-(storm?120:0)-(favorable?0:25);
     candidates.push({start,end,t,wind,gust,rain,uv,daylight,storm,favorable,score});

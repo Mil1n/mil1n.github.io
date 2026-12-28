@@ -83,9 +83,9 @@
         <button id="refreshBtn" class="secondary-btn" type="button">Обновить</button>
         <button id="shareBtn" class="secondary-btn" type="button">Поделиться</button>
         <button id="png" class="secondary-btn" type="button">Скачать PNG</button>
-        <button id="notifyBtn" class="secondary-btn" type="button">Уведомления</button>
+        <button id="notifyBtn" class="secondary-btn" type="button">Уведомление о прогнозе</button>
       </div>
-      <output id="subscription" aria-live="polite"></output>
+      <output id="subscription" aria-live="polite">Однократная сводка текущего прогноза по твоему запросу. Без фоновых проверок и передачи координат.</output>
       <div id="alerts" class="alerts hidden" aria-live="polite"></div>
 
       <div class="advice-card">
@@ -143,6 +143,10 @@
         <div class="pro-controls">
           <label>День<select id="planDate"></select></label>
           <label>Занятие<select id="planActivity"><option value="walk">Прогулка</option><option value="run">Пробежка</option><option value="bike">Велосипед</option><option value="trip">Поездка / экскурсия</option><option value="kids">С ребёнком</option></select></label>
+          <label>Начало свободного времени<input id="planFrom" type="time" value="00:00"></label>
+          <label>До<input id="planTo" type="time" value="23:59"></label>
+          <label>Максимальная вероятность осадков, %<input id="planRain" type="number" min="0" max="100" step="5" value="100"></label>
+          <label><input id="planLight" type="checkbox"> Только светлое время</label>
           <label>Длительность<select id="planDuration"><option value="1">1 час</option><option value="2">2 часа</option><option value="3">3 часа</option></select></label>
         </div><div id="planResults" class="pro-plan-grid"></div>
         <p class="hint" id="planNote"></p>

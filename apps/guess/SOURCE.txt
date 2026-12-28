@@ -1,3 +1,3 @@
-Source: https://github.com/Mil1n/Guess-The-Number-Game/tree/7af11872517c99e05d0734fbcef2e52d0cb5d9f2
-Snapshot: 7af11872517c99e05d0734fbcef2e52d0cb5d9f2
+Source: https://github.com/Mil1n/Guess-The-Number-Game/tree/f1cd923e6a6af0ceea3b20daa56752d8cfc2cf26
+Snapshot: f1cd923e6a6af0ceea3b20daa56752d8cfc2cf26
 Public browser build; original licenses retained.

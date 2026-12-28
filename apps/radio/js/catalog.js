@@ -27,6 +27,8 @@ function normalizeStation(item) {
     bitrate: Number(item.bitrate) || 0, votes: Number(item.votes) || 0,
     lastcheckok: Number(item.lastcheckok) === 1,
     favicon: webUrl(item.favicon),
+    geo_lat: Number.isFinite(item.geo_lat) && item.geo_lat >= -90 && item.geo_lat <= 90 ? item.geo_lat : null,
+    geo_long: Number.isFinite(item.geo_long) && item.geo_long >= -180 && item.geo_long <= 180 ? item.geo_long : null,
   };
 }
 

@@ -1,6 +1,6 @@
 import { $, el, action, download, toast } from './dom.js';
 import { read, save, buildNotebookCsv, parseNotebookText } from './history.js';
-import { notebookResults, state } from './math.js';
+import { notebookResults, state, notebookFunction, fmt } from './math.js';
 import { finance } from './finance.js';
 
 export function setupNotebook(options) {
@@ -76,6 +76,30 @@ export function setupNotebook(options) {
       toast('Блокнот загружен');
     } catch (error) { toast(error.message); }
     finally { event.target.value = ''; }
+  };
+  $('notebookFunction').onsubmit = event => {
+    event.preventDefault();
+    const out = $('functionRows'); out.replaceChildren();
+    try {
+      const samples = notebookFunction(lines, $('notebookFormula').value, $('notebookStart').valueAsNumber, $('notebookEnd').valueAsNumber, $('notebookCount').valueAsNumber, options());
+      const valid = samples.filter(p=>Number.isFinite(p.y));
+      const plot = $('notebookPlot'); plot.replaceChildren();
+      if (valid.length) {
+        const lo = Math.min(...valid.map(p=>p.y)), hi = Math.max(...valid.map(p=>p.y));
+        const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+        svg.setAttribute('viewBox','0 0 360 160'); svg.setAttribute('role','img'); svg.setAttribute('aria-label','График таблицы функции');
+        let d='', drawing=false;
+        for (const [i,p] of samples.entries()) {
+          if (!Number.isFinite(p.y)) {drawing=false;continue;}
+          const y = hi===lo?80:150-140*(p.y-lo)/(hi-lo);
+          if (!Number.isFinite(y)) {drawing=false;continue;}
+          d += (drawing?'L':'M') + (10+340*i/(samples.length-1)) + ' ' + y + ' ';
+          drawing=true;
+        }
+        const path = document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',d);path.setAttribute('stroke','var(--accent)');path.setAttribute('stroke-width','2.5');path.setAttribute('fill','none');svg.append(path);plot.append(svg);
+      }
+      out.append(...samples.map(({x,y})=>{const row=el('tr');row.append(el('td',fmt(x)),el('td',Number.isFinite(y)?fmt(y):'—'));return row}));
+    } catch (error) { $('notebookPlot').replaceChildren(); out.append(el('tr',error.message,'error')); }
   };
   render();
   return refresh;

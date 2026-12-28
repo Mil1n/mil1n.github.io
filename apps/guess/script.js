@@ -76,7 +76,7 @@ function configureRound() {
   $('game-title').textContent = mode === 'reverse' ? 'Загадай число' : 'Угадай число';
   const intro = mode === 'reverse' ? 'Выбери в уме число' :
     Game.isSeries(mode) ? `Этап ${stage} · Число` :
-    mode === 'duel' ? 'Одно число на двоих' : 'Я загадал число';
+    ['duel','logicDuel'].includes(mode) ? 'Одно число на двоих' : 'Я загадал число';
   $('intro').replaceChildren(intro + ' от ', element('strong', min), ' до ', element('strong', max));
   for (const input of [$('guessInput'), $('ruler')]) {
     input.min = min;
@@ -123,6 +123,8 @@ function renderStatus() {
     status.classList.toggle('urgent', secs <= 5);
   } else if (mode === 'survival') {
     status.replaceChildren(icon('heart'), 'Жизни ', element('strong', lives + ' / 3'));
+  } else if (mode === 'logicDuel') {
+    status.replaceChildren(icon('swords'),element('strong','Игрок '+round.duel.player+' · '+(round.duel.player===1?'направление':'тепло')));
   } else if (mode === 'duel') {
     const player = round.result === 'won' ? history.at(-1).player : 1 + count % 2;
     status.replaceChildren(icon('swords'), element('strong', 'Игрок ' + player));
@@ -190,10 +192,12 @@ function moveIcon(move) {
 
 function renderHistory() {
   const list = $('historyList');
-  $('count').textContent = round.history.length;
-  $('emptyHistory').hidden = !!round.history.length;
-  for (let i = list.childElementCount; i < round.history.length; i++) {
-    const move = round.history[i];
+  const history=Game.visibleHistory(round);
+  if(round.mode==='logicDuel')list.replaceChildren();
+  $('count').textContent=history.length;
+  $('emptyHistory').hidden=!!history.length;
+  for(let i=list.childElementCount;i<history.length;i++){
+    const move=history[i];
     const item = element('li');
     item.dataset.heat = move.heat;
     const prefix = move.player ? 'Игрок ' + move.player : '#' + (i + 1);
@@ -214,6 +218,7 @@ const instructions = {
   survival: 'Уложись в лимит, иначе потеряешь жизнь.',
   reverse: 'Твоё число меньше или больше моей догадки?',
   duel: 'Ходите по очереди. Побеждает тот, кто угадает первым.',
+  logicDuel:'Игрок 1 получает только направление, игрок 2 — степень близости. После подсказки скрывайте экран и передавайте ход. Сыграйте следующий матч с обменом ролями.',
   endless: 'Каждая победа расширяет диапазон на 100.',
   chaos: 'После каждых трёх промахов число меняется.',
   timed: 'Угадай число за 30 секунд. Время пойдёт после старта.',
@@ -229,7 +234,8 @@ function message(text, symbol = 'bulb', heat) {
 
 function renderHint() {
   const { mode, history, result } = round;
-  const last = history.at(-1);
+  const last = Game.visibleHistory(round).at(-1);
+  if(mode==='logicDuel'&&round.duel.phase==='handoff'){message('Передай устройство игроку '+round.duel.player+'. Подсказки скрыты.');return;}
   if (result) {
     message(outcomeTitle(), result === 'won' ? 'trophy' : 'flag');
   } else if (mode === 'timed' && round.deadline && !last) {
@@ -251,7 +257,11 @@ function renderRound() {
   const { mode, result, deadline } = round;
   const waiting = mode === 'timed' && !deadline;
   $('startTimer').hidden = !!result || !waiting;
-  $('guessForm').hidden = !!result || mode === 'reverse' || waiting;
+  const privateDuel=mode==='logicDuel'&&!result,phase=privateDuel?round.duel.phase:'play';
+  $('guessForm').hidden=!!result||mode==='reverse'||waiting||phase!=='play';
+  $('duelPass').hidden=!privateDuel||phase==='play';
+  $('duelPass').textContent=phase==='clue'?'Скрыть подсказку и передать ход':'Игрок '+(round.duel?.player||1)+': открыть свои подсказки';
+  $('scale').hidden=phase==='handoff';
   $('reverse').hidden = !!result || mode !== 'reverse';
   if (mode === 'reverse') $('computerGuess').textContent = Game.midpoint(round.range);
   $('showResult').hidden = !result;
@@ -263,6 +273,7 @@ function renderRound() {
   }
   renderStatus();
   renderScale();
+  if(phase==='handoff')$('rangeLabel').textContent='Подсказки скрыты';
   renderHistory();
   renderHint();
 }
@@ -296,6 +307,7 @@ function freshDay() {
   return false;
 }
 
+$('duelPass').onclick=()=>{Game.duelStep(round);$('guessInput').value='';renderRound();};
 $('coachMove').onclick = () => {
   const hint = Game.strategy(round);
   if (!hint) return;

@@ -109,6 +109,27 @@
     return [...map.values()].sort((a,b) => Date.parse(b.createdAt)-Date.parse(a.createdAt)).slice(0,HISTORY_LIMIT);
   }
 
+  const JOURNAL_KEY = 'bmi-wellness-journal-v1';
+  function journalEntry(date, mood, sleep, note) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) ||
+        new Date(date+'T00:00:00Z').toISOString().slice(0,10)!==date ||
+        !['good','okay','low'].includes(mood) || sleep!==null&&(!Number.isFinite(sleep)||sleep<0||sleep>24) ||
+        typeof note!=='string'||note.length>400) throw new RangeError('Invalid journal entry');
+    return {date,mood,sleep,note:note.trim()};
+  }
+  function readJournal(storage = root.localStorage) {
+    try {const records=JSON.parse(storage.getItem(JOURNAL_KEY));return Array.isArray(records)?records.slice(0,365).flatMap(e=>{try{return [journalEntry(e.date,e.mood,e.sleep,e.note)]}catch{return []}}):[];}catch{return []}
+  }
+  function saveJournal(entry, storage = root.localStorage) {
+    const valid=journalEntry(entry.date,entry.mood,entry.sleep,entry.note);
+    const rows=[valid,...readJournal(storage).filter(x=>x.date!==valid.date)].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,365);
+    storage.setItem(JOURNAL_KEY,JSON.stringify(rows));return rows;
+  }
+  function deleteJournal(date, storage=root.localStorage) {
+    const rows=readJournal(storage).filter(x=>x.date!==date);
+    storage.setItem(JOURNAL_KEY,JSON.stringify(rows));return rows;
+  }
+
   const historyBackup = history => JSON.stringify({version:1, measurements:history}, null, 2);
 
   function exportHistoryToCsv(history, lang = 'ru', units = 'metric') {
@@ -133,7 +154,7 @@
   const api = {
     HISTORY_LIMIT, HISTORY_STORAGE_KEY, addHistoryItem, clearHistory, createHistoryItem,
     exportHistoryToCsv, formatHistoryDate, getHistory, categoryLabel, filterHistory,
-    previousMeasurement, isSameMeasurement, removeHistoryItem, saveHistory, historyBackup, mergeHistoryBackup
+    previousMeasurement, isSameMeasurement, removeHistoryItem, saveHistory, historyBackup, mergeHistoryBackup, readJournal, saveJournal, deleteJournal
   };
   root.BMIHistory = api;
   if (typeof module !== 'undefined') module.exports = api;

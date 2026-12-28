@@ -59,7 +59,7 @@ function preview() {
   }
   try {
     const entry = parseQuery(raw, state.rates, prefs.lang);
-    const text = entry.type === "currency" ? currencyText(entry) : unitText(entry);
+    const text = (entry.chain || [entry]).map(stage => stage.type === "currency" ? currencyText(stage) : unitText(stage)).join("  →  ");
     const note = entry.type === "currency" && rateWarning(pairSources(entry.from, entry.to));
     message(el, text + (note ? " · " + note : ""));
     el.classList.remove("warning");
@@ -75,7 +75,10 @@ function submit() {
     $("query").focus();
     return;
   }
-  save(restore(entry));
+  if (entry.chain) {
+    const current=restore(entry);
+    if (current) for (const stage of entry.chain) save({...stage,text:stage.type==="currency"?currencyText(stage):unitText(stage)});
+  } else save(restore(entry));
   $("query").blur();
 }
 function renderExamples() {

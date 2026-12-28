@@ -1,6 +1,6 @@
 // Bump the version whenever a bundled asset changes.
 const prefix = 'milinpass:' + self.registration.scope + ':';
-const cacheName = prefix + 'v4';
+const cacheName = prefix + 'v5';
 const assets = [
   './', './index.html', './styles.css', './app.js', './core.js', './words.js',
   './settings.js', './ui.js', './icons.js', './i18n.js', './rules.js', './history.js',

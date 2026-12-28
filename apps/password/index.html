@@ -165,6 +165,14 @@
     <ul class="checks" id="indicators"></ul>
     <ul class="checks" id="signalList"></ul>
     <section class="security-section">
+      <h3 data-t="labTitle"></h3><p data-t="labNote"></p>
+      <label><span data-t="labFirst"></span><input id="lab1" type="password" maxlength="256" autocomplete="new-password" spellcheck="false"></label>
+      <label><span data-t="labSecond"></span><input id="lab2" type="password" maxlength="256" autocomplete="new-password" spellcheck="false"></label>
+      <label><span data-t="labThird"></span><input id="lab3" type="password" maxlength="256" autocomplete="new-password" spellcheck="false"></label>
+      <button id="labRun" class="secondary" data-t="labRun"></button>
+      <p id="labResult" role="status" aria-live="polite"></p>
+    </section>
+    <section class="security-section">
       <h3 data-t="exposureTitle"></h3>
       <p data-t="exposureNote"></p>
       <button id="checkExposure" class="secondary" data-icon="shield"><span data-t="exposureCheck"></span></button>

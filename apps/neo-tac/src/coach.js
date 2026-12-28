@@ -1,6 +1,6 @@
 const Coach = ((rules) => {
   const { other, core, moves, play } = rules;
-  const exact = mode => !['ultimate', 'powerups', 'big', 'infinity'].includes(mode);
+  const exact = mode => !['ultimate', 'powerups', 'big', 'infinity', 'gomoku', 'misere'].includes(mode);
   const randomItem = items => items[Math.floor(Math.random() * items.length)];
 
   function actions(g) {
@@ -10,7 +10,7 @@ const Coach = ((rules) => {
 
   // Open lines measure both our attacking chances and the opponent's threats.
   function pressure(board, player) {
-    const lines = board.length === 25 ? rules.bigLines : core.WIN_LINES;
+    const lines = rules.linesFor(board);
     let score = 0;
     for (const line of lines) {
       let count = 0;
@@ -42,13 +42,14 @@ const Coach = ((rules) => {
       const defense = pressure(local, them);
       const aggressive = personality === 'attack';
       const cautious = personality === 'defense';
-      const bias = attack * (aggressive ? 3 : 1) - defense * (cautious ? 3 : 1);
+      const bias = g.mode === 'misere' ? defense - attack : attack * (aggressive ? 3 : 1) - defense * (cautious ? 3 : 1);
       const win = next.winner === us;
       const danger = !precise && !next.winner && actions(next).some(a => play(next, a).winner === next.turn);
       // Exact outcomes for regular 3x3. Variants use a bounded tactical search.
       let value;
       if (precise) value = core.minimax(next.board, them, us, them, [], cache).score;
       else if (win) value = 10;
+      else if (next.winner === them) value = -10;
       else if (danger) value = next.turn === us ? 8 : -10;
       else if (capture) value = 5;
       else value = 0;

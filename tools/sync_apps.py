@@ -6,7 +6,7 @@ apps into this local portal checkout, leaving publishing and browser verificatio
 to the caller. No GitHub token, private repository, or remote mutation is used.
 """
 from pathlib import Path
-import argparse, datetime, json, os, re, shutil, subprocess, tempfile, urllib.request, concurrent.futures
+import argparse, datetime, json, os, re, shutil, subprocess, tempfile, urllib.request, concurrent.futures, base64, hashlib
 
 ROOT=Path(__file__).resolve().parents[1]
 APP_DIRS={
@@ -72,6 +72,19 @@ def copy_static(src,dst,name,dirs):
   if n=='README.md' and name!='MAISON-ROYALE':continue
   if p.is_absolute() or '..' in p.parts or any(x.startswith('.') for x in p.parts) or src.joinpath(p).is_symlink():raise RuntimeError('Unexpected path '+f)
   target=dst/p;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(src/p,target)
+def unpack_maison_assets(dst):
+ # Byte-for-byte extraction of existing embedded graphics and fonts only.
+ # Source assets/author's artwork and licensing stay unchanged; no audio is generated or fetched.
+ html=dst/'index.html';text=html.read_text();folder=dst/'embedded';folder.mkdir(exist_ok=True)
+ types={'image/webp':'webp','image/jpeg':'jpg','font/woff':'woff'}
+ def extract(match):
+  kind=match.group(1)
+  if kind not in types:return match.group(0)
+  data=base64.b64decode(match.group(2),validate=True)
+  name=hashlib.sha256(data).hexdigest()[:16]+'.'+types[kind]
+  (folder/name).write_bytes(data)
+  return 'embedded/'+name
+ html.write_text(re.sub(r'data:([\w+./-]+);base64,([A-Za-z0-9+/=]+)',extract,text))
 def build_bundled(src,dst,name,tmp):
  env={k:v for k,v in os.environ.items() if not re.search(r'TOKEN|SECRET|PASSWORD|API_KEY|AUTHORIZATION|CREDENTIAL',k,re.I)}
  env.update({'npm_config_cache':str(tmp/'npm-cache'),'XDG_CACHE_HOME':str(tmp/'cache'),'XDG_DATA_HOME':str(tmp/'data')})
@@ -125,6 +138,7 @@ def build(p,sha):
   if dirs is None:version=build_bundled(src,dst,name,tmp)
   else:
    copy_static(src,dst,name,dirs);copy_licenses(src,dst)
+   if name=='MAISON-ROYALE':unpack_maison_assets(dst)
    if (src/'package.json').is_file():version=json.loads((src/'package.json').read_text()).get('version')
   if not (dst/'index.html').is_file():raise RuntimeError('No browser entry point')
   forbidden=('node_modules','.git','.env','id_rsa','id_ed25519')
@@ -153,7 +167,7 @@ def sync_offline_manifest():
  # file names if a browser build's structure changes.
  target=ROOT/'offline-assets.json'
  if not target.is_file():return
- exts={'.html','.js','.css','.svg','.png','.webp','.jpg','.jpeg','.woff','.woff2','.ttf','.webmanifest','.ico','.mp3','.wav','.json'}
+ exts={'.html','.js','.mjs','.css','.svg','.png','.webp','.jpg','.jpeg','.woff','.woff2','.ttf','.webmanifest','.ico','.mp3','.wav','.json'}
  out={}
  for slug in ('calculator','snake','guess','checkers','todo','timer'):
   folder=ROOT/'apps'/slug

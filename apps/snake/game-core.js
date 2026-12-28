@@ -302,8 +302,31 @@ const SnakeCore = (() => {
     decodeMap(code);
     return code;
   }
+  function analyseMap(cells) {
+    const walls = new Set(decodeMap(encodeMap(cells)).map(c=>c.join(".")));
+    const reached = new Set(["5.10"]), queue=[[5,10]];
+    for (let i=0;i<queue.length;i++) {
+      const [x,y]=queue[i];
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+        const a=x+dx,b=y+dy,k=a+"."+b;
+        if(a<0||b<0||a>=20||b>=20||walls.has(k)||reached.has(k))continue;
+        reached.add(k);queue.push([a,b]);
+      }
+    }
+    return { walls:walls.size, free:400-walls.size, reachable:reached.size, isolated:400-walls.size-reached.size };
+  }
+  function editorTemplate(id) {
+    const out=[];
+    for(let y=2;y<18;y++)for(let x=2;x<18;x++){
+      if(y===10&&x>=3&&x<=6)continue;
+      if(id==="maze"&&x%4===0&&y%5!==0&&y!==10)out.push([x,y]);
+      if(id==="rings"&&((x===2||x===17)&&y!==9&&y!==10||(y===2||y===17)&&x!==9&&x!==10))out.push([x,y]);
+      if(id==="islands"&&[3,8,13].includes(x)&&[3,7,13,16].includes(y))out.push([x,y]);
+    }
+    return id==="blank"?[]:out;
+  }
   const api = {
-    decodeMap, encodeMap,
+    decodeMap, encodeMap, analyseMap, editorTemplate,
     difficulties,
     modes,
     foodTypes,

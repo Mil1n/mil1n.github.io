@@ -70,6 +70,14 @@
           <button id="themeToggle" class="ghost-btn" type="button">🌙 Тёмная</button>
         </div>
 
+        <details class="panel" id="defensiveLesson">
+          <summary><strong>Тренажёр защиты · 8 уроков</strong></summary>
+          <p>Локальные ситуации, без регистрации и сетевых запросов.</p>
+          <p id="lessonProgress"></p><h3 id="lessonTopic" tabindex="-1"></h3><p id="lessonQuestion"></p>
+          <div class="actions" id="lessonChoices" role="group" aria-label="Варианты ответа"></div>
+          <p id="lessonResult" role="status" aria-live="polite"></p>
+          <div class="actions"><button id="lessonNext" type="button" hidden>Дальше</button><button id="lessonReset" type="button">Начать заново</button></div>
+        </details>
         <div class="panel actions">
           <button id="exportJsonBtn" type="button">Экспорт JSON</button>
           <button id="exportTxtBtn" type="button">Экспорт TXT</button>

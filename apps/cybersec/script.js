@@ -68,3 +68,40 @@ function restorePrefs(){ const th=localStorage.getItem('csaTheme')||'dark'; docu
 function toggleTheme(){ const n=document.documentElement.dataset.theme==='dark'?'light':'dark'; document.documentElement.dataset.theme=n; localStorage.setItem('csaTheme',n); restorePrefs(); }
 function download(name, content){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([content],{type:'text/plain'})); a.download=name; a.click(); URL.revokeObjectURL(a.href); }
 function setStatus(t, cls){ $('statusText').textContent=t; $('botStatus').className=`status-dot ${cls}`; }
+
+const defensiveLessons = [["Фишинг","Пришло срочное письмо якобы от банка. Оно просит открыть ссылку и ввести код из SMS.","Проверить отправителя через ссылку из письма","Открыть официальное приложение банка самостоятельно и проверить уведомления","Переслать письмо коллегам с просьбой ввести код",1,"Коды подтверждения не передают. Используйте известный официальный канал, а подозрительное письмо удалите или сообщите о нём."],["Пароли","Какой способ уменьшает ущерб от утечки одного сайта?","Один длинный пароль для всех сайтов","Менять одинаковый пароль каждый месяц","Уникальный случайный пароль для каждого сайта и менеджер паролей",2,"Уникальность ограничивает повторное использование утёкшего пароля. Менеджер паролей помогает хранить разные секреты."],["MFA","Пришёл неожиданный запрос на подтверждение входа.","Отклонить, проверить активные сеансы и сменить пароль при подозрении","Подтвердить, чтобы уведомления прекратились","Отправить скриншот кода в общий чат",0,"Подтверждайте только свои попытки входа. Уточните причину через официальный интерфейс."],["Приватность","Нужно показать фрагмент системного журнала в общедоступном чате.","Вставить весь журнал","Удалить персональные данные и секреты, передать только нужный фрагмент","Отправить пароль вместе с журналом",1,"Не публикуйте токены, пароли, данные клиентов и лишние сведения. Сокращайте данные до необходимого минимума."],["Резервные копии","Как проверить, что резервная копия действительно пригодится?","Убедиться, что файл называется backup","Удалить исходные данные","Проверить восстановление копии в отдельной тестовой среде",2,"Тестовое восстановление выявляет повреждённые или неполные копии без риска потерять оригинал."],["Обновления","Программа предложила обновление через неизвестное всплывающее окно.","Проверить обновления в официальном приложении или магазине","Скачать файл с любой страницы","Отключить защиту и установить файл",0,"Используйте доверенный источник обновлений и не отключайте защитные механизмы без необходимости."],["Инцидент","В рабочем аккаунте замечена неизвестная активность.","Скрыть событие","Сообщить ответственному за безопасность, сохранить сведения о времени и событии","Удалить все журналы",1,"Своевременное сообщение и сохранение фактов помогают проверить инцидент и восстановиться."],["Права доступа","Новому сотруднику нужен доступ только к одному проекту.","Дать постоянные административные права","Передать чужой пароль","Предоставить минимальные необходимые права и пересмотреть их по окончании работы",2,"Принцип минимальных привилегий ограничивает последствия ошибок и компрометации."]];
+document.addEventListener('DOMContentLoaded', () => {
+  const box = $('defensiveLesson'), options = $('lessonChoices'), result = $('lessonResult');
+  let index = 0, correct = 0, answered = false;
+  function paint() {
+    answered = false; result.textContent = ''; options.replaceChildren();
+    $('lessonNext').hidden = true;
+    $('lessonProgress').textContent = 'Урок ' + (index + 1) + ' / ' + defensiveLessons.length + ' · верно ' + correct;
+    const [topic, question, ...rest] = defensiveLessons[index];
+    $('lessonTopic').textContent = topic; $('lessonQuestion').textContent = question;
+    rest.slice(0,3).forEach((label, choice) => {
+      const button = document.createElement('button'); button.type = 'button'; button.textContent = label;
+      button.addEventListener('click', () => {
+        if(answered) return;
+        answered = true; const isCorrect = choice === rest[3]; if(isCorrect) correct++;
+        for(const child of options.children) child.disabled = true;
+        result.textContent = (isCorrect ? 'Верно! ' : 'Не совсем. ') + rest[4];
+        $('lessonProgress').textContent = 'Урок ' + (index + 1) + ' / ' + defensiveLessons.length + ' · верно ' + correct;
+        $('lessonNext').hidden = false; $('lessonNext').focus();
+      });
+      options.append(button);
+    });
+  }
+  $('lessonNext').addEventListener('click', () => {
+    if(!answered) return;
+    index++;
+    if(index >= defensiveLessons.length) {
+      options.replaceChildren(); $('lessonTopic').textContent = 'Марафон пройден';
+      $('lessonQuestion').textContent = 'Результат: ' + correct + ' из ' + defensiveLessons.length;
+      result.textContent = 'Повторяйте уроки, чтобы закрепить безопасные привычки.';
+      $('lessonNext').hidden = true; $('lessonReset').focus();
+    } else paint();
+  });
+  $('lessonReset').addEventListener('click', () => {index=0;correct=0;paint();$('lessonTopic').focus();});
+  paint();
+});

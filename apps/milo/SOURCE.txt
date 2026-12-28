@@ -1,3 +1,3 @@
-Source: https://github.com/Mil1n/Chat-Bot/tree/b6550e174e9abd09d81030a621e774c667943c6f
-Snapshot: b6550e174e9abd09d81030a621e774c667943c6f
+Source: https://github.com/Mil1n/Chat-Bot/tree/b18d809719876fdbe732aeda20c5891655ec0d8d
+Snapshot: b18d809719876fdbe732aeda20c5891655ec0d8d
 Public browser build; original licenses retained.

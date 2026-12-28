@@ -3,6 +3,18 @@
 const LANG_KEY='mil1n-os:language';
 const uiLanguage=(()=>{try{return localStorage.getItem(LANG_KEY)==='en'?'en':'ru'}catch{return 'ru'}})();
 const UI_EN={
+ "Экосистема MIL1N":"MIL1N ecosystem",
+ "Рабочий стол, который работает вместе с тобой.":"A desktop that works with you.",
+ "Объединяй приложения, находи документы и переноси данные между устройствами.":"Connect apps, find documents and move data between devices.",
+ "Командный центр":"Command center",
+ "Ctrl+K · приложения, задачи, файлы":"Ctrl+K · apps, tasks, files",
+ "Рабочие сценарии":"Workflows",
+ "Пространства и сессии фокуса":"Workspaces and focus sessions",
+ "Мой прогресс":"My progress",
+ "Задачи, фокус и достижения":"Tasks, focus and achievements",
+ "Защищённый перенос":"Encrypted transfer",
+ "Зашифрованные копии без облака":"Encrypted backups without cloud",
+
   "Локальная доска проектов, задачи, заметки и JSON-экспорт.": "Local project board, tasks, notes and JSON export.",
   "Учебная локальная игра с арифметическими заданиями.": "Local educational arithmetic challenge game.",
   "Безопасная локальная инвентаризация Windows и сравнение JSON-отчётов.": "Read-only Windows inventory and JSON report comparison.",

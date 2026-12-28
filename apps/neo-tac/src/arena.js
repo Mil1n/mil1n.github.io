@@ -124,11 +124,11 @@ const Arena = (() => {
       }).join('');
     }
     if (g.line.length) {
-      const n = g.mode === 'big' ? 5 : 3;
+      const n = g.mode === 'ultimate' ? 3 : Math.sqrt(g.board.length);
       const x = i => (i % n + 0.5) * 100 / n;
       const y = i => (Math.floor(i / n) + 0.5) * 100 / n;
       const a = g.line[0], b = g.line.at(-1);
-      content += `<svg class="strike ${g.winner}" aria-hidden="true" viewBox="0 0 100 100"><line pathLength="1" x1="${x(a)}" y1="${y(a)}" x2="${x(b)}" y2="${y(b)}"/></svg>`;
+      content += `<svg class="strike ${g.mode === 'misere' ? Rules.other(g.winner) : g.winner}" aria-hidden="true" viewBox="0 0 100 100"><line pathLength="1" x1="${x(a)}" y1="${y(a)}" x2="${x(b)}" y2="${y(b)}"/></svg>`;
     }
     return `<div class="tiles ${g.mode} ${g.turn}">${content}</div>`;
   }

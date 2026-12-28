@@ -1,5 +1,5 @@
 const PREFIX = "global-converter-shell-";
-const CACHE_NAME = PREFIX + "v3";
+const CACHE_NAME = PREFIX + "v4";
 const APP_SHELL = [
   "./",
   "./index.html",

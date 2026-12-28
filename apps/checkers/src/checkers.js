@@ -286,6 +286,14 @@ function dangerReport(board, color, candidateMove) {
   return `Внимание: после ${notation(candidateMove)} соперник может ответить ${notation(tacticalReply)} с оценкой ${tacticalReply.score}.`;
 }
 
+const academyLessons = [
+ {fen:'w:wMb2,bMc3,bMe5', title:'Двойное взятие', goal:'Возьмите две чёрные шашки за один ход.', need:'double', explain:'Цепочка взятий — один ход. После первого прыжка продолжайте бой, если есть возможность.'},
+ {fen:'w:wMc7,wMf2,bMh8',title:'Превращение',goal:'Белая простая должна достичь последней горизонтали.',need:'king',explain:'Простая шашка становится дамкой на последней горизонтали.'},
+ {fen:'w:wKb2,bMc3,bMe5',title:'Дальняя посадка дамки',goal:'Возьмите обе шашки и завершите ход на восьмой горизонтали.',need:'long',explain:'Дамка может приземлиться на свободное поле за взятой фигурой. Сравните доступные конечные клетки.'}
+];
+function academyAccept(lesson,move) {
+ return lesson.need==='double'?move.captures.length>=2:lesson.need==='king'?move.to[0]===0:lesson.need==='long'?move.captures.length>=2&&move.to[0]===0:false;
+}
 function trainingPosition() {
   const board = createEmptyBoard();
   board[5][0] = { color: WHITE, king: false };
@@ -344,6 +352,7 @@ if (typeof module !== 'undefined') {
     SIZE,
     WHITE,
     applyMove,
+    academyLessons, academyAccept,
     bestMoves,
     boardToFen,
     coachReport,

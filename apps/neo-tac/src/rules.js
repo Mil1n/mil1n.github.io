@@ -1,7 +1,7 @@
 // The same pure transitions drive local games, online games and replays.
 const Rules = (() => {
   const core = typeof module === 'object' ? require('../game-core') : window.NeoTacCore;
-  const modes = ['classic', 'infinity', 'blitz', 'ultimate', 'powerups', 'timed', 'survival', 'big'];
+  const modes = ['classic', 'infinity', 'blitz', 'ultimate', 'powerups', 'timed', 'survival', 'big', 'gomoku', 'misere'];
   const powers = ['swap', 'block', 'double'];
   const other = player => player === 'X' ? 'O' : 'X';
   const dateKey = (date = new Date()) => date.toISOString().slice(0, 10);
@@ -20,7 +20,9 @@ const Rules = (() => {
     return lines;
   }
   const bigLines = makeLines(5, 4);
-  const winLine = (board, player) => (board.length === 25 ? bigLines : core.WIN_LINES)
+  const gomokuLines = makeLines(7, 5);
+  const linesFor = board => board.length === 49 ? gomokuLines : board.length === 25 ? bigLines : core.WIN_LINES;
+  const winLine = (board, player) => linesFor(board)
     .find(line => line.every(i => board[i] === player));
 
   // The same legal X-to-move puzzle for all players on a given UTC day.
@@ -42,7 +44,7 @@ const Rules = (() => {
   }
 
   function start(mode = 'classic', { seconds = 60, day = dateKey(), first = 'X' } = {}) {
-    const size = mode === 'ultimate' ? 81 : mode === 'big' ? 25 : 9;
+    const size = mode === 'ultimate' ? 81 : mode === 'big' ? 25 : mode === 'gomoku' ? 49 : 9;
     const ms = mode === 'blitz' ? 5000 : mode === 'timed' ? seconds * 1000 : 0;
     return {
       mode, board: mode === 'daily' ? puzzle(day) : Array(size).fill(''),
@@ -99,7 +101,7 @@ const Rules = (() => {
     }
     const grid = g.mode === 'ultimate' ? next.zones : next.board;
     const line = winLine(grid, p);
-    if (line) return finish({ ...next, line }, p, 'line');
+    if (line) return finish({ ...next, line }, g.mode === 'misere' ? other(p) : p, 'line');
     if (grid.every(Boolean) || (g.mode === 'infinity' && next.ply >= 60)) return finish(next, 'draw', 'draw');
     return next;
   }
@@ -113,6 +115,6 @@ const Rules = (() => {
     return g;
   }
 
-  return { modes, powers, core, other, dateKey, bigLines, start, play, expired, finish, canPlay, moves, position, winLine };
+  return { modes, powers, core, other, dateKey, bigLines, gomokuLines, linesFor, start, play, expired, finish, canPlay, moves, position, winLine };
 })();
 if (typeof module === 'object') module.exports = Rules;

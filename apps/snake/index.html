@@ -59,6 +59,12 @@
           <label>Карта<select id="map"></select></label>
           <button id="edit">＋　Редактор карты</button
           ><button id="clear" hidden>Очистить</button>
+          <div id="editorTools" hidden>
+            <label>Шаблон<select id="mapTemplate"><option value="blank">Пустое поле</option><option value="maze">Лабиринт</option><option value="rings">Кольцо</option><option value="islands">Острова</option></select></label>
+            <button type="button" id="useTemplate">Применить шаблон</button><button type="button" id="undoWall">Отменить</button><button type="button" id="redoWall">Вернуть</button>
+            <p id="mapAudit" role="status"></p>
+          </div>
+          <details id="mapSlots"><summary>Коллекция карт</summary><label>Слот <select id="mapSlot"><option value="0">Слот 1</option><option value="1">Слот 2</option><option value="2">Слот 3</option></select></label><button id="saveSlot" type="button">Сохранить</button><button id="loadSlot" type="button">Открыть</button><p id="slotStatus"></p></details>
           <details id="mapShare"><summary>Файл-код своей карты</summary>
             <label>Код карты<textarea id="mapCode" rows="3" maxlength="800" placeholder="NEON-MAP/1:"></textarea></label>
             <button id="exportMap" type="button">Показать код</button>

@@ -52,52 +52,17 @@ export function saveCard(time) {
   link.click();
 }
 
-const tag = 'weather-alerts';
-const key = './alert-place';
 const note = byId('subscription');
-const hour = 3600000;
-let timer;
 
-async function showSubscription() {
-  const store = await caches.open('pulse-settings');
-  const entry = await store.match(key);
-  const place = entry && await entry.json();
-  clearInterval(timer);
-  byId('notifyBtn').textContent = place ? 'Отключить уведомления' : 'Уведомления';
-  note.textContent = '';
-  if (!place) return;
-  if (Notification.permission !== 'granted') {
-    note.textContent = 'Уведомления для «' + place.name + '» заблокированы в настройках браузера.';
-    return;
-  }
-  if (place.periodic) {
-    note.textContent = 'Фоновые проверки · ' + place.name + '. Частоту определяет браузер.';
-  } else {
-    note.textContent = 'Предупреждения для «' + place.name + '» работают, пока вкладка открыта. Для фоновых проверок нужен установленный PWA с периодической синхронизацией.';
-    const check = () => navigator.serviceWorker.controller?.postMessage(tag);
-    check();
-    timer = setInterval(check, hour);
-  }
-}
-
-if ('Notification' in window && 'caches' in window && 'serviceWorker' in navigator) {
-  showSubscription().catch(() => {});
-}
-
-export async function toggleAlerts({ name, latitude, longitude }) {
-  if (!('serviceWorker' in navigator) || !('Notification' in window) || !('caches' in window)) {
+// Explicit, one-shot notification from the visible forecast only.
+// No location, subscription, timer, or background request is stored.
+export async function showForecastNotification(name, stale) {
+  if (!('serviceWorker' in navigator) || !('Notification' in window)) {
     note.textContent = 'Для уведомлений нужен браузер с поддержкой PWA и HTTPS.';
     return;
   }
-  const body = byId('summary').textContent;
+  const body = (stale ? 'Сохранённый прогноз, может устареть. ' : '') + byId('summary').textContent;
   const reg = await navigator.serviceWorker.getRegistration();
-  const store = await caches.open('pulse-settings');
-  if (await store.match(key)) {
-    await store.delete(key);
-    await showSubscription();
-    await reg?.periodicSync?.unregister(tag).catch(() => {});
-    return;
-  }
   if (!reg?.active) {
     note.textContent = 'Сервис уведомлений пока не готов. Повтори позже.';
     return;
@@ -107,16 +72,5 @@ export async function toggleAlerts({ name, latitude, longitude }) {
     return;
   }
   await reg.showNotification(name, { body, icon: 'icon-192.png', tag: 'weather-summary' });
-  let periodic = false;
-  if (reg.periodicSync) {
-    try {
-      await reg.periodicSync.register(tag, { minInterval: hour });
-      periodic = true;
-    } catch {
-      // Uninstalled or infrequently used PWAs may be refused periodic sync.
-    }
-  }
-  const place = { name, latitude, longitude, periodic, checked: Date.now() };
-  await store.put(key, new Response(JSON.stringify(place)));
-  await showSubscription();
+  note.textContent = 'Сводка отправлена. Фоновых проверок нет.';
 }

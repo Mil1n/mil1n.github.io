@@ -6,7 +6,7 @@ import { $, all, copyText, initUI, notify, renderItems, renderChecks } from './u
 import { t, tip } from './i18n.js';
 import { icon } from './icons.js';
 import { encode } from './vendor/uqr.js';
-import { generateTool, checkExposure } from './security.js';
+import { generateTool, checkExposure, localSafetyLab } from './security.js';
 
 const modes = {
   password: { length: 'length', min: 12, max: 64 },
@@ -256,7 +256,17 @@ function openDialog(id) {
   $(id).showModal();
 }
 
+const labFields=['lab1','lab2','lab3'];
+function clearLab() {for(const id of labFields) $(id).value='';$('labResult').textContent=''}
+$('labRun').onclick=()=>{
+  try {
+    const report=localSafetyLab(labFields.map(id=>$(id).value));
+    clearLab();
+    $('labResult').textContent=t('labSummary').replace('{n}',report.count).replace('{d}',report.duplicates).replace('{s}',report.short).replace('{p}',report.common);
+  }catch{clearLab();notify('range')}
+};
 function setPrivacy() {
+  clearLab();
   clearExposure();
   clearTool();
   $('toolkit').close();
@@ -309,7 +319,7 @@ $('makeTool').onclick = makeTool;
 $('clearTool').onclick = clearTool;
 $('copyTool').onclick = () => copyText($('toolResult').value);
 $('toolkit').addEventListener('close', clearTool);
-$('checker').addEventListener('close', () => { clearExposure(); $('testPassword').value = ''; assess(); });
+$('checker').addEventListener('close', () => { clearLab(); clearExposure(); $('testPassword').value = ''; assess(); });
 
 $('example').onclick = () => { $('ruleText').value = t('example'); };
 $('applyRules').onclick = () => {

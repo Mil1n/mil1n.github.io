@@ -116,7 +116,7 @@ function handleCellClick(row, col) {
     blunderGuardEl.textContent = 'Продолжите бой с ' + squareName(...square);
   } else if (options.length) {
     const move = options[0];
-    const warning = match || exercise ? null : dangerReport(state.board,WHITE,move);
+    const warning = match || exercise || academy ? null : dangerReport(state.board,WHITE,move);
     if (warning && (!pendingMove || notation(pendingMove) !== notation(move))) {
       pendingMove = move;
       blunderGuardEl.textContent = warning + ' Повторите нажатие для подтверждения.';
@@ -124,6 +124,7 @@ function handleCellClick(row, col) {
     }
     clearSelection();
     if (match) sendRoom('move',notation(move));
+    else if (academy) solveAcademy(move);
     else if (exercise) solve(move);
     else playMove(move,true);
     return;
@@ -301,6 +302,9 @@ $('newBot').onclick = () => {
   loadPosition({board:initialBoard(),turn:WHITE});
 };
 $('training').onclick = startTraining;
+$('academy').onclick=beginAcademy;
+$('academyNext').onclick=nextAcademy;
+try{const last=JSON.parse(localStorage.getItem('checkers-academy-v1')||'null');if(last&&Number.isInteger(last.errors))$('academyStatus').textContent='Последний курс · ошибок '+last.errors;}catch{}
 document.getElementById('exportPdn').addEventListener('click', exportPdn);
 document.getElementById('importFen').addEventListener('click', importFen);
 $('photoInput').onchange = readPhoto;

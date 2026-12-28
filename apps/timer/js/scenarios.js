@@ -52,6 +52,20 @@ export function decodeScenario(encoded) {
   return parseScenario(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)));
 }
 
+// Plain-text sequence builder: one named step per line, MM:SS or HH:MM:SS.
+export function parseStepList(raw) {
+  const lines=String(raw).split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  if (!inRange(lines.length,1,30)) throw new Error('Invalid steps');
+  const colors=['#65ebc6','#7ab2ff','#ffd172','#c2a2ff'];
+  return lines.map((line,i)=>{
+    const m=/^(.{1,60})\s+[-—]\s+(\d{1,4}):(\d{2})(?::(\d{2}))?$/.exec(line);
+    if(!m || Number(m[3])>=60 || (m[4]!==undefined && Number(m[4])>=60)) throw new Error('Invalid step '+(i+1));
+    const seconds=m[4]===undefined ? 60*Number(m[2])+Number(m[3]) : 3600*Number(m[2])+60*Number(m[3])+Number(m[4]);
+    if(!inRange(seconds,1,86400)) throw new Error('Invalid duration '+(i+1));
+    return {name:m[1].trim(),seconds,color:colors[i%colors.length],sound:'soft'};
+  });
+}
+
 export function examples(english) {
   const step = (ru, en, seconds, color, sound = 'soft') => ({
     name: english ? en : ru,

@@ -1,6 +1,6 @@
 // Scope cache names so separate project sites on the same origin do not interfere.
 const PREFIX = 'bmi:' + self.registration.scope + ':';
-const CACHE = PREFIX + 'v2';
+const CACHE = PREFIX + 'v3';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
   './assets/logo.svg', './assets/icons.svg', './assets/trail.svg',

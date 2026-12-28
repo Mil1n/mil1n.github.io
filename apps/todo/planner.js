@@ -124,3 +124,23 @@ export function toggleTimer(timer, now = Date.now()) {
 export function clockText(seconds) {
   return [Math.floor(seconds / 60), seconds % 60].map(part => String(part).padStart(2, '0')).join(':');
 }
+
+// Plan only within the explicitly supplied time budget; deadlines are not changed.
+export function planDay(tasks, today, start, minutes, estimates = {}) {
+  if (!validDay(today) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(start) || !Number.isInteger(minutes) || minutes<15 || minutes>720) throw new RangeError('Некорректный диапазон времени');
+  const begin=Number(start.slice(0,2))*60+Number(start.slice(3)), end=Math.min(1440,begin+minutes);
+  const priority={high:3,medium:2,low:1};
+  const due=t=>t.deadline && t.deadline<=today ? (t.deadline===today && t.time ? Number(t.time.slice(0,2))*60+Number(t.time.slice(3)) : 1440) : 1440;
+  const list=tasks.filter(t=>!t.completed).sort((a,b)=>
+    Number(!!(b.deadline&&b.deadline<=today))-Number(!!(a.deadline&&a.deadline<=today)) ||
+    (a.deadline||'9999').localeCompare(b.deadline||'9999') || due(a)-due(b) ||
+    (priority[b.priority]||0)-(priority[a.priority]||0) || Number(!!b.pinned)-Number(!!a.pinned) || (a.order||0)-(b.order||0));
+  let cursor=begin;const blocks=[],omitted=[];
+  for(const task of list) {
+    const n=Object.hasOwn(estimates,task.id)?Number(estimates[task.id]):25;
+    const duration=Number.isInteger(n)&&n>=5&&n<=720?n:25;
+    if(cursor+duration>end || (task.deadline===today&&task.time && cursor+duration>due(task))) {omitted.push(task);continue;}
+    blocks.push({task,start:cursor,end:cursor+duration});cursor+=duration;
+  }
+  return {blocks,omitted,remaining:end-cursor};
+}

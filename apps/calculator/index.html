@@ -150,6 +150,18 @@
         <input id="notebookFile" type="file" accept=".txt,text/plain" hidden>
       </div>
       <button id="newLine" class="primary"><i data-icon="plus"></i>Новая строка</button>
+      <details class="function-table">
+        <summary>Таблица и график функции с переменными блокнота</summary>
+        <form id="notebookFunction">
+          <label>Функция от x<input id="notebookFormula" value="x^2" maxlength="4096" required></label>
+          <div class="fields"><label>От x<input type="number" step="any" id="notebookStart" value="-5" required></label>
+          <label>До x<input type="number" step="any" id="notebookEnd" value="5" required></label>
+          <label>Точек<input type="number" id="notebookCount" min="2" max="101" value="21" required></label></div>
+          <button type="submit" class="primary">Построить таблицу</button>
+        </form>
+        <div id="notebookPlot"></div>
+        <div class="function-scroll"><table><thead><tr><th>x</th><th>f(x)</th></tr></thead><tbody id="functionRows"></tbody></table></div>
+      </details>
     </section>
 
     <section class="panel page" id="finance" data-view hidden>

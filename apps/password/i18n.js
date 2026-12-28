@@ -1,4 +1,9 @@
 const messages = {
+  labTitle:['Локальная лаборатория','Local safety lab','Локальна лабораторія'],
+  labNote:['Сравните до трёх паролей на повторное использование, длину и распространённые шаблоны. Ничего не передаётся, не сохраняется; поля очищаются сразу после проверки. Это не гарантия безопасности.','Compare up to three passwords for reuse, length and common patterns. Nothing is sent or saved; fields clear immediately. Not a security guarantee.','Порівняйте до трьох паролів на повторне використання, довжину та поширені шаблони. Нічого не надсилається і не зберігається; поля очищаються одразу. Це не гарантія безпеки.'],
+  labFirst:['Пароль 1','Password 1','Пароль 1'], labSecond:['Пароль 2','Password 2','Пароль 2'],labThird:['Пароль 3','Password 3','Пароль 3'],
+  labRun:['Проверить локально','Check locally','Перевірити локально'],
+  labSummary:['Проверено: {n} · повторов: {d} · короче 16 символов: {s} · с распространёнными шаблонами: {p}','Checked: {n} · reused: {d} · under 16 characters: {s} · common patterns: {p}','Перевірено: {n} · повторів: {d} · коротші 16 символів: {s} · поширені шаблони: {p}'],
   toolkitTitle: ["Инструменты безопасности", "Security toolkit", "Інструменти безпеки"],
   toolkitIntro: ["Токены, ключи, UUID и резервные коды — локально.", "Tokens, keys, UUIDs and recovery codes — locally.", "Токени, ключі, UUID та резервні коди — локально."],
   toolkitOpen: ["Открыть", "Open toolkit", "Відкрити"],

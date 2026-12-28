@@ -1,3 +1,3 @@
-Source: https://github.com/Mil1n/Calculator/tree/b840bc02656de2a814b8c738ebf4bed8e0604a1f
-Snapshot: b840bc02656de2a814b8c738ebf4bed8e0604a1f
+Source: https://github.com/Mil1n/Calculator/tree/b818692dd6dd542fc9204d357c1f7175eb1ea118
+Snapshot: b818692dd6dd542fc9204d357c1f7175eb1ea118
 Public browser build; original licenses retained.

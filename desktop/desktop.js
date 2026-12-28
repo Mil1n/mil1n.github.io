@@ -8,6 +8,10 @@ const clamps=(x,min,max)=>Math.max(min,Math.min(x,Math.max(min,max)));
 const safeName=n=>typeof n==='string'&&/^[A-Za-z0-9._-]{1,100}$/.test(n);
 const safeSlug=n=>typeof n==='string'&&/^[a-z0-9-]{1,40}$/.test(n);
 const sys=[
+ {repo:'@assistant',title:E('Помощник','Assistant'),category:'Система',description:E('Локальные команды с подтверждением','Confirmed local commands'),system:'assistant',glyph:'AI'},
+ {repo:'@workflow',title:E('Сценарии','Workflows'),category:'Система',description:E('Рабочие сессии и помощник','Focus sessions and local assistant'),system:'workflow',glyph:'▶'},
+ {repo:'@progress',title:E('Мой прогресс','My progress'),category:'Система',description:E('Общие достижения и фокус','Ecosystem achievements and focus'),system:'progress',glyph:'★'},
+ {repo:'@transfer',title:E('Защищённый перенос','Encrypted transfer'),category:'Система',description:E('Зашифрованные резервные копии','Encrypted backups'),system:'transfer',glyph:'⇄'},
  {repo:'@studio',title:'MIL1N Studio',category:'Система',description:'Редактор кода, Markdown и JSON',system:'studio',glyph:'</>'},
  {repo:'@widgets',title:'Виджеты',category:'Система',description:'Календарь, задачи и статистика проектов',system:'widgets',glyph:'◷'},
  {repo:'@search',title:'Поиск',category:'Система',description:'Глобальный локальный поиск',system:'search',glyph:'⌕'},
@@ -73,7 +77,7 @@ function dragWindow(state,handle,resize=false){handle.addEventListener('pointerd
  handle.addEventListener('pointermove',move);handle.addEventListener('pointerup',end);handle.addEventListener('pointercancel',end)
 })}
 function open(p){
- if(!p)return;if($('library').open)$('library').close();
+ if(!p)return;if($('library').open)$('library').close();if(p.system==='search'){ecoPalette();return;}
  if(!p.slug&&!p.system){window.open(launchHref(p),'_blank','noopener,noreferrer');return}
  if(win.has(p.repo)){focus(win.get(p.repo));if(p.system==='games')fillGameCenter(win.get(p.repo));return}
  if(adoptWindow(p))return;
@@ -85,7 +89,7 @@ function open(p){
  const min=button('−','Свернуть');const max=button('□','Развернуть или восстановить','win-button max-control');const cls=button('×','Закрыть окно','win-button close');min.addEventListener('click',()=>minimize(state));max.addEventListener('click',()=>maximize(state));cls.addEventListener('click',()=>close(state));controls.append(min,max,cls);title.append(controls);el.append(title);
  const body=node('div','window-body');state.body=body;
  if(p.slug){const iframe=document.createElement('iframe');iframe.title=p.title;iframe.src=launchHref(p);iframe.referrerPolicy='same-origin';// All embedded URLs are known, same-origin published app paths; not a security sandbox.
- body.append(iframe);state.iframe=iframe;iframe.addEventListener('load',()=>{try{iframe.contentWindow.addEventListener('pointerdown',()=>{if(active!==p.repo)focus(state)})}catch{}})}
+ body.append(iframe);state.iframe=iframe;iframe.addEventListener('load',()=>{try{iframe.contentWindow.addEventListener('pointerdown',()=>{if(active!==p.repo)focus(state)});iframe.contentWindow.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();ecoPalette()}})}catch{}})}
  else{let panel=node('div','system-panel');body.append(panel);state.panel=panel}
  const res=node('div','resize-handle');res.setAttribute('aria-hidden','true');el.append(body,res);$('windows').append(el);
  win.set(p.repo,state);geometry(state);dragWindow(state,title);dragWindow(state,res,true);title.addEventListener('dblclick',e=>{if(!e.target.closest('.window-controls'))maximize(state)});el.addEventListener('pointerdown',()=>{if(active!==p.repo)focus(state)},true);focus(state);
@@ -102,14 +106,18 @@ $('library').addEventListener('close',()=>$('app-menu').setAttribute('aria-expan
 $('library-search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();open(libraryRows[selectedLibrary])}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();selectedLibrary=clamps(selectedLibrary+(e.key==='ArrowDown'?1:-1),0,libraryRows.length-1);renderLibrary();$('library-list').querySelector('.selected')?.scrollIntoView({block:'nearest'})}});
 for(const id of ['start','app-menu','widget-open'])$(id).addEventListener('click',showLibrary);$('close-library').addEventListener('click',()=>$('library').close());
 for(const [id,r] of [['menu-game','@games'],['dock-game','@games'],['widget-game','@games'],['menu-settings','@settings'],['dock-settings','@settings'],['profile-button','@id'],['widget-office','@office']])$(id).addEventListener('click',()=>open(map.get(r)));
-document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();showLibrary()}});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();ecoPalette()}});
 function profileBadge(){const name=typeof profile.name==='string'?profile.name.trim():'Mil1n';$('profile-button').textContent=(name.slice(0,1)||'M').toUpperCase()}
 function panelHeading(p,title,description){p.replaceChildren(node('h2','panel-title',title),node('p','panel-sub',description))}
 function block(parent,title,description){let c=node('section','panel-card');c.append(node('h3','',title),node('p','',description));parent.append(c);return c}
 function renderSystem(state){const parent=state.panel;const kind=state.p.system;
  if(kind==='studio'){showStudio(state);return}
  if(kind==='widgets'){showWidgets(state);return}
- if(kind==='search'){showSearch(state);return}
+ if(kind==='search'){ecoPalette();return}
+ if(kind==='assistant'){showAssistant(state);return}
+ if(kind==='workflow'){showWorkflow(state);return}
+ if(kind==='progress'){showProgress(state);return}
+ if(kind==='transfer'){showTransfer(state);return}
  if(kind==='backup'){showBackup(state);return}
  if(kind==='offline'){showOffline(state);return}
  if(kind==='games'){fillGameCenter(state);return}
@@ -124,7 +132,7 @@ function renderSystem(state){const parent=state.panel;const kind=state.p.system;
  }else if(kind==='id'){
   panelHeading(parent,'MIL1N ID','Профиль рабочего стола. Сейчас доступен локальный режим; серверная синхронизация не настроена.');
   const c=block(parent,'Локальное имя','Это имя сохраняется на этом устройстве. Пароль не нужен и не запрашивается.');const form=node('form','profile-form');const input=document.createElement('input');input.type='text';input.maxLength=32;input.required=true;input.placeholder=T('Имя профиля');input.setAttribute('aria-label',T('Имя профиля'));input.value=profile.name||'Mil1n';const submit=node('button','btn-primary','Сохранить');submit.type='submit';form.append(input,submit);form.addEventListener('submit',e=>{e.preventDefault();profile={name:input.value.trim().slice(0,32)||'Mil1n'};storage.write('profile',profile);profileBadge();toast('Локальный профиль сохранён')});c.append(form);
-  const account=block(parent,'Синхронизация между устройствами','Для общего аккаунта потребуется защищённый сервер с аутентификацией. Локальные данные не отправляются на сервер.');account.append(node('span','panel-status','Сервер не подключён'));
+  const account=block(parent,'Синхронизация между устройствами','Для общего аккаунта потребуется защищённый сервер с аутентификацией. Локальные данные не отправляются на сервер.');account.append(node('span','panel-status','Сервер не подключён'),ecoButton(E('Зашифрованный перенос','Encrypted transfer'),()=>open(map.get('@transfer'))));
  }else if(kind==='office'){
   panelHeading(parent,'AI Office','Будущая личная панель MIL1N. Фактических данных Raspberry Pi сейчас нет.');
   const status=block(parent,'Подключение','Панель не имеет доступа к Raspberry Pi. Никаких команд и запросов на личный сервер из публичного сайта не отправляется.');status.append(node('span','panel-status','Ожидает защищённого подключения'));
@@ -147,5 +155,5 @@ function networkStatus(){const off=!navigator.onLine;$('sys-status').classList.t
 window.addEventListener('online',networkStatus);window.addEventListener('offline',networkStatus);networkStatus();
 window.addEventListener('resize',()=>{applyIconPositions();for(const state of win.values())if(!state.maximized&&!compact()&&!state.minimized)geometry(state)});
 profileBadge();
-(async()=>{try{const r=await fetch('/projects.json');if(!r.ok)throw Error('catalog unavailable');const list=await r.json();apps=list.filter(p=>safeName(p.repo)&&typeof p.title==='string'&&(!p.slug||safeSlug(p.slug)));for(const p of apps)map.set(p.repo,p);bootSpaces();renderIcons();renderDock();for(const [id,repo] of [['dock-game','@games'],['dock-store','@store'],['dock-settings','@settings']])$(id).replaceChildren(icon(map.get(repo)));initNotifications();initPlus()}catch(e){toast('Не удалось загрузить каталог. Попробуй обновить страницу.');renderIcons();renderDock()}})();
+(async()=>{try{const r=await fetch('/projects.json');if(!r.ok)throw Error('catalog unavailable');const list=await r.json();apps=list.filter(p=>safeName(p.repo)&&typeof p.title==='string'&&(!p.slug||safeSlug(p.slug)));for(const p of apps)map.set(p.repo,p);bootSpaces();renderIcons();renderDock();for(const [id,repo] of [['dock-game','@games'],['dock-store','@store'],['dock-settings','@settings']])$(id).replaceChildren(icon(map.get(repo)));initNotifications();initPlus();ecoBoot()}catch(e){toast('Не удалось загрузить каталог. Попробуй обновить страницу.');renderIcons();renderDock()}})();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{}));

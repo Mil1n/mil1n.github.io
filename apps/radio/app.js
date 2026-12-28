@@ -114,6 +114,24 @@ function loadMap() {
   }
   highlightMap();
   updateLiveMap();
+  renderStationPins();
+}
+
+function renderStationPins() {
+  const world=$("world");
+  world.querySelectorAll(".station-pin").forEach(n=>n.remove());
+  if (view!=="map"||!world.childElementCount)return;
+  const located=visible.slice(0,200).filter(s=>Number.isFinite(s.geo_lat)&&Number.isFinite(s.geo_long)).slice(0,100);
+  for(const s of located){
+    const pin=document.createElementNS(world.namespaceURI,"circle");
+    pin.setAttribute("class","station-pin");pin.setAttribute("cx",(s.geo_long+180)*5);pin.setAttribute("cy",Math.max(3,Math.min(747,(85-s.geo_lat)*5)));pin.setAttribute("r",5);
+    pin.setAttribute("tabindex","0");pin.setAttribute("role","button");pin.setAttribute("aria-label",s.name);
+    const title=document.createElementNS(world.namespaceURI,"title");title.textContent=s.name;pin.append(title);
+    const show=()=>{const i=visible.indexOf(s);if(i>=limit){limit=i+1;renderDirectory()}document.querySelector('.station[data-index="'+i+'"]')?.scrollIntoView({block:'center',behavior:'smooth'})};
+    pin.onclick=show;pin.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();show()}};
+    world.append(pin);
+  }
+  $("stationPinCount").textContent=located.length ? "Станций с координатами на карте: "+located.length : "Для текущего списка каталог не содержит координат.";
 }
 
 function scaleMap(scale) {
@@ -136,7 +154,8 @@ function fillFilter(id, title, values) {
   const old = el.value;
   const options = [...new Set(values)].sort((a, b) => a.localeCompare(b, "ru"));
   el.replaceChildren(new Option(title, ""), ...options.map(tag => new Option(tag, tag)));
-  if (options.includes(old)) el.value = old;
+  if (old && !options.includes(old)) el.add(new Option(old,old));
+  if (old) el.value = old;
 }
 
 function setStations(items) {
@@ -275,6 +294,7 @@ function renderDirectory() {
       <button class="round" data-action="more" aria-label="Меню станции ${esc(s.name)}" title="Очередь, подборки и ссылка">${icon("ellipsis")}</button>
     </li>`).join("");
   syncCards();
+  renderStationPins();
 }
 
 function syncCards() {
@@ -433,6 +453,41 @@ $("expandPlayer").onclick = fullPlayer;
 $("currentFav").onclick = () => toggleFavorite(player.current);
 $("shareBtn").onclick = () => shareStation(player.current);
 $("scanBtn").onclick = () => startMode("scan");
+let listeningProfiles=read("filter-profiles-v1",[]);
+if(!Array.isArray(listeningProfiles))listeningProfiles=[];
+listeningProfiles=listeningProfiles.filter(p=>p&&typeof p.name==="string"&&p.name.length<=40&&p.filters&&typeof p.filters==="object").slice(0,20);
+function showListeningProfiles() {
+  $("profileSelect").replaceChildren(new Option("Мои профили прослушивания",""),...listeningProfiles.map((p,i)=>new Option(p.name,String(i))));
+}
+function profileFilters() {
+  return {country:$("countrySelect").value,genre:$("genreFilter").value,language:$("languageFilter").value,bitrate:$("bitrateFilter").value,sort:$("sortSelect").value,verified:$("verifiedOnly").checked,russian:$("russianGlobal").checked};
+}
+$("saveListeningProfile").onclick=()=>{
+  const name=prompt("Название профиля (до 40 символов)","")?.trim();
+  if(!name)return;
+  if(name.length>40||listeningProfiles.length>=20){notify("До 20 профилей и 40 символов в названии");return;}
+  listeningProfiles.push({name,filters:profileFilters()});save("filter-profiles-v1",listeningProfiles);showListeningProfiles();
+};
+$("profileSelect").onchange=()=>{
+  if($("profileSelect").value==="")return;
+  const f=listeningProfiles[Number($("profileSelect").value)]?.filters;if(!f)return;
+  resetFilters();
+  if(/^[A-Z]{2}$/.test(f.country||"")){countries.add(f.country);countryOptions();$("countrySelect").value=f.country}
+  for(const [id,field] of [["genreFilter","genre"],["languageFilter","language"]]){
+    const select=$(id),value=typeof f[field]==="string"?f[field].slice(0,160):"";
+    if(value&&!Array.from(select.options).some(o=>o.value===value))select.add(new Option(value,value));select.value=value;
+  }
+  for(const [id,field] of [["bitrateFilter","bitrate"],["sortSelect","sort"]])if(Array.from($(id).options).some(o=>o.value===f[field]))$(id).value=f[field];
+  $("verifiedOnly").checked=f.verified===true;$("russianGlobal").checked=f.russian===true;
+  highlightMap();refreshCatalog();
+};
+$("deleteListeningProfile").onclick=()=>{
+  if($("profileSelect").value==="")return;
+  const i=Number($("profileSelect").value);
+  if(!confirm("Удалить выбранный профиль?"))return;
+  listeningProfiles.splice(i,1);save("filter-profiles-v1",listeningProfiles);showListeningProfiles();
+};
+showListeningProfiles();
 $("wrappedBtn").onclick = () => RadioExperience.wrapped(player);
 $("fullBackupBtn").onclick = fullLibraryBackup;
 $("daylightToggle").checked = read("daylight-map", true) !== false;

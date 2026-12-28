@@ -87,6 +87,7 @@
         <svg id="world" viewBox="0 0 1800 750" aria-label="Выберите страну на карте"></svg>
       </div>
       <div id="cityTimes" class="city-times" aria-label="Местное время городов"></div>
+      <p class="hint" id="stationPinCount"></p>
       <p class="hint" id="mapTip">Точки отмечают города радиопутешествия. Нажмите на страну или выберите её в списке.</p>
     </section>
     <section id="shared" class="notice" hidden>
@@ -120,6 +121,7 @@
           <label><input id="russianGlobal" type="checkbox"> Русскоязычные со всего мира</label>
           <button class="text-btn" id="resetFilters">Сбросить</button>
         </div>
+        <div class="actions"><select id="profileSelect" aria-label="Профиль прослушивания"></select><button id="saveListeningProfile" class="subtle">Сохранить фильтры</button><button id="deleteListeningProfile" class="text-btn">Удалить профиль</button></div>
         <div id="presets" class="actions">
           <b>По настроению</b>
           <button data-preset="work">Для работы</button>

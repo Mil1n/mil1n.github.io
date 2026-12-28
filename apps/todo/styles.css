@@ -268,3 +268,5 @@ dialog #toast { position: static; transform: none; width: auto; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+#plan-estimates{display:grid;gap:6px;max-height:200px;overflow:auto}#plan-estimates label{display:grid;grid-template-columns:1fr 90px;align-items:center;gap:12px}#plan-result{margin:12px 0;font-size:.95rem}

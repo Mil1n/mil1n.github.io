@@ -1,4 +1,4 @@
-import { sounds, scenarioPlan, parseScenario, examples } from './scenarios.js';
+import { sounds, scenarioPlan, parseScenario, parseStepList, examples } from './scenarios.js';
 import { formatTime } from './time.js';
 import { t, english, title, dialog, button, esc, icon, options, $, $$ } from './ui.js';
 
@@ -64,6 +64,11 @@ export function editor(item, index = -1) {
     `
     <input type="hidden" name="index" value="${index}">
     <label>${title('name')}<input name="name" maxlength="60" value="${esc(draft.name)}" required autofocus></label>
+    <details><summary>${t('Быстрый ввод последовательности','Quick sequence input')}</summary>
+      <label>${t('Этап — ММ:СС (один на строку)', 'Step — MM:SS (one per line)')}
+      <textarea id="sequenceText" rows="4" maxlength="2600" placeholder="Focus — 25:00&#10;Break — 05:00"></textarea></label>
+      ${button('import-steps','plus',t('Заменить этапы из списка','Replace steps from list'),'chip','',true)}
+    </details>
     <div id="steps">${draft.steps.map(row).join('')}</div>
     ${button('add-step', 'plus', t('Добавить этап', 'Add step'), 'chip', '', true)}
     <p>${t('Повторить блок этапов', 'Repeat a block of steps')}</p><div class="fields">
@@ -78,6 +83,16 @@ export function editor(item, index = -1) {
 export function changeSteps(action, target) {
   const step = target.closest('.step');
   const steps = $('#steps');
+  if (action === 'import-steps') {
+    try {
+      const parsed = parseStepList($('#sequenceText').value);
+      if (!confirm(t('Заменить этапы в редакторе?', 'Replace steps in the editor?'))) return;
+      steps.innerHTML = parsed.map(row).join('');
+      $('[name=from]').value=1;
+      $('[name=to]').value=parsed.length;
+      $('#steps').closest('form').querySelector('.error').textContent='';
+    } catch { $('#steps').closest('form').querySelector('.error').textContent=t('Проверьте строки: название — ММ:СС или ЧЧ:ММ:СС.','Check lines: name — MM:SS or HH:MM:SS.');return; }
+  }
   if (action === 'add-step' && steps.children.length < 30) {
     steps.insertAdjacentHTML('beforeend', row({ name: '', seconds: 60, color: '#77b6ff', sound: 'soft' }));
   }

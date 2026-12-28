@@ -1,4 +1,4 @@
-const cacheName = "neon-snake-2.1.0";
+const cacheName = "neon-snake-2.2.0";
 self.oninstall = (e) =>
   e.waitUntil(
     caches

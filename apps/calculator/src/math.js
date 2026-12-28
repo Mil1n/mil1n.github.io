@@ -171,3 +171,16 @@ export function notebookResults(lines, options = {}) {
     }
   });
 }
+
+// Interactive function table uses the same restricted parser as the graph.
+export function notebookFunction(lines, formula, start, end, count, options = {}) {
+  if (![start,end].every(Number.isFinite) || !(end > start) || Math.abs(start)>1e6 || Math.abs(end)>1e6 ||
+      !Number.isInteger(count) || count<2 || count>101) throw new RangeError('Допустимо 2–101 точек, диапазон от −1000000 до 1000000.');
+  const variables = {...options.variables};
+  for (const row of notebookResults(lines, options)) {
+    if (row?.assignment) variables[row.assignment] = row.result;
+    if (typeof row?.result === 'number' && !row.unitLabel) variables.ans = row.result;
+  }
+  const fn = compileGraph(formula, {...options,variables});
+  return Array.from({length:count}, (_, i) => {const x = start + (end-start)*i/(count-1); return {x,y:fn(x)}});
+}

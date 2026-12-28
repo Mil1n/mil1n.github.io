@@ -4,11 +4,11 @@
   const difficultyLabels = {
     easy: 'Лёгкий', normal: 'Обычный', hard: 'Сложный', expert: 'Эксперт',
     daily: 'Число дня', timed: 'На время', survival: 'Выживание',
-    reverse: 'Наоборот', duel: 'Дуэль', endless: 'Бесконечность', chaos: 'Хаос',
+    reverse: 'Наоборот', duel: 'Дуэль', logicDuel: 'Логическая дуэль', endless: 'Бесконечность', chaos: 'Хаос',
   };
   const classicModes = ['easy', 'normal', 'hard', 'expert'];
   const isSeries = mode => mode === 'survival' || mode === 'endless';
-  const isSolo = mode => mode !== 'duel' && mode !== 'reverse';
+  const isSolo = mode => mode !== 'duel' && mode !== 'logicDuel' && mode !== 'reverse';
   const hidesDirection = mode => mode === 'expert' || mode === 'daily';
   const dayKey = date => date.toISOString().slice(0, 10);
   const midpoint = ({ low, high }) => low + Math.floor((high - low) / 2);
@@ -110,7 +110,33 @@
     } else if (mode !== 'reverse') {
       round.secret = randomNumber(min, max, random);
     }
+    if (mode === 'logicDuel') {
+      round.duel = { player: 1, phase:'play', sides: [0,1].map(()=>({history:[], guesses:new Set(), range:{low:min,high:max},previousDistance:null})) };
+    }
     return round;
+  }
+
+  function duelStep(round) {
+    if(round.mode!=='logicDuel'||round.result)return;
+    const d=round.duel;
+    if(d.phase==='clue') { d.player=3-d.player;d.phase='handoff';round.range={low:round.min,high:round.max}; }
+    else if(d.phase==='handoff') {d.phase='play';round.range={...d.sides[d.player-1].range};}
+  }
+  function visibleHistory(round) {
+    return round.mode!=='logicDuel'?round.history:round.duel.phase==='handoff'?[]:round.duel.sides[round.duel.player-1].history;
+  }
+  function duelGuess(round,value) {
+    const d=round.duel,p=d.player,side=d.sides[p-1],secret=round.secret;
+    if(d.phase!=='play')return 'Сначала передай ход.';
+    if(side.guesses.has(value))return 'Ты уже проверял это число.';
+    const distance=Math.abs(value-secret);
+    const move={value,player:p,direction:p===1?Math.sign(secret-value):null,
+      heat:p===2?heatLevel(distance,round.max-round.min+1):distance===0?5:undefined,
+      progress:p===2?getProgressText(distance,side.previousDistance):''};
+    side.history.push(move);round.history.push(move);side.guesses.add(value);side.previousDistance=distance;
+    if(p===1)side.range=updatePossibleRange(side.range,value,secret);
+    round.range={...side.range};
+    if(distance===0)finish(round,'won');else d.phase='clue';
   }
 
   function nextStage(round) {
@@ -139,6 +165,7 @@
     if (!Number.isSafeInteger(value) || value < min || value > max) {
       return `Введи целое число от ${min} до ${max}.`;
     }
+    if (mode==='logicDuel')return duelGuess(round,value);
     if (round.guesses.has(value)) return 'Это число уже было. Попытка сохранена.';
     const distance = Math.abs(value - secret);
     const move = {
@@ -210,7 +237,7 @@
     difficultyLabels, classicModes, isSeries, isSolo, hidesDirection, dayKey, midpoint, strategy,
     randomNumber, calculateBaseLimit, calculateAttemptLimit, hasAttemptLimit,
     formatAttempts, getRecordKey, temperatures, updatePossibleRange, getDailySecret,
-    createRound, nextStage, guess, answerComputer, checkTime, finish, resumeDaily,
+    createRound, duelStep, visibleHistory, nextStage, guess, answerComputer, checkTime, finish, resumeDaily,
     createEmptyStats, recordGameResult,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

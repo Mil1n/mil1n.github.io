@@ -94,7 +94,7 @@ function renderPlanner(){
     const actual=new Intl.DateTimeFormat('sv-SE',{timeZone:weather.timezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).replace(' ','T');
     if(actual>weather.current.time)planningWeather={...weather,current:{...weather.current,time:actual}};
   }catch{}
-  const windows=planWindows(planningWeather,date,activity,duration);
+  const windows=planWindows(planningWeather,date,activity,duration,{from:$('planFrom').value,to:$('planTo').value,maxRain:$('planRain').valueAsNumber,daylightOnly:$('planLight').checked});
   $('planNote').textContent=(stale?'Сохранённые данные могут устареть. ':'')+'Рекомендации основаны на прогнозе, не гарантируют безопасность. Перед активностью проверьте актуальные условия. ICS-файл содержит время в часовом поясе города.';
   if(!windows.length){list.append(element('p','Нет подходящих полных интервалов прогноза на выбранную дату.','hint'));return;}
   windows.forEach((window,i)=>{
@@ -115,4 +115,6 @@ export function updatePlanner(weather,place,units,stale){
   if(weather.daily.time.includes(previous))select.value=previous;
   renderPlanner();
 }
-for(const id of ['planDate','planActivity','planDuration'])$(id).addEventListener('change',renderPlanner);
+for(const id of ['planDate','planActivity','planDuration','planFrom','planTo','planRain','planLight'])$(id).addEventListener('change',renderPlanner);
+
+for(const id of ['planFrom','planTo','planRain'])$(id).addEventListener('input',renderPlanner);

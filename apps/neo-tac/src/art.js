@@ -14,6 +14,8 @@ const Art = (() => {
     powerups: '<path d="M9 2c1 7 2 8 8 9-6 1-7 2-8 9-1-7-2-8-8-9 6-1 7-2 8-9Zm10 0v5m-2.5-2.5h5m-3 11v6m-3-3h6"/>',
     timed: '<circle cx="12" cy="14" r="8"/><path d="M9 2h6m-3 0v4m6 2 2-2m-8 8 3-4"/>',
     survival: '<path d="M10 2c1 6-6 7-6 13a8 8 0 0 0 16 0c0-4-2-6-3-7 0 3-2 4-2 4s1-6-5-10Z"/><path d="M12 14c-1 3-3 3-3 5a3 3 0 0 0 6 0c0-2-1-3-3-5Z"/>',
+    gomoku: '<path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18"/>',
+    misere: '<path d="M4 4l16 16M20 4L4 20M12 2v3M12 19v3"/>',
     big: '<path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><rect x="8" y="8" width="8" height="8" rx="1"/>',
     grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
     right: '<path d="m9 5 7 7-7 7"/>', down: '<path d="m6 9 6 6 6-6"/>',

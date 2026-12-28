@@ -1,6 +1,7 @@
 const $ = id => document.getElementById(id);
 let preview, previewMove, botTimer, exercise, match, audioContext, playback;
 let route = [];
+let academy=null;
 const stats = JSON.parse(localStorage.getItem('coach-v1') || '{"moves":0,"errors":0,"best":0,"tasks":[],"solved":0}');
 
 function clearSelection() {
@@ -29,7 +30,8 @@ function loadPosition({board,turn},history = [],editor = false) {
   stopBot();
   clearSelection();
   closeFilm();
-  exercise = null;
+  exercise = null; academy=null;
+  if($("academyNext"))$("academyNext").hidden=true;
   Object.assign(state,{board:cloneBoard(board),turn,history,editor});
   analysisEl.textContent = editor ? 'Нажмите «Редактор» ещё раз, чтобы играть.' : 'Позиция готова.';
   render();
@@ -136,6 +138,38 @@ function solve(move) {
   botTimer = setTimeout(botMove,900);
 }
 
+function beginAcademy() {
+ if(match)return;
+ const next={index:0,errors:0,done:false};
+ openAcademyLesson(next);
+}
+function openAcademyLesson(next){
+ const lesson=academyLessons[next.index];
+ loadPosition(fenToBoard(lesson.fen));academy=next;
+ analysisEl.textContent=(next.index+1)+'/'+academyLessons.length+' · '+lesson.title+' · '+lesson.goal;
+ $('academyStatus').textContent='Ошибок: '+next.errors;
+ $('academyNext').hidden=true;
+}
+function solveAcademy(move){
+ if(!academy||academy.done)return;
+ const lesson=academyLessons[academy.index];
+ if(!academyAccept(lesson,move)){
+   academy.errors++;analysisEl.textContent='Попробуйте снова. '+lesson.explain;
+   $('academyStatus').textContent='Ошибок: '+academy.errors;render();return;
+ }
+ state.board=applyMove(state.board,move);state.turn=BLACK;academy.done=true;render();exportPdn();
+ analysisEl.textContent='Верно! '+lesson.explain;
+ $('academyNext').hidden=false;
+ $('academyNext').textContent=academy.index+1===academyLessons.length?'Завершить курс':'Следующий урок';
+}
+function nextAcademy(){
+ if(!academy?.done||match)return;
+ if(academy.index+1<academyLessons.length){openAcademyLesson({...academy,index:academy.index+1,done:false});return;}
+ try{localStorage.setItem('checkers-academy-v1',JSON.stringify({errors:academy.errors,finished:new Date().toISOString()}));}catch{}
+ $('academyStatus').textContent='Академия пройдена · ошибок '+academy.errors;
+ $('academyNext').hidden=true;academy=null;
+ loadPosition({board:initialBoard(),turn:WHITE});
+}
 function closeFilm() {
   clearInterval(playback);
   playback = preview = previewMove = null;
@@ -275,7 +309,7 @@ async function sendRoom(type,move) {
       $('settings').hidden = true;
       analysisEl.textContent = 'Разбор откроется после завершения партии.';
     }
-    for (const id of ['copyRoom','editor','undo','training','photoInput','importFen','practice','makePuzzle','hint','replay']) {
+    for (const id of ['copyRoom','editor','undo','training','photoInput','importFen','practice','makePuzzle','hint','replay','academy','academyNext']) {
       $(id).disabled = !data.result || !['hint','replay'].includes(id);
     }
     $('again').hidden = !data.result;
