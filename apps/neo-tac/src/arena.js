@@ -6,7 +6,7 @@ const Arena = (() => {
   function header(p, t) {
     return `<a class="brand" href="./" data-act="home"><img src="icon.svg" alt=""><span>Neo<b>Tac</b></span></a>
       <nav>${['game', 'online', 'profile', 'settings'].map(tab =>
-        button(tab, icon(tab) + t(tab), '', tab === 'game' ? 'current' : '')).join('')}</nav>
+        button(tab, icon(tab) + t(tab), '', tab === 'game' ? 'current' : '')).join('')}${button('grand', icon('cup') + 'Arena', '', 'grand-nav', 'aria-label="Grand Arena"')}</nav>
       <div class="account">
         ${button('sound', icon(p.sound ? 'sound' : 'mute', 22), '', 'round-btn', `aria-label="${t('sound')}" aria-pressed="${p.sound}"`)}
         ${button('profile', avatar(p.avatar, p.frame) + `<span>${escape(p.name || t('player'))}<small>${t('level')} ${Profile.level(p.xp)}</small></span>`, '', 'account-btn', `aria-label="${t('profile')}"`)}
@@ -47,6 +47,7 @@ const Arena = (() => {
         button('symbols', `<i class="X">${mark(pair[0])}</i><i class="O">${mark(pair[1])}</i>`, pair, '',
           `aria-label="${pair}" aria-pressed="${p.symbols.join('') === pair}"`)).join('')}</div></div>
       </section>
+      <section class="panel ga-promo"><div><small>NEOTAC 3.0</small><h3>Grand Arena</h3><p>${p.lang === "en" ? "Campaign, tournaments, workshop, replays and bots." : "Кампания, турниры, мастерская, повторы и боты."}</p></div>${button('grand', icon('cup') + (p.lang === "en" ? "Open Arena" : "Открыть арену"), '', 'btn primary wide')}</section>
       <section class="panel daily-card"><img src="assets/trophy.svg" alt="">
         <div class="tag">${icon(done ? 'check' : 'daily', 15)}${done ? t('done') : '+5 XP'}</div>
         <h3>${t('daily')}</h3>

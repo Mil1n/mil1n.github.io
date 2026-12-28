@@ -186,6 +186,7 @@
   }
 
   function open(id, html) {
+    if (screen === 'grand' && id !== 'grand') GrandArena.unmount();
     if (!screen) {
       pauseStart = performance.now();
       clearTimeout(botTimer);
@@ -201,6 +202,7 @@
   function close() {
     if (!screen) return;
     clearInterval(replayTimer);
+    if (screen === 'grand') GrandArena.unmount();
     if (connection) { Online.close(); connection = false; app.pending = ''; }
     screen = '';
     dialog.close();
@@ -211,6 +213,16 @@
     }
     render();
     scheduleBot();
+  }
+
+  function showGrand(tab = 'campaign') {
+    // Local rounds are paused by open(); online games must not be disrupted.
+    if (app.room || connection) {
+      toast(p.lang === 'en' ? 'Leave the online room before opening Grand Arena.' : 'Выйдите из онлайн-комнаты перед открытием Grand Arena.');
+      return;
+    }
+    open('grand', Menus.modal('Grand Arena', '<div id="ga-host"></div>', t, 'cup'));
+    GrandArena.mount(dialog, p, tab);
   }
 
   function showReview(index = 0) {
@@ -328,7 +340,7 @@
   }
 
   const handlers = {
-    home: close, game: close, close,
+    home: close, game: close, close, grand: () => showGrand(),
     mode: id => changeMatch('mode', id),
     opponent: id => { const mobile = screen === 'options'; changeMatch('opponent', id); if (mobile) showMobile('options'); },
     modes: () => showMobile('modes'), options: () => showMobile('options'),
@@ -418,16 +430,19 @@
   document.addEventListener('click', event => {
     const target = event.target.closest('[data-act]');
     if (!target || target.disabled || target.getAttribute('aria-disabled') === 'true') return;
+    if (screen === 'grand' && dialog.contains(target) && target.dataset.act !== 'close') return;
     event.preventDefault();
     handlers[target.dataset.act]?.(target.dataset.value);
   });
   document.addEventListener('input', event => {
+    if (screen === 'grand') return;
     if (event.target.id === 'name') {
       p.name = event.target.value.trim().slice(0, 20);
       save();
     }
   });
   document.addEventListener('change', event => {
+    if (screen === 'grand') return;
     const el = event.target, key = el.dataset.choice;
     if (!key) return;
     const value = el.type === 'checkbox' ? el.checked : el.value;
@@ -443,6 +458,7 @@
   dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
   dialog.addEventListener('submit', event => {
     event.preventDefault();
+    if (screen === 'grand') return;
     connect('join', $('code').value.trim().toUpperCase());
   });
   dialog.addEventListener('click', event => {
@@ -480,5 +496,6 @@
   if (previous) connect('resume', previous);
   else if (code && /^[A-Z2-9]{6}$/.test(code)) lobby(code);
   if (code) history.replaceState(null, '', location.pathname);
+  if (!previous && !code && location.hash.startsWith('#grand-puzzle=')) showGrand('workshop');
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 })();

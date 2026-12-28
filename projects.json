@@ -114,7 +114,7 @@
     "title": "NeoTac",
     "category": "Игры",
     "slug": "neo-tac",
-    "description": "Крестики-нолики с ботом и локальными режимами; онлайн требует сервер.",
+    "description": "Grand Arena: кампания, турниры, мастерская, повторы и арена ботов. Онлайн требует сервер.",
     "kind": "local",
     "logo": "apps/neo-tac/icon.svg",
     "branch": "master"

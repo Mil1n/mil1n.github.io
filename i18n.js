@@ -489,7 +489,7 @@ const UI_EN={
   "Заметки, Markdown и аккаунты. Нужен backend.": "Notes, Markdown and accounts. Backend required.",
   "Интернет-радио, подбор станций и карта мира.": "Internet radio, station discovery and world map.",
   "Змейка с режимами и локальным прогрессом.": "Snake with game modes and local progress.",
-  "Крестики-нолики с ботом и локальными режимами; онлайн требует сервер.": "Tic-tac-toe with a bot and local modes; online requires a server.",
+  "Grand Arena: кампания, турниры, мастерская, повторы и арена ботов. Онлайн требует сервер.": "Grand Arena: campaign, tournaments, puzzle workshop, replays and bot arena. Online requires a server.",
   "Угадай число, подсказки, уровни и награды.": "Guess the number with hints, levels and rewards.",
   "Number Quest: кампания, сейфы, турниры, вызовы и классические режимы.": "Number Quest: campaign, code puzzles, tournaments, challenges and classic modes.",
   "Русские шашки, разбор партии и локальная игра.": "Russian checkers, game analysis and local play.",
