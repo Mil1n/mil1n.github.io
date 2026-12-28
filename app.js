@@ -42,9 +42,11 @@ function render(){
 }
 function applyRemote(rows){
  const byName=new Map(snapshot.map(x=>[x.repo.toLowerCase(),x]));
+ const byAlias=new Map(snapshot.flatMap(x=>(Array.isArray(x.repoAliases)?x.repoAliases:[]).filter(safeRepo).map(a=>[a.toLowerCase(),x])));
  const seen=new Set(),extra=[];
  for(const raw of rows){let name=raw.name;if(raw.private||!safeRepo(name)||raw.owner?.login?.toLowerCase()!==owner.toLowerCase()||seen.has(name.toLowerCase()))continue;seen.add(name.toLowerCase());updated.set(name,raw.pushed_at||raw.updated_at||'');
-  if(!byName.has(name.toLowerCase()))extra.push({repo:name,title:name,category:'Новые',slug:null,description:(typeof raw.description==='string'?raw.description:'Новый публичный репозиторий.').slice(0,200),kind:'source',logo:null})
+  const alias=byAlias.get(name.toLowerCase());const aliasMatch=alias&&String(alias.repositoryId)===String(raw.id);if(aliasMatch){seen.add(alias.repo.toLowerCase());updated.set(alias.repo,raw.pushed_at||raw.updated_at||'');}
+  if(!byName.has(name.toLowerCase())&&!aliasMatch)extra.push({repo:name,title:name,category:'Новые',slug:null,description:(typeof raw.description==='string'?raw.description:'Новый публичный репозиторий.').slice(0,200),kind:'source',logo:null})
  }
  if(rows.length){projects=snapshot.filter(x=>seen.has(x.repo.toLowerCase())||(x.distribution==='browser-only'&&x.slug)).concat(extra);newRepos=extra}
  render()

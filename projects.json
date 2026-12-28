@@ -297,7 +297,11 @@
     "description": "Панель GitHub, отдельные Kanban-доски, релизы, CI и roadmap.",
     "kind": "local",
     "logo": "apps/project-board/favicon.svg",
-    "branch": "master"
+    "branch": "master",
+    "repositoryId": 1233403685,
+    "repoAliases": [
+      "Dev-Center"
+    ]
   },
   {
     "repo": "captcha",
