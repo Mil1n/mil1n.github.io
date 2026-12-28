@@ -10,7 +10,7 @@ import argparse, datetime, json, os, re, shutil, subprocess, tempfile, urllib.re
 
 ROOT=Path(__file__).resolve().parents[1]
 APP_DIRS={
- 'Radio-Online':('radio',['assets','js']),
+ 'Radio-Online':('radio',['assets','js','css']),
  'Tic-Tac-Toe-Game':('neo-tac',['assets','src']),
  'Password-Generator':('password',['fonts','vendor']),
  'Snake-Game':('snake',[]),

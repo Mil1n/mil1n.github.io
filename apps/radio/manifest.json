@@ -1,7 +1,7 @@
 {
   "name": "Radio Online",
   "short_name": "Radio",
-  "description": "Слушайте радио со всего мира, собирайте подборки и путешествуйте между странами.",
+  "description": "Радио со всего мира, карта, библиотека и MIL1N Radio Studio.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#101014",

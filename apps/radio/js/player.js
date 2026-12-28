@@ -102,6 +102,7 @@ class RadioPlayer {
     this.stopTrack?.();
     this.stopTrack = null;
     const old = this.audio;
+    if (old) RadioStudio.release(old);
     this.audio = null;
     if (!old) return;
     const stop = () => {
@@ -144,6 +145,7 @@ class RadioPlayer {
 
     const audio = new Audio();
     this.audio = audio;
+    RadioStudio.attempt(audio);
     const useDSP = !plain && RadioDSP.wants(station);
     if (useDSP) audio.crossOrigin = "anonymous";
     audio.muted = this.muted;

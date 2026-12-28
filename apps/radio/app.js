@@ -31,7 +31,7 @@ let stations = starterStations, visible = [], limit = 36;
 let queryTimer, pending, mapScale = 1;
 let installPrompt;
 const player = new RadioPlayer({
-  onChange: updatePlayer, onPlaying: rememberPlay, onNext: nextStation,
+  onChange: () => { updatePlayer(); RadioStudio.observe(); }, onPlaying: rememberPlay, onNext: nextStation,
   onPrevious: previousStation, onMessage: notify,
 });
 player.current = library.history[0] || starterStations[0];
@@ -353,6 +353,7 @@ function mobileMenu() {
     .map(([symbol, key]) => menuButton(symbol, titles[key], () => navigate(key)));
   openModal("Ещё", [
     ...links,
+    menuButton("radio", "Radio Studio", () => RadioStudio.open()),
     menuButton("history", "Радиоотчёт", () => RadioExperience.wrapped(player)),
     menuButton("download", "Копия библиотеки", fullLibraryBackup),
     menuButton("radar", player.mode === "scan" ? "Остановить сканер" : "Сканер эфира", () => startMode("scan")),
@@ -520,6 +521,12 @@ window.addEventListener("keydown", event => {
 window.addEventListener("hashchange", readSharedStation);
 document.documentElement.dataset.theme = read("theme", "night");
 $("advancedModeToggle").setAttribute("aria-expanded", !!read("advanced-mode", false));
+RadioStudio.init({
+  player, library,
+  stations: () => uniqueStations([player.current,...library.favorites,...library.history,...library.custom,
+    ...library.playlists.flatMap(list => list.items),...library.queue,...visible,...stations,...starterStations]),
+  tune, toggle:togglePlayback, next:() => nextStation(), previous:previousStation, notify
+});
 navigate("home");
 updatePlayer();
 readSharedStation();

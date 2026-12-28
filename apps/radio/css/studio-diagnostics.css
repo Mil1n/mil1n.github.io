@@ -1,0 +1,13 @@
+.rsdiag{display:grid;gap:14px;min-width:0}
+.rsdiag-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.rsdiag-label{background:var(--active);color:var(--accent);border-radius:30px;padding:5px 12px;font-size:12px}
+.rsdiag-note{color:var(--sub);font-size:13px;overflow-wrap:anywhere}
+.rsdiag h3{margin:0;font-size:15px}
+.rsdiag-grid{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:10px}
+.rsdiag-card{display:grid;gap:6px;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;overflow-wrap:anywhere}
+.rsdiag-card p{color:var(--sub)}
+.rsdiag-card dt{color:var(--sub);font-size:12px}
+.rsdiag-card dd{margin:0;font-size:18px;font-weight:800;letter-spacing:-.02em}
+.rsdiag-card summary{cursor:pointer;color:var(--accent);font-weight:750}
+.rsdiag-list{margin:8px 0 0;padding-left:22px;display:grid;gap:8px;font-size:13px;color:var(--sub)}
+@media(max-width:420px){.rsdiag-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rsdiag-card{padding:9px}.rsdiag-card dd{font-size:16px}}

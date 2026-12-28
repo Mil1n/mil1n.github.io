@@ -487,7 +487,7 @@ const UI_EN={
   "Task Studio: Kanban, неделя, проекты, шаблоны и обзор. Синхронизация через свой сервер.": "Task Studio: Kanban, week planner, projects, templates and review. Sync via your own server.",
   "Трекер привычек, целей и ежедневных отметок; данные локально.": "Habit and goal tracker with daily check-ins; local data.",
   "Заметки, Markdown и аккаунты. Нужен backend.": "Notes, Markdown and accounts. Backend required.",
-  "Интернет-радио, подбор станций и карта мира.": "Internet radio, station discovery and world map.",
+  "Radio Studio: ретро-приёмник, радиоэкспедиции, расписание, дневник, диагностика и автомобильный режим.": "Radio Studio: retro receiver, expeditions, schedule, track diary, diagnostics and car mode.",
   "Змейка с режимами и локальным прогрессом.": "Snake with game modes and local progress.",
   "Grand Arena: кампания, турниры, мастерская, повторы и арена ботов. Онлайн требует сервер.": "Grand Arena: campaign, tournaments, puzzle workshop, replays and bot arena. Online requires a server.",
   "Угадай число, подсказки, уровни и награды.": "Guess the number with hints, levels and rewards.",

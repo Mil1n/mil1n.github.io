@@ -1,0 +1,38 @@
+.expedition{display:grid;gap:14px;min-width:0;color:var(--text);width:100%;overflow-wrap:anywhere}
+.expedition-intro,.expedition-tile,.expedition-map-card,.expedition-choice{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;min-width:0;display:grid;gap:10px}
+.expedition-intro{background:linear-gradient(125deg,var(--active),var(--panel));padding:20px}
+.expedition-intro small{color:var(--accent);font-weight:800;letter-spacing:.1em}
+.expedition-intro h2{font-size:clamp(1.35rem,3vw,2rem);line-height:1.2}
+.expedition-intro p,.expedition-muted{color:var(--muted);font-size:.86rem}
+.expedition-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.expedition-kpis small{font-size:.67rem;font-weight:800;letter-spacing:.04em}
+.expedition-kpis strong{font-size:clamp(1.12rem,2vw,1.8rem);color:var(--accent)}
+.expedition-map{width:100%;display:block;border-radius:12px;background:var(--rail);min-width:0;stroke:var(--bg);stroke-width:1.7}
+.expedition-map path{fill:color-mix(in srgb,var(--text) 13%,var(--panel));cursor:pointer}
+.expedition-map path.available{fill:color-mix(in srgb,var(--accent) 45%,var(--panel))}
+.expedition-map path.visited{fill:var(--accent)}
+.expedition-map path.selected,.expedition-map path:hover{stroke:var(--text);stroke-width:5;paint-order:stroke fill}
+.expedition-legend{display:flex;flex-wrap:wrap;gap:10px;color:var(--sub);font-size:.75rem}
+.expedition-legend span{display:inline-flex;align-items:center;gap:5px}
+.expedition-dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:color-mix(in srgb,var(--text) 13%,var(--panel))}
+.expedition-dot.available{background:color-mix(in srgb,var(--accent) 45%,var(--panel))}
+.expedition-dot.visited{background:var(--accent)}
+.expedition-picker{display:grid;gap:5px;color:var(--sub);font-size:.82rem}
+.expedition-picker select{width:100%;max-width:100%;min-height:44px}
+.expedition-stations,.expedition-achievements,.expedition-passport{display:grid;gap:8px}
+.expedition-stations{max-height:420px;overflow:auto;overscroll-behavior:contain}
+.expedition-station{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.expedition-station div{display:grid;min-width:0;gap:4px}
+.expedition-station small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.expedition-play{padding:9px 13px;border-radius:10px;min-height:42px;background:var(--accent);color:var(--ink);font-weight:800}
+.expedition-play:disabled{background:var(--active);color:var(--muted);cursor:default}
+.expedition-achievements,.expedition-passport{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+.expedition-badge,.expedition-stamp{display:grid;gap:6px;min-width:0;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.expedition-badge.unlocked{border-color:var(--accent)}
+.expedition-badge-value{font-size:.75rem;color:var(--sub)}
+.expedition-badge.unlocked .expedition-badge-value{color:var(--accent)}
+.expedition-badge progress{width:100%;height:7px;accent-color:var(--accent)}
+.expedition-stamp{justify-content:start;min-height:66px;background:var(--active);border:1px dashed var(--accent)}
+.expedition-stamp strong{color:var(--accent);font-size:.91rem}
+.expedition-stamp:hover{border-style:solid}
+@media(max-width:480px){.expedition-kpis{grid-template-columns:1fr 1fr}.expedition-kpis>div:last-child{grid-column:1/-1}.expedition-tile,.expedition-map-card,.expedition-choice,.expedition-intro{padding:12px}.expedition-play{padding:8px;min-width:65px}}

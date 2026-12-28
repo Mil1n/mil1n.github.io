@@ -91,10 +91,10 @@
   },
   {
     "repo": "Radio-Online",
-    "title": "Radio Online",
+    "title": "Radio Online · Radio Studio",
     "category": "Медиа",
     "slug": "radio",
-    "description": "Интернет-радио, подбор станций и карта мира.",
+    "description": "Radio Studio: ретро-приёмник, радиоэкспедиции, расписание, дневник, диагностика и автомобильный режим.",
     "kind": "web",
     "logo": "apps/radio/icon.svg",
     "branch": "master"

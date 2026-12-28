@@ -1,8 +1,11 @@
-const CACHE_NAME = "radio-online-v5";
+const CACHE_PREFIX = "radio-online-" + encodeURIComponent(new URL(self.registration.scope).pathname) + "-";
+const CACHE_NAME = CACHE_PREFIX + "v6";
 const APP_SHELL = [
   "./", "./index.html", "./styles.css", "./app.js", "./manifest.json", "./icon.svg",
   "./js/stations.js", "./js/catalog.js", "./js/metadata.js", "./js/player.js",
   "./js/ui.js", "./js/library.js", "./js/dial.js", "./js/experience.js", "./js/backup.js", "./assets/icons.js", "./assets/world.js",
+  "./js/studio.js", "./js/studio-receiver.js", "./js/studio-expeditions.js", "./js/studio-schedule.js", "./js/studio-diary.js", "./js/studio-diagnostics.js", "./js/studio-car.js",
+  "./css/studio.css", "./css/studio-receiver.css", "./css/studio-expeditions.css", "./css/studio-schedule.css", "./css/studio-diary.css", "./css/studio-diagnostics.css", "./css/studio-car.css",
   "./assets/sunset.webp", "./assets/latin.woff2", "./assets/cyrillic.woff2",
   "./assets/icon-192.png", "./assets/icon-512.png",
 ];
@@ -13,7 +16,7 @@ self.addEventListener("install", event => {
 
 self.addEventListener("activate", event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys
-    .filter(key => /^radio-online-v\d+$/.test(key) && key !== CACHE_NAME)
+    .filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
     .map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });
 

@@ -10,6 +10,13 @@
   <link rel="apple-touch-icon" href="assets/icon-192.png">
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="css/studio.css">
+  <link rel="stylesheet" href="css/studio-receiver.css">
+  <link rel="stylesheet" href="css/studio-expeditions.css">
+  <link rel="stylesheet" href="css/studio-schedule.css">
+  <link rel="stylesheet" href="css/studio-diary.css">
+  <link rel="stylesheet" href="css/studio-diagnostics.css">
+  <link rel="stylesheet" href="css/studio-car.css">
   <script defer src="assets/icons.js"></script>
   <script defer src="js/stations.js"></script>
   <script defer src="js/catalog.js"></script>
@@ -20,6 +27,13 @@
   <script defer src="js/dial.js"></script>
   <script defer src="js/experience.js"></script>
   <script defer src="js/backup.js"></script>
+  <script defer src="js/studio.js"></script>
+  <script defer src="js/studio-receiver.js"></script>
+  <script defer src="js/studio-expeditions.js"></script>
+  <script defer src="js/studio-schedule.js"></script>
+  <script defer src="js/studio-diary.js"></script>
+  <script defer src="js/studio-diagnostics.js"></script>
+  <script defer src="js/studio-car.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -47,6 +61,7 @@
       <button data-view="home"><i data-icon="house"></i>Главная</button>
       <button data-view="radio"><i data-icon="sparkles"></i>Моё радио</button>
       <button data-view="map"><i data-icon="earth"></i>Карта мира</button>
+      <button id="studioBtn"><i data-icon="radio"></i>Radio Studio</button>
       <button id="wrappedBtn"><i data-icon="history"></i>Радиоотчёт</button>
       <button id="scanBtn"><i data-icon="radar"></i>Сканер эфира</button>
     </nav>
@@ -72,6 +87,7 @@
       <h1 id="heroTitle">Вокруг света</h1>
       <p id="heroText">Новая страна и станция каждые 3 минуты</p>
       <button class="primary" id="travelBtn"><i data-icon="play"></i>Начать путешествие</button>
+      <button class="subtle" id="studioHero"><i data-icon="radio"></i>Radio Studio</button>
     </section>
     <section id="mapPanel" hidden>
       <div class="section-head">

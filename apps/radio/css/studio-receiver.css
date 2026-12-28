@@ -1,0 +1,46 @@
+/* Radio Studio retro receiver: ornamental scale, no fake frequency/signal data. */
+.rs-receiver{display:grid;gap:14px;min-width:0}
+.rs-receiver h2,.rs-receiver h3,.rs-receiver p{margin:0}
+.rs-receiver-header{display:grid;gap:6px;min-width:0}
+.rs-receiver-kicker{font-size:.72rem;letter-spacing:.14em;color:var(--accent);font-weight:750}
+.rs-receiver-note{color:var(--sub);font-size:.88rem;line-height:1.55;overflow-wrap:anywhere}
+.rs-receiver-body{display:grid;grid-template-columns:minmax(0,2fr) minmax(100px,1fr);gap:14px;min-width:0;padding:16px;border:2px solid #b58757;border-radius:22px;background:linear-gradient(125deg,#5b3727,#30241e 54%,#63412c);box-shadow:inset 0 0 0 5px #1c1513,0 8px 20px #0003;color:#f6e8d0}
+.rs-receiver-brand{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 8px;color:#ffdf9a;font-size:.72rem;letter-spacing:.17em;font-weight:800}
+.rs-receiver-display{grid-column:1/-1;display:grid;gap:4px;padding:14px;min-width:0;border:1px solid #e1b46c;border-radius:13px;background:linear-gradient(150deg,#111e20,#0b1318);box-shadow:inset 0 0 18px #0009;color:#b9ffdd}
+.rs-receiver-display small{font-size:.75rem;color:#c0cdbb}
+.rs-receiver-current,.rs-receiver-preview{font-weight:750;overflow-wrap:anywhere}
+.rs-receiver-current{font-size:clamp(1.05rem,3vw,1.35rem)}
+.rs-receiver-preview{color:#ffdc91}
+.rs-receiver-state{display:flex;align-items:center;gap:7px;min-width:0;color:#e3ddbd;font-size:.85rem}
+.rs-receiver-state::before{content:'';flex:none;width:9px;height:9px;border-radius:50%;background:#c2b9a2}
+.rs-receiver-state[data-state=playing]::before{background:#a2ffb3;box-shadow:0 0 8px #a2ffb3}
+.rs-receiver-state:is([data-state=connecting],[data-state=reconnecting])::before{background:#ffcf77}
+.rs-receiver-state:is([data-state=offline],[data-state=error],[data-state=failed])::before{background:#ff8c80}
+.rs-receiver-counter{font-variant-numeric:tabular-nums;font-weight:750;letter-spacing:.09em;color:#d9ceaa}
+.rs-receiver-controls,.rs-receiver-tuning{display:grid;gap:10px;min-width:0}
+.rs-receiver-scale{position:relative;min-width:0;height:62px;padding:10px 8px;border:1px solid #e3b46b;border-radius:9px;background:linear-gradient(#34423b,#1b2b26);overflow:hidden}
+.rs-receiver-ticks{display:flex;justify-content:space-between;align-items:start;height:20px;gap:1px}
+.rs-receiver-ticks i{display:block;width:1px;height:10px;background:#ffdd97;opacity:.85}
+.rs-receiver-ticks i:nth-child(4n+1){height:19px;width:2px}
+.rs-receiver-needle{position:absolute;width:3px;height:32px;top:7px;display:block;background:#ff745c;box-shadow:0 0 5px #ff745c;z-index:1;transform:translateX(-1px)}
+.rs-receiver-scale-labels{display:flex;justify-content:space-between;color:#ffdf9a;font-size:.77rem;font-variant-numeric:tabular-nums}
+.rs-receiver-range{width:100%;min-width:0;min-height:44px;accent-color:#f6bd70;cursor:pointer}
+.rs-receiver-grille{min-height:130px;border:1px solid #9a7145;border-radius:12px;background:radial-gradient(circle,#241b12 0 27%,transparent 29%) 0 0/9px 9px,linear-gradient(130deg,#a78055,#785232);box-shadow:inset 0 0 0 4px #2c2118}
+.rs-receiver-transport,.rs-receiver-preset-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rs-receiver-button{min-width:0;min-height:42px;padding:8px 11px;border:1px solid var(--line,#ffffff26);border-radius:8px;background:var(--panel,#25252c);color:var(--text);font:inherit;font-size:.86rem;cursor:pointer;overflow-wrap:anywhere}
+.rs-receiver-body .rs-receiver-button{border-color:#b58757;background:#241d19;color:#f6e8d0}
+.rs-receiver-button:disabled{opacity:.5;cursor:not-allowed}
+.rs-receiver-tune,.rs-receiver-play{font-weight:750}
+.rs-receiver-body .rs-receiver-tune,.rs-receiver-body .rs-receiver-play{background:#f2c37c;color:#241b13}
+.rs-receiver-presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;min-width:0}
+.rs-receiver-preset{display:grid;gap:7px;min-width:0;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.rs-receiver-preset[data-active=true]{border-color:var(--accent)}
+.rs-receiver-slot{color:var(--accent);font-weight:750;letter-spacing:.09em}
+.rs-receiver-recall{text-align:left;font-weight:650;min-height:48px}
+.rs-receiver-preset-actions .rs-receiver-button{flex:1 1 70px;padding:7px 8px;font-size:.78rem}
+.rs-receiver :is(button,input):focus-visible{outline:2px solid var(--accent,#ffbd69);outline-offset:3px}
+@media(max-width:600px){.rs-receiver-body{grid-template-columns:1fr;padding:12px;gap:10px}.rs-receiver-grille{min-height:55px}.rs-receiver-transport .rs-receiver-button{flex:1 1 100%}}
+@media(prefers-reduced-motion:reduce){.rs-receiver-needle{transition:none}}
+
+.rs-receiver-volume{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;color:#ffdf9a;font-size:.82rem;min-width:0}.rs-receiver-volume-value{font-variant-numeric:tabular-nums;white-space:nowrap}.rs-receiver-volume-range{min-height:44px}
+@media(max-width:360px){.rs-receiver-volume{grid-template-columns:auto 1fr}.rs-receiver-volume-value{grid-column:1/-1}}
