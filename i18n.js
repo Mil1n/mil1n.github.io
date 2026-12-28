@@ -3,6 +3,7 @@
 const LANG_KEY='mil1n-os:language';
 const uiLanguage=(()=>{try{return localStorage.getItem(LANG_KEY)==='en'?'en':'ru'}catch{return 'ru'}})();
 const UI_EN={
+ "Классическая змейка, кампания с боссами, Roguelike, головоломки, мастерская и повторы.":"Classic Snake, boss campaign, roguelike, puzzles, workshop and replays.",
  "Калькулятор, математическая лаборатория, графики, программист, электроника, статистика и тетради.":"Calculator, math lab, graphs, programmer mode, electronics, statistics and workbooks.",
  "Экосистема MIL1N":"MIL1N ecosystem",
  "Рабочий стол, который работает вместе с тобой.":"A desktop that works with you.",

@@ -314,3 +314,12 @@ details {
 }
 
 #mapCode { box-sizing:border-box; width:100%; min-height:4rem; resize:vertical; background:transparent; color:inherit; border:1px solid currentColor; border-radius:8px; padding:.5rem; }
+
+.adventure-banner {display:flex;align-items:center;gap:10px;padding:13px;border-radius:14px;border:1px solid #53ffcf66;background:linear-gradient(120deg,#1b2840,#25183c);text-decoration:none;color:#f5f6ff;margin:0 0 15px;min-width:0}
+.adventure-banner:hover,.adventure-banner:focus-visible {border-color:var(--a);outline:2px solid var(--a);outline-offset:2px}
+.adventure-icon {display:grid;place-items:center;flex:none;width:43px;height:43px;border-radius:12px;background:#53ffcf16;color:var(--a);font-size:23px}
+.adventure-banner>span:nth-child(2) {display:grid;min-width:0;gap:2px}
+.adventure-banner strong {font-size:17px;color:var(--a)}
+.adventure-banner small {font-size:9px;letter-spacing:.08em}
+.adventure-banner span span {font-size:11px;color:#aab5d3}
+.adventure-banner b {margin-left:auto;color:var(--a)}

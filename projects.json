@@ -101,10 +101,10 @@
   },
   {
     "repo": "Snake-Game",
-    "title": "Neon Snake",
+    "title": "Neon Snake · Adventure",
     "category": "Игры",
     "slug": "snake",
-    "description": "Змейка с режимами и локальным прогрессом.",
+    "description": "Классическая змейка, кампания с боссами, Roguelike, головоломки, мастерская и повторы.",
     "kind": "local",
     "logo": "apps/snake/192.png",
     "branch": "master"

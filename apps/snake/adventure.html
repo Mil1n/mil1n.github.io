@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neon Snake · Adventure</title><meta name="theme-color" content="#090c18">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="192.png"><link rel="stylesheet" href="adventure.css">
+<script type="module" src="adventure.mjs"></script>
+</head><body>
+<header class="topbar"><a class="brand" href="./" id="classic-link"><img src="192.png" alt=""><span>NEON <em>SNAKE</em><small>ADVENTURE / MIL1N</small></span></a><span class="release">3.0</span><a class="back" href="./" id="classic-back">← Классическая игра</a></header>
+<main class="shell">
+<section class="hero"><div><p class="eyebrow"><span class="live-dot"></span> NEON WORLD / LOCAL ARCADE</p><h1>Путь через<br><em>неоновые миры.</em></h1><p>Биомы, боссы и способности. Каждый забег — новый выбор. Или собери собственное испытание.</p></div><div class="hero-mark" aria-hidden="true"><div class="orbit o1"></div><div class="orbit o2"></div><div class="orbit o3"></div><div class="hero-glyph">N<span>◆</span></div><span class="hero-tag">ENTER THE ARENA</span></div></section>
+<nav role="tablist" aria-label="Разделы Adventure" class="tabs">
+<button type="button" class="active" data-neon-tab="runs" role="tab" aria-selected="true" aria-controls="runs"><span>◆</span>Приключения</button>
+<button type="button" data-neon-tab="puzzle" role="tab" aria-selected="false" aria-controls="puzzle"><span>▦</span>Головоломки и мастерская</button>
+<button type="button" data-neon-tab="replays" role="tab" aria-selected="false" aria-controls="replays"><span>▷</span>Повторы и призраки</button>
+</nav>
+<section id="runs" role="tabpanel">
+<div class="arena-layout"><div class="arena-main">
+<div class="metrics"><article><small>СЧЁТ</small><strong id="run-score">0</strong></article><article><small>ЭТАП</small><strong id="run-stage">01</strong></article><article><small>ЦЕЛЬ</small><strong id="run-goal">—</strong></article><article><small>РЕКОРД SEED</small><strong id="run-best">—</strong></article></div>
+<div class="arena-card">
+<div class="arena-top"><div><p class="eyebrow">LIVE ARENA</p><h2 id="biome-name">Неоновый мир</h2></div><div class="phase-pill" id="phase-pill">ГОТОВ</div></div>
+<div class="board"><canvas id="adventure-board" width="600" height="600" aria-label="Арена Adventure" tabindex="0"></canvas>
+<div class="run-overlay" id="run-overlay"><div class="overlay-panel"><span class="eyebrow" id="overlay-kicker">НАЧНИ ЗАБЕГ</span><h2 id="overlay-title">Выбери свой путь</h2><p id="overlay-info">Кампания, roguelike или ежедневное испытание.</p><div id="overlay-actions"></div></div></div></div>
+<div id="boss-panel" class="boss-panel" hidden><div class="boss-top"><b id="boss-name">Босс</b><span id="boss-health"></span></div><progress id="boss-bar" max="1" value="0"></progress><p id="boss-hint">Уклоняйся от опасных клеток.</p></div>
+<div class="directions" aria-label="Управление"><button type="button" data-turn="2" aria-label="Влево">←</button><button type="button" data-turn="3" aria-label="Вверх">↑</button><button type="button" data-turn="1" aria-label="Вниз">↓</button><button type="button" data-turn="0" aria-label="Вправо">→</button></div>
+<div class="game-controls"><button type="button" id="pause-run" disabled>Ⅱ Пауза</button><button type="button" id="end-run" disabled>Завершить</button><span>WASD / стрелки · свайп · P</span></div>
+</div></div>
+<aside class="run-sidebar">
+<div class="side-card"><p class="eyebrow">CHOOSE MODE</p><h2>Выбор путешествия</h2><div class="mode-list">
+<button type="button" data-mode="campaign" class="mode-card chosen"><span class="mode-icon">✦</span><span><b>Кампания</b><small>Биомы и встречи с боссами.</small></span></button>
+<button type="button" data-mode="roguelike" class="mode-card"><span class="mode-icon">⬡</span><span><b>Roguelike</b><small>Случайный seed и свой билд.</small></span></button>
+<button type="button" data-mode="daily" class="mode-card"><span class="mode-icon">◷</span><span><b>Испытание дня</b><small id="daily-label">Одинаковый seed для игроков (UTC).</small></span></button></div>
+<label class="seed-label">Код забега (seed)<div class="seed-row"><input id="seed-input" type="number" inputmode="numeric" min="0" max="4294967295" step="1" aria-label="Код забега"><button id="random-seed" type="button" title="Случайный код" aria-label="Случайный код">↻</button></div></label>
+<label class="toggle"><input id="ghost-toggle" type="checkbox" checked>Призрак лучшего забега с этим seed</label><p class="hint" id="ghost-status">Призрак появляется после сохранённого повтора.</p>
+<button type="button" class="primary" id="start-run">Начать забег →</button><p class="hint" id="run-message" role="status"></p></div>
+<div class="side-card"><p class="eyebrow">RUN BUILD</p><h2>Способности</h2><div id="upgrades-list" class="upgrade-list"><p class="hint">После завершения этапа выбери улучшение.</p></div></div>
+<div class="side-card legend"><p class="eyebrow">ARENA GUIDE</p><h2>Что на поле?</h2><div><i style="--swatch:#53ffcf"></i>Змейка</div><div><i style="--swatch:#ff8fab"></i>Импульс / еда</div><div><i style="--swatch:#7887ab"></i>Стена</div><div><i style="--swatch:#ffb95f"></i>Босс</div><div><i style="--swatch:#ff536c"></i>Опасная клетка</div><div><i style="--swatch:transparent;border:2px solid #ffb95f"></i>Предупреждение босса</div><div><i style="--swatch:#70b9ff"></i>Призрак рекорда</div><p class="hint">Прогресс Adventure хранится отдельно от оригинальной игры. Результаты не отправляются в сеть.</p></div></aside></div>
+</section>
+<section id="puzzle" role="tabpanel" hidden><div class="section-intro"><p class="eyebrow">PUZZLE LAB</p><h2>Головоломки и мастерская уровней</h2><p>Продумай каждый ход, используй ворота и порталы. Создавай карты и делись только кодом испытания.</p></div><div id="puzzle-mount"></div></section>
+<section id="replays" role="tabpanel" hidden><div class="section-intro"><p class="eyebrow">GHOST / REPLAY</p><h2>Гонки с собой</h2><p>Посмотри предыдущий забег, выбери его seed и попробуй превзойти собственный результат.</p></div><div id="replay-mount"></div></section>
+<p class="footer">MIL1N · Neon Snake Adventure · локальная игра / без обязательного аккаунта</p>
+</main></body></html>

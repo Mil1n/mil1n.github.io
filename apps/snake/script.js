@@ -306,6 +306,9 @@ function end(reason, credit = true) {
   lock();
 }
 $("startBtn").onclick = start;
+$("adventure-link").addEventListener("click", event => {
+  if ((running || editing || busy) && !confirm("Перейти в Adventure? Незавершённая игра или редактирование будет остановлено.")) event.preventDefault();
+});
 $("pauseBtn").onclick = pause;
 $("exit").onclick = () => end("Выход", !room);
 document.onvisibilitychange = () => {
