@@ -1,3 +1,3 @@
-Source: https://github.com/Mil1n/Echo-Arena-Survival/tree/3c862c42fafc77e1ca0299322bec63e9d106683b
-Snapshot: 3c862c42fafc77e1ca0299322bec63e9d106683b
+Source: https://github.com/Mil1n/Echo-Arena-Survival/tree/40581cd38c18f057d45d873f9f2b2db59c28d14c
+Snapshot: 40581cd38c18f057d45d873f9f2b2db59c28d14c
 Public browser build; original licenses retained.
