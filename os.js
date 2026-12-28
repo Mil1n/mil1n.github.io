@@ -31,7 +31,7 @@ window.addEventListener('appinstalled',()=>{installPrompt=null;setInstallLabel()
 matchMedia('(display-mode: standalone)').addEventListener?.('change',setInstallLabel);
 os$('install-btn').addEventListener('click',async()=>{if(installPrompt){const p=installPrompt;installPrompt=null;try{await p.prompt();await p.userChoice}catch{os$('install-dialog').showModal()}setInstallLabel()}else os$('install-dialog').showModal()});
 os$('close-install').addEventListener('click',()=>os$('install-dialog').close());
-let appVersions=[],remoteHeads={},versionChecking=false,onlyUpdates=false,lastCheck=0,versionStarted=false,portalVersion='—';
+let appVersions=[],manualVersions=[],remoteHeads={},versionChecking=false,onlyUpdates=false,lastCheck=0,versionStarted=false,portalVersion='—';
 const short=s=>String(s||'').slice(0,8);
 const validSha=s=>/^[0-9a-f]{40}$/i.test(s||'');
 const checkCacheKey='mil1n-os:version-check-v1';
@@ -39,7 +39,7 @@ function fmtDate(x){if(!x)return '—';try{return new Intl.DateTimeFormat(locale
 function statusFor(p){const v=remoteHeads[p.repo];return v?.error?'unknown':validSha(v?.sha)?v.sha===p.publishedSha?'current':'new':'unchecked'}
 let showAllPublished=false;
 function paintPublished(){
- const builds=MilinBuilds.list(appVersions),known=MilinBuilds.seen(),unread=builds.filter(p=>MilinBuilds.isUnread(p,known)).length;
+ const builds=MilinBuilds.list([...appVersions,...manualVersions]),known=MilinBuilds.seen(),unread=builds.filter(p=>MilinBuilds.isUnread(p,known)).length;
  const summary=os$('published-summary'),list=os$('published-list');
  summary.replaceChildren(node('span','version-chip good',builds.length+' '+T('опубликовано')),node('span','version-chip '+(unread?'warn':'neutral'),unread+' '+T('не просмотрено')));
  os$('published-seen').disabled=!unread;
@@ -54,20 +54,20 @@ function paintPublished(){
   const launch=anchor('Открыть ↗','/apps/'+encodeURIComponent(p.slug)+'/','primary',true);launch.addEventListener('click',()=>{MilinBuilds.mark([p]);saveRecent(p.repo)});
   const source=anchor('Коммит ↗',repoUrl(p.repo)+'/commit/'+p.publishedSha,'secondary',true);
   const mark=node('button','textbtn','✓');mark.type='button';mark.setAttribute('aria-label',T('Отметить просмотренным'));mark.title=T('Отметить просмотренным');mark.disabled=!MilinBuilds.isUnread(p,known);mark.addEventListener('click',()=>MilinBuilds.mark([p]));
-  actions.append(launch,source,mark);card.append(top,version,actions);return card;
+  actions.append(launch);if(p.distribution!=='browser-only')actions.append(source);actions.append(mark);card.append(top,version,actions);return card;
  }));
  if(!builds.length)list.append(node('p','empty','Нет сведений об опубликованных сборках.'));
 }
 os$('published-all').addEventListener('click',()=>{showAllPublished=!showAllPublished;paintPublished()});
-os$('published-seen').addEventListener('click',()=>MilinBuilds.mark(appVersions));
+os$('published-seen').addEventListener('click',()=>MilinBuilds.mark([...appVersions,...manualVersions]));
 window.addEventListener('milin-builds-seen',paintPublished);
 window.addEventListener('storage',e=>{if(e.key===MilinBuilds.key)paintPublished()});
 function paintVersions(){let newer=0,current=0,unknown=0;for(const p of appVersions){const s=statusFor(p);if(s==='new')newer++;else if(s==='current')current++;else unknown++}
  os$('version-summary').replaceChildren(node('span','version-chip good',current+' актуально'),node('span','version-chip '+(newer?'warn':'neutral'),newer+' к обновлению'),node('span','version-chip neutral',unknown+' не проверено'),node('span','version-chip portal','MIL1N OS '+portalVersion));
  os$('update-dot').hidden=!newer;
  os$('version-checked').textContent=T(versionChecking?'Проверяем GitHub…':lastCheck?'Проверено '+fmtDate(lastCheck):'Версии зафиксированы при публикации');
- const sorted=[...appVersions].sort((a,b)=>Number(statusFor(b)==='new')-Number(statusFor(a)==='new')||a.title.localeCompare(b.title,locale)).filter(p=>!onlyUpdates||statusFor(p)==='new');
- os$('version-list').replaceChildren(...sorted.map(p=>{const v=remoteHeads[p.repo],s=statusFor(p);const row=node('article','version-row');const name=node('div','version-name');name.append(node('b','',p.title),node('small','muted',p.repo));
+ const sorted=[...appVersions,...manualVersions].sort((a,b)=>Number(statusFor(b)==='new')-Number(statusFor(a)==='new')||a.title.localeCompare(b.title,locale)).filter(p=>!onlyUpdates||statusFor(p)==='new');
+ os$('version-list').replaceChildren(...sorted.map(p=>{const v=remoteHeads[p.repo],s=statusFor(p);const row=node('article','version-row');const name=node('div','version-name');name.append(node('b','',p.title),node('small','muted',p.repo));if(p.distribution==='browser-only'){const shas=node('div','version-shas');shas.append(node('span','',MilinBuilds.label(p)));row.append(name,shas,node('span','version-state unchecked','Браузерная сборка'),anchor('Открыть ↗','/apps/'+encodeURIComponent(p.slug)+'/','secondary',true));return row;}
  const shas=node('div','version-shas');const a=node('span','', 'На сайте: '+short(p.publishedSha));const b=node('span','', 'В GitHub: '+(validSha(v?.sha)?short(v.sha):'—'));shas.append(a,b);
  const status=node('span','version-state '+s,{current:'Актуально',new:'Есть новая версия',unknown:'Не удалось проверить',unchecked:'Не проверено'}[s]);const url=s==='new'?repoUrl(p.repo)+'/compare/'+p.publishedSha+'...'+v.sha:repoUrl(p.repo)+'/commits/'+encodeURIComponent(p.branch);
  row.append(name,shas,status,anchor(s==='new'?'Что изменилось ↗':'История ↗',url,'secondary',true));return row}));
@@ -88,5 +88,5 @@ async function checkVersions(force=false){if(versionChecking||!appVersions.lengt
  }finally{versionChecking=false;os$('check-versions').disabled=false;paintVersions()}
 }
 os$('check-versions').addEventListener('click',()=>checkVersions(true));os$('only-updates').addEventListener('click',()=>{onlyUpdates=!onlyUpdates;paintVersions()});
-(async()=>{try{const r=await fetch('versions.json');if(!r.ok)throw Error('Versions unavailable');const data=await r.json();appVersions=data.apps.filter(p=>safeRepo(p.repo)&&validSha(p.publishedSha)&&typeof p.branch==='string'&&typeof p.title==='string');portalVersion=data.portalVersion||portalVersion;paintPublished();if(data.lastCheckedAt&&data.latestHeads){lastCheck=Date.parse(data.lastCheckedAt)||0;for(const p of appVersions){const sha=data.latestHeads[p.repo];if(validSha(sha))remoteHeads[p.repo]={sha}}}paintVersions();const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&!versionStarted){versionStarted=true;observer.disconnect();checkVersions()}},{rootMargin:'100px'});observer.observe(os$('updates'));if(location.hash==='#updates'){versionStarted=true;checkVersions()}}catch{os$('version-summary').textContent=T('Не удалось загрузить версии. Обновите страницу.')}})();
+(async()=>{try{const r=await fetch('versions.json');if(!r.ok)throw Error('Versions unavailable');const data=await r.json();appVersions=data.apps.filter(p=>safeRepo(p.repo)&&validSha(p.publishedSha)&&typeof p.branch==='string'&&typeof p.title==='string');manualVersions=MilinBuilds.list(data.manualApps).filter(p=>p.distribution==='browser-only');portalVersion=data.portalVersion||portalVersion;paintPublished();if(data.lastCheckedAt&&data.latestHeads){lastCheck=Date.parse(data.lastCheckedAt)||0;for(const p of appVersions){const sha=data.latestHeads[p.repo];if(validSha(sha))remoteHeads[p.repo]={sha}}}paintVersions();const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&!versionStarted){versionStarted=true;observer.disconnect();checkVersions()}},{rootMargin:'100px'});observer.observe(os$('updates'));if(location.hash==='#updates'){versionStarted=true;checkVersions()}}catch{os$('version-summary').textContent=T('Не удалось загрузить версии. Обновите страницу.')}})();
 if('serviceWorker' in navigator){let reloading=false;window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('/sw.js',{scope:'/'});function prompt(){if(reg.waiting&&navigator.serviceWorker.controller){os$('pwa-update').hidden=false;os$('apply-portal-update').onclick=()=>{reg.waiting?.postMessage('SKIP_WAITING')}}}prompt();reg.addEventListener('updatefound',()=>{const worker=reg.installing;worker?.addEventListener('statechange',()=>{if(worker.state==='installed')prompt()})});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!os$('pwa-update').hidden&&!reloading){reloading=true;location.reload()}})}catch(e){console.warn('Portal offline cache unavailable')}})}

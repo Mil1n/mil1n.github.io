@@ -26,7 +26,7 @@ function card(p){
  else if(releases[p.repo])actions.append(anchor('Скачать ↗',releases[p.repo].url,'primary',true));
  else if(p.kind==='server')actions.append(anchor('Инструкция ↗',repoUrl(p.repo)+'#readme','secondary',true));
  else if(p.kind==='download')actions.append(anchor('Установка ↗',repoUrl(p.repo)+'#readme','secondary',true));
- const source=anchor('GitHub ↗',repoUrl(p.repo),'secondary',true);actions.append(source);
+ if(p.distribution!=='browser-only'){const source=anchor('GitHub ↗',repoUrl(p.repo),'secondary',true);actions.append(source);}
  const fav=node('button','iconbtn'+(favs.has(p.repo)?' favorited':''),favs.has(p.repo)?'★':'☆');fav.type='button';fav.title=T('Избранное');fav.setAttribute('aria-label',T((favs.has(p.repo)?'Убрать из избранного: ':'В избранное: ')+p.title));fav.setAttribute('aria-pressed',String(favs.has(p.repo)));
  fav.addEventListener('click',()=>{if(favs.has(p.repo))favs.delete(p.repo);else favs.add(p.repo);storage.write('mil1n-hub:favs',[...favs]);render()});actions.append(fav);el.append(actions);return el
 }
@@ -46,7 +46,7 @@ function applyRemote(rows){
  for(const raw of rows){let name=raw.name;if(raw.private||!safeRepo(name)||raw.owner?.login?.toLowerCase()!==owner.toLowerCase()||seen.has(name.toLowerCase()))continue;seen.add(name.toLowerCase());updated.set(name,raw.pushed_at||raw.updated_at||'');
   if(!byName.has(name.toLowerCase()))extra.push({repo:name,title:name,category:'Новые',slug:null,description:(typeof raw.description==='string'?raw.description:'Новый публичный репозиторий.').slice(0,200),kind:'source',logo:null})
  }
- if(rows.length){projects=snapshot.filter(x=>seen.has(x.repo.toLowerCase())).concat(extra);newRepos=extra}
+ if(rows.length){projects=snapshot.filter(x=>seen.has(x.repo.toLowerCase())||(x.distribution==='browser-only'&&x.slug)).concat(extra);newRepos=extra}
  render()
 }
 async function loadRemote(force=false){

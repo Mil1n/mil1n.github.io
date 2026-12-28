@@ -176,7 +176,7 @@
     }
   ],
   "portalVersion": "3.0.0",
-  "updatedAt": "2026-12-28T11:44:21.175870+00:00",
+  "updatedAt": "2026-12-28T13:08:54.498Z",
   "lastCheckedAt": "2026-12-28T01:16:21.404Z",
   "latestHeads": {
     "Calculator": "f02581d279a18be6a33c1a0344ab356c40a80d51",
@@ -199,5 +199,17 @@
     "Chat-Bot-Hacker": "90f62f6576882625814c17f6fc90859bad0e4a76",
     "my-project": "f3aa691eccd7c6623326ad4ce56164d99b3a2ee6",
     "captcha": "146853233436f461d7fec3b53f8049e9efc57a56"
-  }
+  },
+  "manualApps": [
+    {
+      "repo": "Echo-Arena-Survival",
+      "slug": "echo-arena",
+      "title": "Echo Arena: Paradox",
+      "branch": "master",
+      "publishedSha": "7f77a88e5eccbebdafb89f36dcd5a3ce197d3ecf",
+      "publishedAt": "2026-12-28T13:08:54.498Z",
+      "packageVersion": "3.0.0",
+      "distribution": "browser-only"
+    }
+  ]
 }

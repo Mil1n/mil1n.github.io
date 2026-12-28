@@ -160,6 +160,16 @@
     "branch": "master"
   },
   {
+    "repo": "Echo-Arena-Survival",
+    "title": "Echo Arena: Paradox",
+    "category": "Игры",
+    "slug": "echo-arena",
+    "description": "Survival-арена с девятью режимами, боссами, эхо прошлых действий и развитием между забегами.",
+    "kind": "local",
+    "logo": "apps/echo-arena/icon-192.png",
+    "distribution": "browser-only"
+  },
+  {
     "repo": "MAISON-ROYALE",
     "title": "Maison Royale",
     "category": "Игры",

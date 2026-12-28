@@ -24,6 +24,8 @@ const UI_EN={
   "Учебный backend с локальным JSON health API.": "Educational backend with a local JSON health API.",
 
   "Что нового": "What’s new",
+  "Survival-арена с девятью режимами, боссами, эхо прошлых действий и развитием между забегами.": "Survival arena with nine modes, bosses, echoes of past actions and progression between runs.",
+  "Браузерная сборка": "Browser build",
   "Последние проверенные веб-сборки, уже доступные в MIL1N OS.": "Recently verified web builds, available now in MIL1N OS.",
   "Все сборки": "All builds",
   "Последние сборки": "Recent builds",

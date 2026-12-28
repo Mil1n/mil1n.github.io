@@ -42,7 +42,7 @@ $('terminal-form').addEventListener('submit',e=>{e.preventDefault();const raw=te
  if(cmd==='help'||cmd==='?')termHelp();
  else if(cmd==='clear')termLog.replaceChildren();
  else if(cmd==='ls')say(projects.map(p=>p.repo).join(' · ')||B('Каталог ещё загружается.','Catalog is still loading.'));
- else if(cmd==='open'||cmd==='repo'){const p=projectFind(arg);if(!p){say(T('Нет проекта с таким названием.'),'term-error');return}if(cmd==='open'){saveRecent(p.repo);window.open(launchUrl(p),'_blank','noopener,noreferrer')}else window.open(repoUrl(p.repo),'_blank','noopener,noreferrer');say(B('Открываю: ','Opening: ')+p.title)}
+ else if(cmd==='open'||cmd==='repo'){const p=projectFind(arg);if(!p){say(T('Нет проекта с таким названием.'),'term-error');return}if(cmd==='open'){saveRecent(p.repo);window.open(launchUrl(p),'_blank','noopener,noreferrer')}else if(p.distribution==='browser-only'){say(B('Доступна только браузерная сборка.','Only the browser build is available.'));return}else window.open(repoUrl(p.repo),'_blank','noopener,noreferrer');say(B('Открываю: ','Opening: ')+p.title)}
  else if(cmd==='search'){term.close();$('search').value=arg;cat='Все';onlyFav=false;render();location.hash='catalog';$('search').focus()}
  else if(cmd==='desktop')location.href='/desktop/';
  else if(cmd==='stats')say(B('Публичные репозитории: ','Public repositories: ')+$('public-repos').textContent+' · '+B('Звёзды: ','Stars: ')+$('public-stars').textContent+' · '+B('Форки: ','Forks: ')+$('public-forks').textContent)

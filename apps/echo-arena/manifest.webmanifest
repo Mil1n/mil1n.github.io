@@ -1,0 +1,31 @@
+{
+  "name": "ЭХО-АРЕНА: PARADOX",
+  "short_name": "ЭХО",
+  "description": "Девять режимов, шесть миров и эхо твоих прошлых действий.",
+  "start_url": "/apps/echo-arena/",
+  "scope": "/apps/echo-arena/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#07050d",
+  "theme_color": "#07050d",
+  "lang": "ru",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "/apps/echo-arena/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/apps/echo-arena/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "id": "/apps/echo-arena/"
+}
