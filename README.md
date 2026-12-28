@@ -128,7 +128,7 @@
 | [MilinPass](https://mil1n.github.io/apps/password/) | Пароли, токены, псевдонимы, аудит и локальные инструменты безопасности. |
 | [Time Studio](https://mil1n.github.io/apps/timer/) | Таймеры, Pomodoro, план дня, учёт времени и отчёты. |
 | [Task Studio](https://mil1n.github.io/apps/todo/) | Kanban, недельное планирование, проекты, шаблоны и локальные задачи. |
-| [better.](https://mil1n.github.io/apps/habits/) | Привычки, цели, ежедневные отметки и аналитика. |
+| [better.](https://mil1n.github.io/apps/habits/) | Habit Studio: привычки, цели, распорядок, челленджи, адаптивные паузы, шаблоны и недельная аналитика. |
 | [WeatherPulse](https://mil1n.github.io/apps/weather/) | Прогнозы, погодные графики, планирование поездок и предупреждения. |
 | [Body Studio](https://mil1n.github.io/apps/bmi/) | ИМТ, дневник измерений и тренды. |
 | [Radio Studio](https://mil1n.github.io/apps/radio/) | Радиоприёмник, расписание, дневник и организация станций. |

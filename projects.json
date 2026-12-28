@@ -74,7 +74,7 @@
     "title": "better.",
     "category": "Продуктивность",
     "slug": "habits",
-    "description": "Трекер привычек, целей и ежедневных отметок; данные локально.",
+    "description": "Habit Studio: распорядок, челленджи, паузы, шаблоны, недельные обзоры и аналитика. Синхронизация через свой сервер.",
     "kind": "local",
     "logo": "apps/habits/icon.svg",
     "branch": "master"

@@ -67,8 +67,9 @@
       "slug": "habits",
       "title": "better.",
       "branch": "master",
-      "publishedSha": "30599e83d5fd6d93da9525361345322c895c3ba9",
-      "publishedAt": "2026-12-28T01:10:46.528018+00:00"
+      "publishedSha": "214bd6edd5b99725ccdb349d2fffa763af820df3",
+      "publishedAt": "2026-12-28T15:46:33.656106+00:00",
+      "packageVersion": "4.0.0"
     },
     {
       "repo": "Radio-Online",
@@ -185,7 +186,7 @@
     }
   ],
   "portalVersion": "3.0.0",
-  "updatedAt": "2026-12-28T14:17:40.400738+00:00",
+  "updatedAt": "2026-12-28T15:46:33.656106+00:00",
   "lastCheckedAt": "2026-12-28T01:16:21.404Z",
   "latestHeads": {
     "Calculator": "f02581d279a18be6a33c1a0344ab356c40a80d51",
@@ -195,7 +196,7 @@
     "Weather-Pulse": "3d00f758343628e99a834688fdb23591f608b1d7",
     "Calculator-BMI": "1c4fb9effb123c633de608629453820592b01ba1",
     "To-Do": "4295415f277732b736c8b3697c7fb8e373941dfd",
-    "Habit-Tracker": "30599e83d5fd6d93da9525361345322c895c3ba9",
+    "Habit-Tracker": "214bd6edd5b99725ccdb349d2fffa763af820df3",
     "Radio-Online": "bd659ccd496fca97ce534cf19663c10548127f68",
     "Snake-Game": "ab79c1233edefec1c8ddbae8c61ba175a69ce1a3",
     "Tic-Tac-Toe-Game": "fbf0e24e843443873968365388d09d7f24661b71",
