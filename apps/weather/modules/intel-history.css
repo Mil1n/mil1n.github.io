@@ -1,0 +1,36 @@
+/* Time Machine is scoped to the history panel; no global layout changes. */
+.history-intel{display:grid;gap:14px;min-width:0;overflow-wrap:anywhere}
+.history-intel .history-heading{display:grid;gap:4px}
+.history-intel .history-heading h3,.history-intel h4,.history-intel p{margin:0}
+.history-intel .history-city-form,.history-intel .history-dates{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;align-items:end;min-width:0
+}
+.history-intel .history-input{display:grid;gap:6px;min-width:0;font-size:.88rem}
+.history-intel .history-input span{color:inherit;opacity:.85}
+.history-intel input,.history-intel select{
+  width:100%;min-width:0;max-width:100%;box-sizing:border-box;font:inherit;color:inherit;
+  background:var(--card,#132139);border:1px solid rgba(148,163,184,.35);border-radius:11px;padding:10px;min-height:44px;
+  color-scheme:dark
+}
+.history-intel button{min-height:44px;min-width:0;overflow-wrap:anywhere}
+.history-intel button:disabled{opacity:.55;cursor:not-allowed}
+.history-intel .history-city-results{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.history-intel .history-city-results:empty,.history-intel .history-output:empty,.history-intel .history-status:empty{display:none}
+.history-intel .history-selected{padding:10px 12px;border:1px solid rgba(74,222,128,.25);border-radius:12px;background:rgba(45,212,191,.08)}
+.history-intel .history-status{padding:9px 12px;border-radius:10px;background:rgba(148,163,184,.14)}
+.history-intel .history-output{display:grid;gap:12px;min-width:0}
+.history-intel .history-result{display:grid;gap:10px;border:1px solid rgba(148,163,184,.25);border-radius:14px;padding:12px;min-width:0}
+.history-intel .history-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:8px;min-width:0}
+.history-intel .history-tile{display:grid;align-content:start;gap:5px;border-radius:12px;padding:12px;background:rgba(148,163,184,.11);min-width:0}
+.history-intel .history-tile span,.history-intel .history-tile small{font-size:.77rem;line-height:1.35;opacity:.85}
+.history-intel .history-tile strong{font-size:clamp(1rem,3vw,1.35rem);font-variant-numeric:tabular-nums}
+.history-intel .history-table-scroll{max-width:100%;overflow-x:auto;border-radius:10px}
+.history-intel .history-table{width:100%;border-collapse:collapse;min-width:455px;font-size:.83rem;font-variant-numeric:tabular-nums}
+.history-intel .history-table th,.history-intel .history-table td{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,.25);white-space:nowrap}
+.history-intel .history-current-row{background:rgba(45,212,191,.12)}
+.history-intel a{color:inherit;text-decoration:underline}
+@media(max-width:500px){
+  .history-intel .history-city-form,.history-intel .history-dates{grid-template-columns:minmax(0,1fr)}
+  .history-intel .history-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .history-intel .history-tile{padding:10px}
+}

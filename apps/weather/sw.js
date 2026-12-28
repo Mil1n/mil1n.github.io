@@ -1,8 +1,14 @@
 const CACHE_PREFIX = 'weather-pulse:' + (self.registration.scope || '') + ':';
-const CACHE_NAME = CACHE_PREFIX + 'v9';
+const CACHE_NAME = CACHE_PREFIX + 'v10';
 const ASSETS = [
   './', './index.html', './styles.css', './script.js', './manifest.json',
   './icon.svg', './icon-192.png', './icon-512.png', './landscape.svg',
+  './modules/intel-shell.js', './modules/intel-shell.css',
+  './modules/intel-history.js', './modules/intel-history.css',
+  './modules/intel-trip.js', './modules/intel-trip.css',
+  './modules/intel-confidence.js', './modules/intel-confidence.css',
+  './modules/intel-alerts.js', './modules/intel-alerts.css',
+  './modules/intel-effects.js', './modules/intel-effects.css',
   './modules/map.js', './modules/features.js', './modules/api.js', './modules/constants.js',
   './modules/formatters.js', './modules/rules.js', './modules/storage.js', './modules/pro.js', './modules/pro-ui.js',
 ];

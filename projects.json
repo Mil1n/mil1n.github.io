@@ -44,7 +44,7 @@
     "title": "WeatherPulse",
     "category": "Инструменты",
     "slug": "weather",
-    "description": "Личная метеостанция: графики, осадки, качество воздуха и планировщик.",
+    "description": "Intelligence: прогноз, архив погоды, поездки, ансамбль моделей, личные предупреждения и качество воздуха.",
     "kind": "web",
     "logo": "apps/weather/icon.svg",
     "branch": "master"

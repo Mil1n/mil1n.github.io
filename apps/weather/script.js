@@ -1,3 +1,4 @@
+import { mountIntelligence } from './modules/intel-shell.js';
 import { setupMap } from './modules/map.js';
 import { saveCard, showForecastNotification } from './modules/features.js';
 import { getAirQuality, getCoordinates, getWeather, getPrecipitation } from './modules/api.js';
@@ -35,6 +36,19 @@ const state = {
   stale: false,
   dashboardGeneration: 0,
 };
+
+const intelligence = mountIntelligence($('intelligence'), {
+  getPlace: () => state.place && ({ ...state.place, timezone: state.place.timezone || state.weather?.timezone }),
+  getUnits: () => state.unitSystem,
+  getWeather: () => state.weather,
+  getStale: () => state.stale || (Number.isFinite(state.savedAt) && Date.now() - state.savedAt > 15 * 60 * 1000),
+  getSavedAt: () => state.savedAt,
+  onAlertSummary: ({count, stale, available}) => {
+    const badge = $('intel-alert-summary');
+    badge.hidden = !(available && count > 0);
+    badge.textContent = badge.hidden ? '' : '⚠ Совпадений с моими порогами: ' + count + (stale ? ' · устаревший прогноз' : '');
+  },
+});
 
 function setStatus(message, kind = 'info') {
   els.status.textContent = message;
@@ -295,6 +309,8 @@ function renderWeather() {
   document.body.classList.add('has-forecast');
   updateFavoriteButton();
   els.weatherCard.classList.remove('hidden');
+  intelligence.update();
+  $('intel-back').hidden = false;
 }
 
 function beginRequest() {
@@ -490,6 +506,7 @@ function changeUnits(units) {
   localStorage.setItem('weatherPulseUnits', units);
   updateUnitButtons();
   if (state.weather) renderWeather();
+  else intelligence.update();
   if (els.compareList.childElementCount) compareFavorites();
   renderDashboard();
 }

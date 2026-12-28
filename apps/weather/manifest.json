@@ -1,7 +1,7 @@
 {
   "name": "Weather Pulse",
   "short_name": "WeatherPulse",
-  "description": "Подробный прогноз, интерактивные графики, планировщик и качество воздуха.",
+  "description": "Прогноз на 14 дней, архив, поездки, диапазоны моделей, планировщик и качество воздуха.",
   "lang": "ru",
   "start_url": "./index.html",
   "display": "standalone",

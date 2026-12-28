@@ -1,0 +1,72 @@
+/* WeatherPulse decorative atmosphere. No effect ever receives pointer input. */
+.wp-effects-card {
+  display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px;
+  min-width:0; padding:16px 18px; border:1px solid var(--line,#ffffff21);
+  border-radius:17px; background:var(--card,#0e2238);
+}
+.wp-effects-copy {flex:1 1 270px;min-width:0}
+.wp-effects-copy h3 {margin:0 0 4px;font-size:1.05rem}
+.wp-effects-help,.wp-effects-status {color:var(--muted,#acc3d7);font-size:.87rem;line-height:1.5}
+.wp-effects-help {margin:0}
+.wp-effects-controls {display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.wp-effects-controls button {font-size:.86rem;min-height:44px;padding:8px 12px}
+.wp-effects-toggle[aria-pressed="true"] {color:#071a2a;background:var(--accent,#7ce7d4)}
+.wp-effects-pause[aria-pressed="true"] {border-color:var(--accent,#7ce7d4)}
+.wp-effects-status {flex:1 1 100%;margin:0;overflow-wrap:anywhere}
+.panorama.now.wp-effects-active::before {opacity:0}
+.panorama.now.wp-effects-active > :not(.wp-effects-layer) {position:relative;z-index:1}
+.wp-effects-layer {
+  position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden;
+  opacity:.75; contain:paint; isolation:isolate;
+  -webkit-mask-image:linear-gradient(90deg, transparent 0%, transparent 36%, rgba(0,0,0,.7) 69%, #000 93%);
+  mask-image:linear-gradient(90deg, transparent 0%, transparent 36%, rgba(0,0,0,.7) 69%, #000 93%);
+}
+.wp-effects-layer[hidden] {display:none!important}
+.wp-effect-particle {position:absolute;display:block;pointer-events:none;user-select:none;will-change:transform}
+.wp-effect-rain {
+  left:var(--fx-x);top:var(--fx-y);width:1.7px;height:clamp(15px,3vw,31px);
+  border-radius:2px;background:linear-gradient(transparent,rgba(198,230,255,.8));
+  transform:rotate(15deg);opacity:.62;
+  animation:wp-rain var(--fx-duration) linear var(--fx-delay) infinite;
+}
+.wp-effect-snow {
+  left:var(--fx-x);top:var(--fx-y);width:var(--fx-size);height:var(--fx-size);
+  border-radius:50%;background:#eef8ff;box-shadow:0 0 5px #deeffe80;opacity:.7;
+  animation:wp-snow var(--fx-duration) linear var(--fx-delay) infinite;
+}
+.wp-effect-cloud {
+  right:5%;top:15%;width:55%;height:25%;border-radius:50%;
+  background:radial-gradient(ellipse at 30% 46%,#d1e4f37a 0,transparent 58%),radial-gradient(ellipse at 65% 52%,#b5cce685 0,transparent 63%);
+  filter:blur(13px);opacity:.57;animation:wp-cloud 24s ease-in-out infinite alternate;
+}
+.wp-effect-cloud:nth-of-type(2n) {right:-10%;top:32%;width:62%;height:22%;animation-delay:-11s}
+.wp-effect-cloud:nth-of-type(3n) {right:17%;top:3%;width:43%;height:21%;animation-delay:-17s}
+.wp-effects-layer[data-effect="mist"] .wp-effect-cloud {top:45%;height:40%;filter:blur(19px);opacity:.48;animation-duration:33s}
+.wp-effects-layer[data-effect="storm"] .wp-effect-cloud {background:radial-gradient(ellipse at 40% 50%,#1d234a90 0,transparent 69%),radial-gradient(ellipse at 75% 30%,#909dc44d 0,transparent 57%);filter:blur(11px);opacity:.8}
+.wp-effect-sun,.wp-effect-moon,.wp-effect-halo {
+  right:9%;top:12%;width:clamp(32px,9vw,100px);aspect-ratio:1;border-radius:50%;
+  animation:wp-orb 18s ease-in-out infinite alternate;
+}
+.wp-effect-sun {background:#fff0aa;box-shadow:0 0 35px 9px #ffd68c80,0 0 100px 24px #ffd68c40;opacity:.92}
+.wp-effect-moon {background:transparent;box-shadow:inset -13px -7px #dcefff,0 0 26px #a8d7f235;opacity:.92}
+.wp-effect-halo {background:radial-gradient(circle,#fff6d260,transparent 72%);box-shadow:0 0 45px #fff3cc35}
+.wp-effect-star {left:var(--fx-x);top:calc(8% + var(--fx-index)*7%);width:3px;height:3px;border-radius:50%;background:#eaf4ff;box-shadow:0 0 5px #c9e6ff;opacity:.65;will-change:auto}
+.wp-effects-layer[data-daylight="night"] {opacity:.55}
+.wp-effects-layer[data-motion="paused"] .wp-effect-particle {animation-play-state:paused!important}
+.wp-effects-layer[data-motion="static"] .wp-effect-particle,
+.wp-effects-layer[data-motion="off"] .wp-effect-particle {animation:none!important;will-change:auto}
+@keyframes wp-rain {from{transform:translate(12px,-80px) rotate(15deg)}to{transform:translate(-28px,220px) rotate(15deg)}}
+@keyframes wp-snow {0%{transform:translate(-10px,-45px);opacity:0}20%,75%{opacity:.7}100%{transform:translate(24px,210px);opacity:0}}
+@keyframes wp-cloud {from{transform:translateX(-12px)}to{transform:translateX(21px)}}
+@keyframes wp-orb {from{transform:translateY(-2px)}to{transform:translateY(4px)}}
+@media (max-width:560px) {
+  .wp-effects-card {padding:13px}
+  .wp-effects-controls {width:100%}
+  .wp-effects-controls button {flex:1 1 125px;min-width:0}
+  .wp-effects-layer {opacity:.47;-webkit-mask-image:linear-gradient(90deg,transparent 15%,rgba(0,0,0,.5) 69%,#000 100%);mask-image:linear-gradient(90deg,transparent 15%,rgba(0,0,0,.5) 69%,#000 100%)}
+  .wp-effects-layer[data-daylight="night"] {opacity:.39}
+  .wp-effect-rain:nth-of-type(n+17),.wp-effect-snow:nth-of-type(n+17) {display:none}
+}
+@media (prefers-reduced-motion:reduce) {
+  .wp-effects-layer .wp-effect-particle {animation:none!important;will-change:auto}
+}

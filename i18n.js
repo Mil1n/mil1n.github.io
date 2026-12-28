@@ -482,7 +482,7 @@ const UI_EN={
   "Валюты, единицы, часовые пояса и быстрые вычисления.": "Currencies, units, time zones and quick calculations.",
   "Пароли, токены, UUID, проверка утечек и Security Toolkit.": "Passwords, tokens, UUIDs, breach checks and security toolkit.",
   "Time Studio: таймеры, Pomodoro, график смен, план дня, бюджеты времени, дедлайны и отчёты.": "Time Studio: timers, Pomodoro, work log, day planner, time budgets, deadlines and reports.",
-  "Личная метеостанция: графики, осадки, качество воздуха и планировщик.": "Personal weather station with charts, precipitation, air quality and planner.",
+  "Intelligence: прогноз, архив погоды, поездки, ансамбль моделей, личные предупреждения и качество воздуха.": "Intelligence: forecast, weather archive, trips, model ensemble, personal alerts and air quality.",
   "Расчёт индекса массы тела и история измерений.": "Body mass index calculation and measurement history.",
   "Задачи, календарь и фокус. Синхронизация требует сервер.": "Tasks, calendar and focus. Sync requires a server.",
   "Трекер привычек, целей и ежедневных отметок; данные локально.": "Habit and goal tracker with daily check-ins; local data.",

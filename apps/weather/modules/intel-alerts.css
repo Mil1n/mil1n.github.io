@@ -1,0 +1,23 @@
+/* Scoped WeatherPulse Intelli alerts, inherits the existing dark card palette. */
+.intel-alerts-panel{display:grid;gap:14px;min-width:0;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.intel-alerts-title{font-size:clamp(1.3rem,3vw,1.65rem);letter-spacing:-.03em}
+.intel-alerts-note{color:var(--muted);font-size:.87rem;overflow-wrap:anywhere}
+.intel-alerts-freshness{padding:10px 12px;border-radius:12px;background:#ffffff0a;color:var(--accent);font-size:.9rem;overflow-wrap:anywhere}
+.intel-alerts-freshness[data-stale=true]{color:#ffe0a2;background:#f4bd541c}
+.intel-alerts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:10px;min-width:0}
+.intel-alert-card{display:grid;align-content:start;gap:9px;padding:13px;border:1px solid var(--line);border-radius:13px;background:#ffffff06;min-width:0}
+.intel-alert-card[data-state=triggered]{border-color:#f6cb81;background:#fac97513}
+.intel-alert-toggle{display:flex;align-items:center;gap:8px;font-weight:650;cursor:pointer;min-height:36px}
+.intel-alert-toggle input{width:20px;height:20px;flex:none;accent-color:var(--accent)}
+.intel-alert-threshold{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;color:var(--muted);font-size:.85rem}
+.intel-alert-threshold>span:first-child{grid-column:1/-1}
+.intel-alert-threshold input{width:100%;min-width:0;min-height:42px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#071526;color:var(--text);font:inherit}
+.intel-alert-threshold input:disabled{opacity:.55}
+.intel-alert-unit{white-space:nowrap}
+.intel-alert-result{color:var(--text);font-weight:650;font-size:.95rem;overflow-wrap:anywhere}
+.intel-alert-card[data-state=triggered] .intel-alert-result{color:#ffe0a2}
+.intel-alert-card:is([data-state=disabled],[data-state=unknown]) .intel-alert-result{color:var(--muted)}
+.intel-alert-reset{justify-self:start;min-height:42px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;color:var(--text);background:#ffffff08;font:inherit;cursor:pointer}
+.intel-alert-reset:hover{border-color:var(--accent)}
+.intel-alerts-panel :is(button,input):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:520px){.intel-alerts-panel{padding:12px;gap:10px}.intel-alerts-grid{grid-template-columns:1fr}.intel-alert-card{padding:11px}}

@@ -1,3 +1,3 @@
-Source: https://github.com/Mil1n/Weather-Pulse/tree/6d0f2ace83b4160072445c3c29ebfa3924739483
-Snapshot: 6d0f2ace83b4160072445c3c29ebfa3924739483
+Source: https://github.com/Mil1n/Weather-Pulse/tree/3d00f758343628e99a834688fdb23591f608b1d7
+Snapshot: 3d00f758343628e99a834688fdb23591f608b1d7
 Public browser build; original licenses retained.

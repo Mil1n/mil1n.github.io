@@ -10,12 +10,18 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="modules/intel-shell.css" />
+  <link rel="stylesheet" href="modules/intel-history.css" />
+  <link rel="stylesheet" href="modules/intel-trip.css" />
+  <link rel="stylesheet" href="modules/intel-confidence.css" />
+  <link rel="stylesheet" href="modules/intel-alerts.css" />
+  <link rel="stylesheet" href="modules/intel-effects.css" />
 </head>
 <body class="theme-clear">
   <div class="app-bg"></div>
   <main class="container">
     <header class="hero">
-      <h1><img src="icon.svg" width="44" height="44" alt=""> Weather<span>Pulse</span><small class="pro-mark">PRO</small></h1>
+      <h1><img src="icon.svg" width="44" height="44" alt=""> Weather<span>Pulse</span><small class="pro-mark">3.0</small></h1>
       <div class="unit-toggle" role="group" aria-label="Единицы измерения">
         <button id="metricBtn" class="unit-btn active" type="button">°C · км/ч</button>
         <button id="imperialBtn" class="unit-btn" type="button">°F · mph</button>
@@ -23,7 +29,7 @@
     </header>
 
     <div class="welcome panorama">
-      <p class="eyebrow">Прогноз на 14 дней · PRO</p>
+      <p class="eyebrow">Прогноз на 14 дней · INTELLIGENCE</p>
       <h2>Когда лучше выйти<br>на прогулку?</h2>
       <p>Проверь погоду, узнай, как одеться<br>и в какие часы возможен дождь.</p>
     </div>
@@ -56,6 +62,7 @@
         </div>
       </div>
       <p id="status" role="status" class="status"></p>
+      <a class="intel-launch" href="#intelligence"><span><small>WEATHERPULSE 3.0</small><strong>Intelligence — новая лаборатория погоды</strong><span>Архив • поездки • диапазоны • предупреждения • атмосфера</span><span id="intel-alert-summary" role="status" hidden></span></span><b aria-hidden="true">→</b></a>
       <section id="favoriteDashboard" class="pro-panel favorite-dashboard" hidden>
         <div class="card-heading"><div><p class="eyebrow">MY WEATHER</p><h3>Мои города</h3></div><button id="dashboardRefresh" class="secondary-btn">Обновить все</button></div>
         <div id="dashboardRows" class="pro-city-grid"></div><p class="hint">Сохранённые прогнозы остаются доступны без сети до 72 часов.</p>
@@ -212,6 +219,24 @@
       </div>
     </section>
 
+    <section id="intelligence" class="intel-shell" aria-labelledby="intel-title">
+      <header class="intel-header">
+        <div><p class="eyebrow">WEATHERPULSE / INTELLIGENCE</p><h2 id="intel-title">Погода в новом измерении</h2><p>Исследуй историю, планируй поездки и настрой прогноз под себя.</p></div>
+        <a href="#weatherCard" id="intel-back" hidden>↑ К прогнозу</a>
+      </header>
+      <div class="intel-tabs" role="tablist" aria-label="Инструменты Intelligence">
+        <button type="button" id="intel-tab-history" role="tab" aria-selected="true" aria-controls="intel-history">⌛ Архив</button>
+        <button type="button" id="intel-tab-trip" role="tab" aria-selected="false" aria-controls="intel-trip" tabindex="-1">🚘 Поездка</button>
+        <button type="button" id="intel-tab-confidence" role="tab" aria-selected="false" aria-controls="intel-confidence" tabindex="-1">📊 Диапазоны</button>
+        <button type="button" id="intel-tab-alerts" role="tab" aria-selected="false" aria-controls="intel-alerts" tabindex="-1">🔔 Мои пороги</button>
+        <button type="button" id="intel-tab-effects" role="tab" aria-selected="false" aria-controls="intel-effects" tabindex="-1">✨ Атмосфера</button>
+      </div>
+      <div id="intel-history" role="tabpanel" aria-labelledby="intel-tab-history"></div>
+      <div id="intel-trip" role="tabpanel" aria-labelledby="intel-tab-trip" hidden></div>
+      <div id="intel-confidence" role="tabpanel" aria-labelledby="intel-tab-confidence" hidden></div>
+      <div id="intel-alerts" role="tabpanel" aria-labelledby="intel-tab-alerts" hidden></div>
+      <div id="intel-effects" role="tabpanel" aria-labelledby="intel-tab-effects" hidden></div>
+    </section>
     <footer>Данные о погоде — <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></footer>
   </main>
 

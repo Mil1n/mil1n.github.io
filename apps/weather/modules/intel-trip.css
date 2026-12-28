@@ -1,0 +1,30 @@
+/* WeatherPulse travel planner; scoped so existing weather widgets stay intact. */
+.trip-studio{display:grid;gap:14px;min-width:0;color:var(--text,#f3f8ff)}
+.trip-studio h2,.trip-studio h3,.trip-studio p{margin:0}
+.trip-studio h2{font-size:clamp(23px,3vw,34px);line-height:1.16;letter-spacing:-.03em}
+.trip-studio h3{font-size:17px}
+.trip-hint{color:var(--muted,#acc3d7);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.trip-studio .trip-card,.trip-studio .trip-metric{border:1px solid var(--line,#ffffff21);border-radius:14px;background:var(--card,#0e2238);padding:13px;min-width:0}
+.trip-studio .trip-card{display:grid;gap:10px;overflow-wrap:anywhere}
+.trip-studio .trip-card-heading,.trip-studio .trip-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.trip-studio .trip-card-heading{justify-content:space-between}
+.trip-studio .trip-points{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px;align-items:start}
+.trip-studio .trip-results{display:grid;gap:10px;min-width:0}
+.trip-studio .trip-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:8px;align-items:end;min-width:0}
+.trip-studio .trip-search-results{display:grid;gap:6px;min-width:0}
+.trip-studio .trip-search-results button{text-align:left;justify-content:flex-start;white-space:normal;overflow-wrap:anywhere}
+.trip-studio label{display:grid;gap:5px;font-weight:650;font-size:13px;min-width:0}
+.trip-studio :is(input,select,button){font:inherit;min-width:0;max-width:100%;border:1px solid var(--line,#ffffff21);border-radius:10px;background:#102840;color:inherit;padding:9px 11px}
+.trip-studio :is(input,select){width:100%;font-size:14px;min-height:44px}
+.trip-studio button{font-size:14px;font-weight:700;min-height:42px;cursor:pointer}
+.trip-studio button.trip-primary{background:var(--accent,#7ce7d4);color:#08242c;border-color:transparent}
+.trip-studio button:not(:disabled):hover{filter:brightness(1.12)}
+.trip-studio button:disabled{opacity:.5;cursor:default}
+.trip-studio :is(button,input,select):focus-visible{outline:2px solid var(--accent,#7ce7d4);outline-offset:2px}
+.trip-studio .trip-status{padding:9px 12px;border-radius:10px;background:#13344b;color:var(--text,#f3f8ff);font-size:14px;overflow-wrap:anywhere}
+.trip-studio .trip-status:empty,.trip-studio .trip-hint:empty{display:none}
+.trip-studio .trip-selected{color:var(--accent,#7ce7d4);font-size:13px;overflow-wrap:anywhere}
+.trip-studio .trip-metric{display:grid;gap:4px;padding:10px}
+.trip-studio .trip-metric small{color:var(--muted,#acc3d7);font-size:12px}
+.trip-studio .trip-metric strong{font-size:18px;line-height:1.25}
+@media(max-width:440px){.trip-studio .trip-card{padding:11px}.trip-studio .trip-actions>*{flex:1 1 130px}.trip-studio .trip-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}}
