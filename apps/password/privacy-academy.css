@@ -1,0 +1,66 @@
+/* Local Security Academy — uses the active MilinPass theme. */
+.pa-academy {
+  display:grid;gap:14px;min-width:0;color:var(--text,#f5f5ff);
+}
+.pa-top {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pa-title {margin:0;font-size:clamp(20px,3vw,26px);font-weight:760;letter-spacing:-.02em}
+.pa-academy p {margin:0;line-height:1.55}
+.pa-muted {color:var(--muted,#a4a6c1);font-size:.87rem;overflow-wrap:anywhere}
+.pa-privacy {
+  padding:12px 14px;border:1px solid var(--line,#2e3045);border-left:3px solid var(--accent,#8766ff);
+  border-radius:11px;background:var(--inset,#10111e);color:var(--soft,#cbccdc);font-size:.85rem;
+}
+.pa-body {display:grid;gap:12px;min-width:0}
+.pa-card {
+  display:grid;gap:13px;min-width:0;padding:clamp(14px,3vw,21px);border:1px solid var(--line,#2e3045);
+  border-radius:15px;background:var(--panel,#151623);
+}
+.pa-heading {font-size:clamp(17px,2.4vw,21px);font-weight:720;line-height:1.5;margin:0;overflow-wrap:anywhere}
+.pa-heading:focus {outline:2px solid var(--accent,#8766ff);outline-offset:3px;border-radius:4px}
+.pa-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:11px;min-width:0}
+.pa-fields label {display:grid;gap:6px;min-width:0;color:var(--muted,#a4a6c1);font-size:.86rem}
+.pa-fields select {width:100%;min-width:0;min-height:44px;background:var(--inset,#10111e);color:var(--text,#f5f5ff);border:1px solid var(--line,#2e3045);border-radius:9px;padding:8px 10px}
+.pa-academy .pa-button,.pa-academy .pa-option {min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;font-size:.88rem}
+.pa-academy .pa-button {padding:9px 13px;border:1px solid var(--line,#2e3045);border-radius:10px;background:var(--raised,#232437);color:var(--text,#f5f5ff);justify-content:center}
+.pa-academy .pa-primary {background:var(--accent,#8766ff);border-color:transparent;color:#fff;font-weight:720}
+.pa-academy .pa-reset {min-height:38px;background:transparent;color:var(--muted,#a4a6c1)}
+.pa-actions {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.pa-progress-row {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.87rem}
+.pa-progress {flex:1 1 100%;width:100%;height:8px;border:0;border-radius:99px;background:var(--raised,#232437);accent-color:var(--accent,#8766ff)}
+.pa-progress::-webkit-progress-bar {border-radius:99px;background:var(--raised,#232437)}
+.pa-progress::-webkit-progress-value {border-radius:99px;background:var(--accent,#8766ff)}
+.pa-meta {display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.pa-chip {display:inline-flex;align-items:center;padding:4px 9px;border-radius:20px;border:1px solid var(--line,#2e3045);font-size:.76rem;color:var(--lavender,#b19aff);font-weight:650}
+.pa-options {display:grid;gap:9px}
+.pa-academy .pa-option {
+  position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;gap:10px;text-align:left;
+  min-width:0;padding:13px;border:1px solid var(--line,#2e3045);border-radius:12px;background:var(--inset,#10111e);line-height:1.48;
+}
+.pa-letter {display:grid;place-items:center;min-height:28px;border-radius:8px;border:1px solid var(--line,#2e3045);background:var(--raised,#232437);color:var(--lavender,#b19aff);font-weight:700}
+.pa-option-text {min-width:0;overflow-wrap:anywhere}
+.pa-option-mark {grid-column:2;display:block;font-weight:700;font-size:.77rem}
+.pa-academy .pa-option:disabled {opacity:1;cursor:default}
+.pa-academy .pa-option:not(:disabled):hover {border-color:var(--accent,#8766ff)}
+.pa-academy .pa-option.pa-correct {border-color:var(--green,#4be6af)}
+.pa-academy .pa-option.pa-wrong {border-color:var(--red,#ff8798)}
+.pa-correct .pa-option-mark {color:var(--green,#4be6af)}
+.pa-wrong .pa-option-mark {color:var(--red,#ff8798)}
+.pa-feedback {padding:13px;border:1px solid var(--line,#2e3045);border-radius:11px;font-size:.9rem;line-height:1.55;overflow-wrap:anywhere}
+.pa-feedback strong {display:block;margin-bottom:5px}
+.pa-feedback-good {border-left:3px solid var(--green,#4be6af);background:color-mix(in srgb,var(--green,#4be6af) 8%,var(--inset,#10111e))}
+.pa-feedback-bad {border-left:3px solid var(--red,#ff8798);background:color-mix(in srgb,var(--red,#ff8798) 8%,var(--inset,#10111e))}
+.pa-feedback:focus {outline:2px solid var(--accent,#8766ff);outline-offset:2px}
+.pa-score-card {display:grid;gap:0;justify-items:center;padding:20px;background:var(--inset,#10111e);border-radius:12px}
+.pa-score {font-size:clamp(36px,8vw,60px);font-weight:800;line-height:1.1;color:var(--lavender,#b19aff);font-variant-numeric:tabular-nums}
+.pa-review {border:1px solid var(--line,#2e3045);border-radius:11px;padding:12px;min-width:0}
+.pa-review summary {cursor:pointer;font-weight:700}
+.pa-review-item {display:grid;gap:7px;padding:13px 0;border-top:1px solid var(--line,#2e3045);font-size:.87rem;overflow-wrap:anywhere}
+.pa-review-item:first-of-type {margin-top:11px}
+@media(max-width:480px) {
+  .pa-academy {gap:11px}
+  .pa-fields {grid-template-columns:1fr}
+  .pa-card {padding:13px;gap:11px}
+  .pa-actions .pa-button {flex:1 1 135px}
+  .pa-academy .pa-option {grid-template-columns:25px minmax(0,1fr);padding:11px;gap:8px;font-size:.84rem}
+  .pa-letter {min-height:25px}
+}

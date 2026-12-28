@@ -1,0 +1,32 @@
+/* Scoped account audit styles, compatible with all MilinPass themes. */
+.privacy-audit{display:grid;gap:14px;min-width:0;color:var(--text);overflow-wrap:anywhere}
+.privacy-audit h2,.privacy-audit h3,.privacy-audit h4,.privacy-audit p{margin:0}
+.privacy-audit h2{font-size:clamp(23px,3vw,34px);line-height:1.15;letter-spacing:-.03em}
+.privacy-audit h3{font-size:17px}
+.privacy-audit .audit-hint{font-size:13px;color:var(--muted);line-height:1.55}
+.privacy-audit .audit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px;align-items:start}
+.privacy-audit .audit-card{display:grid;gap:11px;min-width:0;border:1px solid var(--line);background:var(--inset);padding:clamp(11px,2.5vw,17px);border-radius:14px}
+.privacy-audit .audit-row{display:grid;gap:7px;min-width:0;font-size:13px;font-weight:650;padding:9px 0;border-bottom:1px solid var(--line)}
+.privacy-audit .audit-row:last-child{border:0;padding-bottom:0}
+.privacy-audit :is(select,input,button){min-width:0;max-width:100%;font:inherit;color:var(--text);background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:8px 11px}
+.privacy-audit select{width:100%;min-height:44px;font-size:13px}
+.privacy-audit input[type=file]{width:100%;font-size:13px}
+.privacy-audit .audit-button{min-height:42px;font-size:13px;font-weight:700;cursor:pointer}
+.privacy-audit .audit-primary{background:var(--purple);color:white;border-color:transparent}
+.privacy-audit :is(button,input,select):focus-visible{outline:2px solid var(--lavender);outline-offset:3px}
+.privacy-audit .audit-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.privacy-audit .audit-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.privacy-audit .audit-metrics>div{display:grid;gap:3px;min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px;background:var(--panel)}
+.privacy-audit .audit-metrics small{font-size:11px;color:var(--muted)}
+.privacy-audit .audit-metrics strong{font-size:20px;line-height:1.1}
+.privacy-audit progress{width:100%;height:13px;accent-color:var(--accent)}
+.privacy-audit .audit-recommendations{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.privacy-audit .audit-recommendation{display:grid;gap:5px;border:1px solid var(--line);padding:11px;border-radius:10px;background:var(--panel)}
+.privacy-audit .audit-recommendation strong{font-size:14px}
+.privacy-audit .audit-high,.privacy-audit .audit-medium{font-size:11px;font-weight:800;width:max-content;max-width:100%;border-radius:999px;border:1px solid var(--line);padding:3px 8px}
+.privacy-audit .audit-high{color:var(--orange);background:var(--shade)}
+.privacy-audit .audit-medium{color:var(--lavender)}
+.privacy-audit .audit-status{font-size:13px;color:var(--soft)}
+.privacy-audit .audit-status:empty,.privacy-audit .audit-import-preview:empty{display:none}
+.privacy-audit label:has(input[type=file]){display:grid;gap:6px;min-width:0;font-size:13px;font-weight:650}
+@media(max-width:440px){.privacy-audit .audit-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.privacy-audit .audit-actions>*{flex:1 1 130px}}

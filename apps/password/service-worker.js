@@ -1,7 +1,13 @@
 // Bump the version whenever a bundled asset changes.
 const prefix = 'milinpass:' + self.registration.scope + ':';
-const cacheName = prefix + 'v5';
+const cacheName = prefix + 'v6';
 const assets = [
+  './privacy.html', './privacy-shell.js', './privacy-shell.css',
+  './privacy-files.js', './privacy-files.css',
+  './privacy-aliases.js', './privacy-aliases.css',
+  './privacy-audit.js', './privacy-audit.css',
+  './privacy-hash.js', './privacy-hash.css',
+  './privacy-academy.js', './privacy-academy.css',
   './', './index.html', './styles.css', './app.js', './core.js', './words.js',
   './settings.js', './ui.js', './icons.js', './i18n.js', './rules.js', './history.js',
   './vault.js', './security.js', './vendor/uqr.js', './manifest.json', './icon.svg', './waves.svg',

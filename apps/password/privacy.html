@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru" data-theme="midnight">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0c16">
+  <meta name="description" content="MilinPass Privacy Studio: локальные инструменты приватности и обучения.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>MilinPass / Privacy Studio</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="privacy-shell.css">
+  <link rel="stylesheet" href="privacy-files.css">
+  <link rel="stylesheet" href="privacy-aliases.css">
+  <link rel="stylesheet" href="privacy-audit.css">
+  <link rel="stylesheet" href="privacy-hash.css">
+  <link rel="stylesheet" href="privacy-academy.css">
+  <script type="module" src="privacy-shell.js"></script>
+</head>
+<body class="privacy-page">
+  <header>
+    <div class="privacy-top">
+      <a href="./index.html" class="privacy-brand"><img src="icon.svg" width="36" height="40" alt=""> MilinPass <small>3.0</small></a>
+      <div class="privacy-top-actions">
+        <label><span class="sr-only" data-p="lang">Язык</span><select id="privacy-language" aria-label="Язык"><option value="ru">RU</option><option value="en">EN</option><option value="uk">UK</option></select></label>
+        <label><span class="sr-only" data-p="theme">Тема</span><select id="privacy-theme" aria-label="Тема"><option value="midnight">Midnight</option><option value="amoled">AMOLED</option><option value="aurora">Aurora</option><option value="light">Light</option></select></label>
+      </div>
+    </div>
+  </header>
+  <main class="privacy-main">
+    <section class="privacy-hero">
+      <div><p class="privacy-kicker">MILIN / PRIVACY STUDIO</p><h1 data-p="title">Твоя приватность. Твои правила.</h1><p data-p="desc">Локальная лаборатория для проверки файлов, создания псевдонимов и обучения цифровой безопасности.</p></div>
+      <span class="privacy-offline" data-p="local">● Локальная обработка</span>
+      <div class="privacy-notice"><strong data-p="noticeTitle">Не вводите реальные секреты на общем сайте.</strong> <span data-p="notice">Для конфиденциальных файлов используйте доверенную локальную копию на отдельном адресе localhost. Studio не обращается к истории паролей и не отправляет содержимое файлов в сеть.</span></div>
+      <a class="privacy-back" href="./index.html" data-p="back">← Генератор паролей</a>
+    </section>
+    <noscript>JavaScript required / Включите JavaScript.</noscript>
+    <div class="privacy-tabs" role="tablist" aria-label="Privacy Studio">
+      <button id="privacy-tab-files" role="tab" type="button" aria-controls="privacy-files" aria-selected="true"><span aria-hidden="true">🔐</span><span data-p="files">Файлы</span></button>
+      <button id="privacy-tab-aliases" role="tab" type="button" aria-controls="privacy-aliases" aria-selected="false" tabindex="-1"><span aria-hidden="true">🎭</span><span data-p="aliases">Псевдонимы</span></button>
+      <button id="privacy-tab-audit" role="tab" type="button" aria-controls="privacy-audit" aria-selected="false" tabindex="-1"><span aria-hidden="true">🛡️</span><span data-p="audit">Аудит</span></button>
+      <button id="privacy-tab-hash" role="tab" type="button" aria-controls="privacy-hash" aria-selected="false" tabindex="-1"><span aria-hidden="true">#</span><span data-p="hash">Crypto Lab</span></button>
+      <button id="privacy-tab-academy" role="tab" type="button" aria-controls="privacy-academy" aria-selected="false" tabindex="-1"><span aria-hidden="true">🎓</span><span data-p="academy">Академия</span></button>
+    </div>
+    <section class="privacy-card">
+      <div id="privacy-files" role="tabpanel" aria-labelledby="privacy-tab-files"></div>
+      <div id="privacy-aliases" role="tabpanel" aria-labelledby="privacy-tab-aliases" hidden></div>
+      <div id="privacy-audit" role="tabpanel" aria-labelledby="privacy-tab-audit" hidden></div>
+      <div id="privacy-hash" role="tabpanel" aria-labelledby="privacy-tab-hash" hidden></div>
+      <div id="privacy-academy" role="tabpanel" aria-labelledby="privacy-tab-academy" hidden></div>
+    </section>
+    <p class="privacy-footer" data-p="footer">Без регистрации. Без фоновых запросов. Изменение языка очищает временные данные и текущие упражнения.</p>
+    <p id="privacy-status" class="privacy-footer" role="status"></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,18 @@
+/* Scoped local-file interface, compatible with MilinPass themes. */
+.privacy-files{display:grid;gap:12px;min-width:0;padding:16px;border:1px solid var(--border,#ffffff24);border-radius:16px}
+.privacy-file-title{font-size:clamp(1.15rem,3vw,1.45rem);margin:0}
+.privacy-file-note{font-size:.87rem;line-height:1.55;opacity:.82;overflow-wrap:anywhere;margin:0}
+.privacy-file-warning{border:1px solid #d5a74a;border-radius:10px;padding:12px;font-size:.95rem;line-height:1.5;margin:0}
+.privacy-file-command{display:block;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;border:1px solid var(--border,#ffffff24);border-radius:9px}
+.privacy-file-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px;min-width:0}
+.privacy-file-field{display:grid;gap:5px;font-size:.88rem;min-width:0}
+.privacy-file-field :is(input,select){max-width:100%;width:100%;min-width:0;min-height:44px;padding:8px 10px;border:1px solid var(--border,#ffffff24);border-radius:9px;color:inherit;background:var(--panel,#182236);font:inherit}
+.privacy-file-field input[type=file]{padding:7px;overflow:hidden}
+.privacy-file-field[hidden]{display:none}
+.privacy-file-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.privacy-file-button{min-height:44px;padding:9px 13px;border:1px solid var(--border,#ffffff24);border-radius:9px;background:var(--panel,#182236);color:inherit;font:inherit;cursor:pointer}
+.privacy-file-primary{border-color:var(--accent,#79ddc4)}
+.privacy-file-button:disabled{opacity:.5;cursor:not-allowed}
+.privacy-files :is(button,input,select):focus-visible{outline:2px solid var(--accent,#79ddc4);outline-offset:2px}
+.privacy-file-status{font-size:.88rem;line-height:1.5;overflow-wrap:anywhere;margin:0}
+@media(max-width:520px){.privacy-files{padding:10px;gap:10px}.privacy-file-form{grid-template-columns:1fr}.privacy-file-actions{align-items:stretch}.privacy-file-button{flex:1 1 100%}}

@@ -545,3 +545,12 @@ dialog #toast { position: static; max-width: 100%; margin: 0; width: auto; }
 #signalList:empty { display:none; }
 #exposureStatus:empty { display:none; }
 @media (max-width:480px) { .toolkit-banner { padding:14px; align-items:stretch; flex-direction:column; gap:10px; } .toolkit-banner button { justify-content:center; } }
+
+.privacy-studio-link { display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 16px;padding:14px 20px;border-radius:17px;border:1px solid var(--tint);background:linear-gradient(110deg,var(--shade),var(--panel));color:var(--text);text-decoration:none; }
+.privacy-studio-link div { display:grid;gap:3px;min-width:0; }
+.privacy-studio-link small { color:var(--lavender);font-size:10px;font-weight:780;letter-spacing:.13em; }
+.privacy-studio-link strong { font-size:17px; }
+.privacy-studio-link span { font-size:13px;color:var(--muted); }
+.privacy-studio-link b { color:var(--lavender);font-size:24px; }
+.privacy-studio-link:hover { border-color:var(--lavender); }
+@media(max-width:480px) { .privacy-studio-link {padding:12px 14px;} .privacy-studio-link strong {font-size:15px;} }

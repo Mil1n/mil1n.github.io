@@ -1,7 +1,7 @@
 {
   "name": "MilinPass",
   "short_name": "MilinPass",
-  "description": "Генератор паролей, кодовых фраз и PIN-кодов с офлайн-режимом.",
+  "description": "Генератор паролей, кодовых фраз и PIN-кодов, Privacy Studio и офлайн-режим.",
   "lang": "ru",
   "start_url": "./index.html",
   "scope": "./",

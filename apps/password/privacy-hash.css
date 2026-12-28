@@ -1,0 +1,12 @@
+/* Scoped checksum UI. Existing themes supply text/background colors. */
+.privacy-hash{display:grid;gap:12px;min-width:0;color:inherit}
+.privacy-hash h3,.privacy-hash p{margin:0;line-height:1.55}.privacy-hash p,.privacy-hash small{overflow-wrap:anywhere;line-height:1.55}
+.privacy-hash-warning{padding:10px 12px;border:1px solid rgba(245,179,73,.65);border-radius:11px;background:rgba(245,179,73,.08)}
+.privacy-hash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;align-items:end;min-width:0}
+.privacy-hash label{display:grid;gap:5px;min-width:0;font-size:.92em;font-weight:650}
+.privacy-hash :is(input,textarea,select){min-width:0;max-width:100%;width:100%;padding:10px 12px;box-sizing:border-box;font:inherit;color:inherit;border:1px solid rgba(127,127,127,.55);border-radius:10px;background:rgba(127,127,127,.10);min-height:44px}
+.privacy-hash input[type=file]{font-size:.86em}.privacy-hash input::file-selector-button{max-width:100%;padding:7px 8px;border:1px solid rgba(127,127,127,.55);border-radius:7px;color:inherit;background:rgba(127,127,127,.15);cursor:pointer}
+.privacy-hash select option{background:Canvas;color:CanvasText}.privacy-hash textarea{font-family:JetBrains,monospace;font-size:.85em;overflow-wrap:anywhere;white-space:pre-wrap;resize:vertical;min-height:72px}
+.privacy-hash-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.privacy-hash-button{min-height:44px;max-width:100%;width:fit-content;padding:9px 14px;border:1px solid rgba(127,127,127,.6);border-radius:10px;background:rgba(127,127,127,.12);color:inherit;font:inherit;cursor:pointer;overflow-wrap:anywhere}.privacy-hash-button:disabled{opacity:.5;cursor:not-allowed}
+.privacy-hash-status,.privacy-hash-comparison{min-height:1.4em;font-size:.9em}.privacy-hash-comparison[data-result=match]{border-left:3px solid #3fbf9a;padding-left:9px}.privacy-hash-comparison[data-result=mismatch],.privacy-hash-comparison[data-result=invalid]{border-left:3px solid #ea9752;padding-left:9px}
+.privacy-hash :is(button,input,select,textarea):focus-visible{outline:2px solid #81a9ff;outline-offset:2px}

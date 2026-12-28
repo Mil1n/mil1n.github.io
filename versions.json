@@ -22,9 +22,9 @@
       "slug": "password",
       "title": "MilinPass",
       "branch": "master",
-      "publishedSha": "31cf71dd2324bb71bcda14728204624fc2ec2b70",
-      "publishedAt": "2026-12-28T01:09:58.718795+00:00",
-      "packageVersion": "2.1.0"
+      "publishedSha": "5cb419145a614eaf522a64a9d242f56bc7dd60da",
+      "publishedAt": "2026-12-28T10:31:00.624966+00:00",
+      "packageVersion": "3.0.0"
     },
     {
       "repo": "Ultimate-Timer",
@@ -176,12 +176,12 @@
     }
   ],
   "portalVersion": "3.0.0",
-  "updatedAt": "2026-12-28T09:45:25.604051+00:00",
+  "updatedAt": "2026-12-28T10:31:00.624966+00:00",
   "lastCheckedAt": "2026-12-28T01:16:21.404Z",
   "latestHeads": {
     "Calculator": "f02581d279a18be6a33c1a0344ab356c40a80d51",
     "Global-Converter": "1e446ed4f43bf60dc45bddf74fd9c448fa130f85",
-    "Password-Generator": "31cf71dd2324bb71bcda14728204624fc2ec2b70",
+    "Password-Generator": "5cb419145a614eaf522a64a9d242f56bc7dd60da",
     "Ultimate-Timer": "203236066f1568934535eade8d6d066cfa2ab9ac",
     "Weather-Pulse": "3d00f758343628e99a834688fdb23591f608b1d7",
     "Calculator-BMI": "10d068d8199af5a5dc5ba1e6f46df0cf3a0896bb",

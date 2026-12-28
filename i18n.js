@@ -480,7 +480,7 @@ const UI_EN={
   "Сыграй во все семь игр": "Play all seven games",
   "Научный калькулятор, графики, история и конвертация.": "Scientific calculator, graphs, history and conversions.",
   "Валюты, единицы, часовые пояса и быстрые вычисления.": "Currencies, units, time zones and quick calculations.",
-  "Пароли, токены, UUID, проверка утечек и Security Toolkit.": "Passwords, tokens, UUIDs, breach checks and security toolkit.",
+  "Privacy Studio: пароли, токены, псевдонимы, аудит, хэши файлов и академия безопасности.": "Privacy Studio: passwords, tokens, aliases, audit, file hashes and safety academy.",
   "Time Studio: таймеры, Pomodoro, график смен, план дня, бюджеты времени, дедлайны и отчёты.": "Time Studio: timers, Pomodoro, work log, day planner, time budgets, deadlines and reports.",
   "Intelligence: прогноз, архив погоды, поездки, ансамбль моделей, личные предупреждения и качество воздуха.": "Intelligence: forecast, weather archive, trips, model ensemble, personal alerts and air quality.",
   "Расчёт индекса массы тела и история измерений.": "Body mass index calculation and measurement history.",

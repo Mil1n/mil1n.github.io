@@ -24,7 +24,7 @@
     "title": "MilinPass",
     "category": "Инструменты",
     "slug": "password",
-    "description": "Пароли, токены, UUID, проверка утечек и Security Toolkit.",
+    "description": "Privacy Studio: пароли, токены, псевдонимы, аудит, хэши файлов и академия безопасности.",
     "kind": "web",
     "logo": "apps/password/icon.svg",
     "branch": "master"

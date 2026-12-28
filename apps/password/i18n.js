@@ -1,4 +1,6 @@
 const messages = {
+  privacyStudioTitle:['Студия приватности','Privacy Studio','Студія приватності'],
+  privacyStudioIntro:['Файлы, псевдонимы, аудит, хэши и обучение.','Files, aliases, audit, checksums and training.','Файли, псевдоніми, аудит, хеші та навчання.'],
   labTitle:['Локальная лаборатория','Local safety lab','Локальна лабораторія'],
   labNote:['Сравните до трёх паролей на повторное использование, длину и распространённые шаблоны. Ничего не передаётся, не сохраняется; поля очищаются сразу после проверки. Это не гарантия безопасности.','Compare up to three passwords for reuse, length and common patterns. Nothing is sent or saved; fields clear immediately. Not a security guarantee.','Порівняйте до трьох паролів на повторне використання, довжину та поширені шаблони. Нічого не надсилається і не зберігається; поля очищаються одразу. Це не гарантія безпеки.'],
   labFirst:['Пароль 1','Password 1','Пароль 1'], labSecond:['Пароль 2','Password 2','Пароль 2'],labThird:['Пароль 3','Password 3','Пароль 3'],
