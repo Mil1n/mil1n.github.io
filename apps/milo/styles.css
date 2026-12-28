@@ -357,3 +357,12 @@ dialog:has(.reader) { width: min(660px, 94vw); }
 .arrival .prose { animation: reveal .32s ease-out; }
 @keyframes reveal { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { .arrival .prose { animation: none; } }
+
+/* Milo Intelligence: deliberately scoped to the new control panel. */
+.intelligenceHead{display:flex;gap:12px;align-items:center;padding:15px;border:1px solid var(--border,#d9dee3);border-radius:16px;background:color-mix(in srgb,var(--accent,#ff6525) 9%,transparent)}
+.intelligenceHead h3{margin:0 0 2px}.intelligenceSummary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.intelligenceMetric{display:grid;gap:4px;padding:12px;border:1px solid var(--border,#d9dee3);border-radius:12px;overflow-wrap:anywhere}.intelligenceMetric small{font-size:.76rem}.intelligenceMetric strong{font-size:1.04rem}
+.intelligenceActions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.intelligenceActions button{font-size:.85rem;max-width:100%;overflow-wrap:anywhere;white-space:normal;text-align:left}
+.intelligenceTool{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin:9px 0}.intelligenceTool button{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left}
+#workspaceLabel{font-size:.72rem;color:var(--muted);max-width:85px;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:440px){.intelligenceSummary{grid-template-columns:repeat(2,minmax(0,1fr))}.intelligenceMetric:first-child{grid-column:1/-1}.intelligenceTool{display:grid}.intelligenceTool button{width:100%}}
