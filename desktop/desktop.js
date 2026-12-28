@@ -52,7 +52,7 @@ const categoryGroup=p=>groupOrder.find(g=>g.category===p.category)||groupOrder.f
 function groupShortcuts(items,makeIcon){
  const buckets=new Map(groupOrder.map(g=>[g.id,[]]));
  for(const p of items)buckets.get(categoryGroup(p).id).push(p);
- const columns=[['system'],['productivity','ai','media','other'],['games','tools']];
+ const columns=[['games','tools'],['productivity','ai','media','other'],['system']];
  return columns.map((ids,i)=>{
   const col=node('div','shortcut-column shortcut-column-'+i);
   for(const id of ids){const g=groupOrder.find(x=>x.id===id),rows=buckets.get(id);
@@ -261,7 +261,7 @@ function renderSystem(state){const parent=state.panel;const kind=state.p.system;
  if(kind==='settings'){
   panelHeading(parent,'Настройки рабочего стола','Обои, ярлыки и параметры сохраняются только в текущем браузере.');
   const c=block(parent,'Обои','Выбери атмосферу рабочего пространства.');const choices=node('div','wallpapers');for(const [key,label] of [['aurora','Аврора'],['violet','Сумерки'],['ember','Закат'],['mono','Графит']]){const btn=node('button','wall-choice');btn.type='button';btn.setAttribute('aria-pressed',String(wallpaper===key));btn.append(node('div','wall-preview '+key),node('b','',label));btn.addEventListener('click',()=>{wallpaper=key;saveWorkspace();document.body.dataset.wallpaper=key;const perf=extraPrefs();if(perf.wall?.[currentSpaceId]){delete perf.wall[currentSpaceId];storage.write('appearance-v1',perf);appearance()}renderSystem(state)});choices.append(btn)}c.append(choices);
-  const layout=block(parent,E('Порядок ярлыков','Shortcut layout'),E('Группы собирают игры справа сверху, инструменты под ними; система и другие приложения отдельно. Ручная раскладка хранится независимо.','Groups place games in the upper right, utilities below, and system and other apps separately. Manual positions are kept independently.'));
+  const layout=block(parent,E('Порядок ярлыков','Shortcut layout'),E('Группы собирают игры слева сверху, инструменты под ними; система и другие приложения отдельно, виджеты справа. Ручная раскладка хранится независимо.','Groups place games in the upper left, utilities below, system and other apps separately, and widgets on the right. Manual positions are kept independently.'));
   const arrangement=node('div','plus-actions');
   for(const [mode,label] of [['grouped',E('По категориям','Grouped')],['manual',E('Ручной режим','Manual')]]){
    const b=button(label,label,'btn-secondary');b.setAttribute('aria-pressed',String(desktopLayout===mode));b.onclick=()=>{desktopLayout=mode;saveWorkspace();renderIcons();renderSystem(state)};arrangement.append(b)

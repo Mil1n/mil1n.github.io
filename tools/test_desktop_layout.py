@@ -86,7 +86,9 @@ try:
         assert games['y']<tools['y']
         if w>=1000:
             system=page.locator('.shortcut-group[data-category=system]').bounding_box()
-            assert games['x']>system['x']
+            assert games['x']<system['x']
+            if w>1440:
+                widget=page.locator('#widget-stack').bounding_box();assert widget and widget['x']>system['x']
             assert layout['scrollH']<=layout['h']+1,layout
         shot(page,f'grouped-{w}')
         maison=launch(page,'MAISON-ROYALE')
