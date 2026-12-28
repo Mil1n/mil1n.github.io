@@ -11,6 +11,61 @@
     "sourceRepo": "mil1n.github.io"
   },
   {
+    "repo": "MIL1N-Flow",
+    "title": "MIL1N Flow",
+    "category": "Продуктивность",
+    "slug": "flow",
+    "description": "Конструктор локальных сценариев с подтверждением запуска приложений.",
+    "kind": "local",
+    "logo": "apps/flow/icon.svg",
+    "distribution": "browser-only",
+    "sourceRepo": "mil1n.github.io"
+  },
+  {
+    "repo": "MIL1N-Command-Center",
+    "title": "MIL1N Command Center",
+    "category": "AI и разработка",
+    "slug": "command-center",
+    "description": "Локальный разбор команд и запуск приложений по подтверждённому плану.",
+    "kind": "local",
+    "logo": "apps/command-center/icon.svg",
+    "distribution": "browser-only",
+    "sourceRepo": "mil1n.github.io"
+  },
+  {
+    "repo": "MIL1N-Vault",
+    "title": "MIL1N Vault",
+    "category": "Продуктивность",
+    "slug": "vault",
+    "description": "Зашифрованные локальные заметки и вложения с резервными копиями.",
+    "kind": "local",
+    "logo": "apps/vault/icon.svg",
+    "distribution": "browser-only",
+    "sourceRepo": "mil1n.github.io"
+  },
+  {
+    "repo": "MIL1N-Media-Center",
+    "title": "MIL1N Media Center",
+    "category": "Медиа",
+    "slug": "media-center",
+    "description": "Просмотр и воспроизведение выбранных локальных медиафайлов.",
+    "kind": "local",
+    "logo": "apps/media-center/icon.svg",
+    "distribution": "browser-only",
+    "sourceRepo": "mil1n.github.io"
+  },
+  {
+    "repo": "MIL1N-Device-Hub",
+    "title": "MIL1N Connect · Device Hub",
+    "category": "AI и разработка",
+    "slug": "connect",
+    "description": "Локальный каталог устройств и защищённая ручная проверка состояния сервера.",
+    "kind": "local",
+    "logo": "apps/connect/icon.svg",
+    "distribution": "browser-only",
+    "sourceRepo": "mil1n.github.io"
+  },
+  {
     "repo": "MIL1N-Image-Studio",
     "title": "MIL1N Image Studio",
     "category": "Медиа",

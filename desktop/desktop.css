@@ -89,3 +89,28 @@ body[data-wallpaper=mono] .workspace{background-image:var(--custom-wall,none),ra
 .compact-workspace .resize-handle,.compact-workspace .max-control{display:none}
 @media(min-width:751px) and (max-width:950px){.shortcut-column-0 .shortcut-group-grid,.shortcut-column-2 .shortcut-group-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:600px){.shortcut-column-0 .shortcut-group-grid,.shortcut-column-1 .shortcut-group-grid,.shortcut-column-2 .shortcut-group-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Each embedded app gets its own recoverable loading state; the shell remains live. */
+.window-body.embedded-body .app-load-state{position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding:clamp(10px,3vw,24px);background:linear-gradient(145deg,#172735f5,#111c29f5);text-align:center;overflow:auto}
+.app-load-card{width:min(100%,440px);padding:clamp(12px,3vw,25px);border:1px solid #9bdac23d;background:#13212ff0;border-radius:16px;box-shadow:0 12px 26px #0005}
+.app-load-mark{display:grid;place-items:center;margin:auto auto 13px;width:44px;height:44px;border-radius:14px;background:#80e1b31a;color:var(--accent);font:800 24px/1 system-ui}
+.app-load-heading{display:block;color:var(--text);font-size:clamp(15px,2.1vw,20px)}
+.app-load-detail{margin:8px 0 15px;color:var(--muted);font-size:13px;line-height:1.55}
+.app-load-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.window-body .app-load-state.app-load-soft{inset:auto 0 0;background:transparent;padding:8px;display:flex;justify-content:center;pointer-events:none}
+.app-load-soft .app-load-card{width:min(100%,570px);padding:9px 12px;pointer-events:auto}
+.app-load-soft .app-load-mark{display:none}.app-load-soft .app-load-heading{font-size:14px}.app-load-soft .app-load-detail{font-size:11px;margin:4px 0 7px}.app-load-soft .app-load-actions .btn-primary,.app-load-soft .app-load-actions .btn-secondary{font-size:11px;min-height:28px;padding:4px 8px}
+.app-window[data-load-state=loading] .app-load-mark{animation:app-load-spin 1.4s linear infinite}
+@keyframes app-load-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.app-window[data-load-state=loading] .app-load-mark{animation:none}}
+@media(max-width:600px){.window-controls{gap:1px}.window-controls .reload-app{min-width:25px}}
+
+/* More native apps without crowding short laptop desktops. The middle groups
+   can wrap into additional columns; phone layout and saved manual coordinates
+   remain unchanged. The icon area still scrolls when the display is very short. */
+@media(min-width:951px) and (max-height:800px){
+ .grouped-desktop .desktop-icons.grouped-icons{padding-bottom:9px}
+ .shortcut-column-1 .shortcut-group-grid{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}
+ .shortcut-column{gap:7px}
+ .shortcut-group{padding:6px}
+ .grouped-icons .desktop-icon{height:66px;padding:2px;gap:2px}
+ .grouped-icons .desktop-icon .app-logo{width:34px;height:34px}
+}

@@ -102,7 +102,7 @@ try:
             handle=maison.locator('.resize-handle').bounding_box();before=dimensions(maison)['body']
             page.mouse.move(handle['x']+8,handle['y']+8);page.mouse.down();page.mouse.move(handle['x']-90,handle['y']-70,steps=6);page.mouse.up()
             assert dimensions(maison)['body'][0]<before[0];check_scale(maison,90)
-        maison.locator('.window-controls button').nth(1).click()  # minimize (external is first)
+        maison.get_by_role('button',name='Свернуть',exact=True).click()
         assert not maison.is_visible()
         page.locator('.dock-button[aria-label="Maison Royale"]').click()
         assert maison.is_visible()

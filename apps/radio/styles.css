@@ -328,3 +328,17 @@ body:has(dialog[open]) { overflow: hidden; }
 @media(max-width:750px){.wrapped-kpis strong{font-size:17px}.city-times{grid-template-columns:repeat(2,minmax(0,1fr))}#modal.theater #modalContent .compact{display:flex;flex-direction:column}#modal.theater #fullCover .art{width:min(62vw,320px);height:min(62vw,320px)}.pro-player{width:100%}}
 
 #world .station-pin{fill:#4debd2;stroke:#0c2333;stroke-width:2;cursor:pointer}#world .station-pin:hover,#world .station-pin:focus{fill:#fff;stroke:#4debd2;stroke-width:4}#profileSelect{max-width:100%}
+
+/* Directory freshness is distinct from this browser's actual tuning result. */
+#directoryStatus:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;text-align:left;margin:12px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.catalog-status-text{flex:1 1 200px;min-width:0;display:grid;gap:3px}
+#catalogRefresh{flex:0 0 auto;min-height:36px}
+#catalogRefresh:disabled{opacity:.55;cursor:default}
+.signal-badge.catalog{color:#8adca8!important}
+.signal-badge.stale{color:#ffc480!important}
+.playback-badge{font-size:10px!important;display:block}
+.playback-badge[hidden]{display:none}
+.playback-badge.ok{color:#8adca8!important}
+.playback-badge.bad{color:#fca1a1!important}
+
+.station-main .titles .signal-badge,.station-main .titles .playback-badge{white-space:normal;overflow-wrap:anywhere;line-height:1.3}

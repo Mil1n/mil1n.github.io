@@ -3,6 +3,12 @@
 const LANG_KEY='mil1n-os:language';
 const uiLanguage=(()=>{try{return localStorage.getItem(LANG_KEY)==='en'?'en':'ru'}catch{return 'ru'}})();
 const UI_EN={
+ "Конструктор локальных сценариев с подтверждением запуска приложений.":"Local workflow builder with confirmed app launching.",
+ "Локальный разбор команд и запуск приложений по подтверждённому плану.":"Local command parsing and confirmed app launch plans.",
+ "Зашифрованные локальные заметки и вложения с резервными копиями.":"Encrypted local notes and attachments with backups.",
+ "Просмотр и воспроизведение выбранных локальных медиафайлов.":"Viewing and playback of selected local media files.",
+ "Локальный каталог устройств и защищённая ручная проверка состояния сервера.":"Local device inventory and authenticated manual server status checks.",
+
  "Локальная работа с PDF: просмотр, объединение, извлечение и поворот страниц.":"Local PDF viewer, merging, page extraction and rotation.",
  "Личный бюджет, доходы и расходы, цели и рассрочки. Данные хранятся локально.":"Personal budgeting, income and expenses, goals and installments. Data stays local.",
  "Инструменты разработчика: JSON, сравнение текстов, регулярные выражения, кодировки и хэши.":"Developer tools: JSON, text comparison, regular expressions, encodings and hashes.",

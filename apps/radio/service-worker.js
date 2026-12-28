@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "radio-online-" + encodeURIComponent(new URL(self.registration.scope).pathname) + "-";
-const CACHE_NAME = CACHE_PREFIX + "v7";
+const CACHE_NAME = CACHE_PREFIX + "v8";
 const APP_SHELL = [
   "./", "./index.html", "./styles.css", "./app.js", "./manifest.json", "./icon.svg",
   "./js/stations.js", "./js/catalog.js", "./js/metadata.js", "./js/player.js",

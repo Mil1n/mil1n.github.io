@@ -76,8 +76,8 @@
       "slug": "radio",
       "title": "Radio Online · Radio Studio",
       "branch": "master",
-      "publishedSha": "48fb9b009166c8397c9d77cd2d3b5fbf27c12957",
-      "publishedAt": "2026-12-28T19:58:32.070149+00:00"
+      "publishedSha": "f5aa1b2e60a696d2d9ed8a5bb16a5d1c8b37e1fa",
+      "publishedAt": "2026-12-28T20:43:13.113256+00:00"
     },
     {
       "repo": "Snake-Game",
@@ -136,8 +136,8 @@
       "slug": "maison",
       "title": "Maison Royale",
       "branch": "master",
-      "publishedSha": "44787e65acdeb2235f5d785416d1ee7fa81ed15e",
-      "publishedAt": "2026-12-28T20:01:15.607374+00:00",
+      "publishedSha": "45f26b0668f971504529abdd6883b09b99946890",
+      "publishedAt": "2026-12-28T20:39:19.631020+00:00",
       "packageVersion": "2.1.0"
     },
     {
@@ -185,8 +185,8 @@
       "packageVersion": "3.1.0"
     }
   ],
-  "portalVersion": "3.2.0",
-  "updatedAt": "2026-12-28T20:21:57.376997+00:00",
+  "portalVersion": "3.3.0",
+  "updatedAt": "2026-12-28T20:44:28.328825+00:00",
   "lastCheckedAt": "2026-12-28T01:16:21.404Z",
   "latestHeads": {
     "Calculator": "f02581d279a18be6a33c1a0344ab356c40a80d51",
@@ -197,14 +197,14 @@
     "Calculator-BMI": "1c4fb9effb123c633de608629453820592b01ba1",
     "To-Do": "4295415f277732b736c8b3697c7fb8e373941dfd",
     "Habit-Tracker": "214bd6edd5b99725ccdb349d2fffa763af820df3",
-    "Radio-Online": "48fb9b009166c8397c9d77cd2d3b5fbf27c12957",
+    "Radio-Online": "f5aa1b2e60a696d2d9ed8a5bb16a5d1c8b37e1fa",
     "Snake-Game": "ab79c1233edefec1c8ddbae8c61ba175a69ce1a3",
     "Tic-Tac-Toe-Game": "fbf0e24e843443873968365388d09d7f24661b71",
     "Guess-The-Number-Game": "67e103b7de32b9fa7afe45c9182a7536df330c45",
     "Checkers": "4d5c27ab9995ab8853d3fa0233976fbdb88b0b52",
     "Chess": "ee4663d863aa25701690138f1fec249ebf1026bf",
     "3D-Game-Vector": "115858836c8f6ed36a3d1091937c5ef9f9662f2c",
-    "MAISON-ROYALE": "44787e65acdeb2235f5d785416d1ee7fa81ed15e",
+    "MAISON-ROYALE": "45f26b0668f971504529abdd6883b09b99946890",
     "Chat-Bot": "41eea7f07983f7b4610c1ff5fd27751f028ce93c",
     "Chat-Bot-Hacker": "90f62f6576882625814c17f6fc90859bad0e4a76",
     "captcha": "146853233436f461d7fec3b53f8049e9efc57a56",

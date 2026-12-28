@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {LIMITS,emptyVault,validateData,addNote,addFile,createVault,unlock,seal,parseEnvelope,fromB64,toB64,summarize} from './core.mjs';
+const password='synthetic-password-for-test',wrong='wrong-password-for-test';
+const source=addFile(addNote(emptyVault(),'PRIVATE test title','test note only'),'sample.txt',new TextEncoder().encode('test attachment'));
+const created=await createVault(password,source),raw=JSON.stringify(created.envelope);
+test('AES-GCM ciphertext round-trip, no plaintext fields',async()=>{assert(!raw.includes('PRIVATE test title'));assert(!raw.includes('test note only'));assert(!raw.includes(password));assert.equal(created.key.extractable,false);assert.deepEqual((await unlock(raw,password)).data,source)});
+test('unique IV on every save, same salt and correct data',async()=>{const e=await seal(created.key,created.envelope.salt,source);assert.notEqual(e.iv,created.envelope.iv);assert.equal(e.salt,created.envelope.salt);assert.deepEqual((await unlock(JSON.stringify(e),password)).data,source)});
+test('reject wrong password and tampered ciphertext',async()=>{await assert.rejects(unlock(raw,wrong),e=>e.code==='unlock');const e=parseEnvelope(raw),b=fromB64(e.data,1800000);b[0]^=1;await assert.rejects(unlock(JSON.stringify({...e,data:toB64(b)}),password),e=>e.code==='unlock')});
+test('reject malformed or weakened backup settings',()=>{for(const change of [{iterations:1},{version:2},{iv:'AA=='},{salt:'AA=='},{data:'?==='}])assert.throws(()=>parseEnvelope(JSON.stringify({...created.envelope,...change})));assert.throws(()=>parseEnvelope('x'.repeat(LIMITS.envelope+1)))});
+test('file and note caps, portable summary',()=>{assert.deepEqual(summarize(source),{notes:1,files:1,bytes:15});assert.throws(()=>addFile(source,'x',new Uint8Array(LIMITS.file+1)));assert.throws(()=>addNote(source,'title','a'.repeat(LIMITS.note+1)));assert.throws(()=>validateData({version:1,items:[source.items[0],source.items[0]]}));assert.throws(()=>addNote(source,' ','body'))});
+test('password minimum enforced',async()=>{await assert.rejects(createVault('short'),e=>e.code==='password')});

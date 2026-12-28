@@ -59,7 +59,7 @@ let scanPool = [];
 function nextStation(automatic = false) {
   const current = player.current;
   const allowed = s => !automatic || !player.failed.has(stationId(s));
-  const prefer = list => {if (!automatic) return list;const healthy=list.filter(s => RadioExperience.status(s)?.status !== "failed");return healthy.length?healthy:list};
+  const prefer = list => {if (!automatic) return list;const healthy=list.filter(s => RadioExperience.status(s)?.status !== "failed");const candidates=healthy.length?healthy:list;return candidates.filter(s=>directoryStatus(s).state!=="unavailable").concat(candidates.filter(s=>directoryStatus(s).state==="unavailable"))};
   let next;
   if (player.mode === "travel") {
     const choices = prefer(starterStations.filter(s => s.countrycode !== current?.countrycode && allowed(s)));
@@ -137,13 +137,13 @@ function updatePlayer() {
   const playing = state === "playing";
   const labels = {
     reconnecting: "Переподключение…", connecting: "Подключение…",
-    offline: "Ждём сеть…", error: "Нет подключения", paused: "Пауза",
+    offline: "Нет сети по данным браузера", error: "Не удалось включить эфир", paused: "Пауза",
   };
   const meta = track ? [track.artist, track.title].filter(Boolean).join(" — ") : summary(s);
   document.body.classList.toggle("is-playing", playing);
   $("currentName").textContent = s.name;
   $("currentInfo").textContent = labels[state] || meta;
-  $("currentInfo").title = meta;
+  $("currentInfo").title = [labels[state] || meta, RadioExperience.label(s)].filter(Boolean).join(" · ");
   document.title = playing ? `${track?.title || s.name} · Radio Online` : "Radio Online — радио со всего мира";
   const coverKey = stationId(s) + (track?.cover || "");
   if (lastCover !== coverKey) {
@@ -246,6 +246,8 @@ function settingsMenu() {
       <option value="night">Ночной</option><option value="day">Дневной</option><option value="rock">Рок</option>
       <option value="news">Новости</option><option value="retro">Ретро</option>
     </select></label>
+    <label class="field"><span><input id="autoFallback" type="checkbox" ${player.autoFallback?"checked":""}> Автопереход на другую станцию при сбое</span></label>
+    <p class="hint">Если отключено, при сбое плеер останется на выбранной станции. Громкость и список не изменятся.</p>
     <button class="subtle" id="radioBackup">Копия библиотеки</button>
     <button class="subtle" id="sleepTimer">${icon("moon")}Таймер сна</button>
     <p class="hint">Пробел — воспроизведение или пауза. N — следующая станция. / — поиск.</p>
@@ -261,6 +263,7 @@ function settingsMenu() {
     save("host-mode", hostMode);
     updateHost(player.current);
   };
+  $("autoFallback").onchange = e => player.setFallback(e.target.checked);
   $("sleepTimer").onclick = timerMenu;
   $("radioBackup").onclick = fullLibraryBackup;
 }

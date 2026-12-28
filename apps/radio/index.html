@@ -133,7 +133,7 @@
           <label>Сортировка<select id="sortSelect"><option value="default">По умолчанию</option><option value="votes">Популярные</option><option value="bitrate">Качество</option><option value="name">Название</option><option value="language">Язык</option><option value="stability">Стабильность</option></select></label>
         </div>
         <div class="actions">
-          <label><input id="verifiedOnly" type="checkbox"> Проверены каталогом</label>
+          <label><input id="verifiedOnly" type="checkbox"> Доступны по каталогу (до 48 ч)</label>
           <label><input id="russianGlobal" type="checkbox"> Русскоязычные со всего мира</label>
           <button class="text-btn" id="resetFilters">Сбросить</button>
         </div>
@@ -148,15 +148,17 @@
           <button data-preset="random">Случайная страна</button>
         </div>
       </div>
+      <div id="directoryStatus">
+        <div class="catalog-status-text"><span id="statusLine" role="status"></span>
+          <small>Проверки каталога не гарантируют эфир. Состояние обновляется каждые 15 мин, пока открыт каталог.</small></div>
+        <button id="catalogRefresh" class="subtle" type="button">Обновить список</button>
+        <button id="retry" class="text-btn" hidden>Попробовать снова</button>
+      </div>
       <div id="genres" class="chips" aria-label="Быстрый выбор жанра"></div>
       <p class="hint" id="pageNote" hidden></p>
       <ul id="stationList" aria-label="Радиостанции"></ul>
       <div id="empty" hidden></div>
       <button id="showMore" class="subtle" hidden>Показать ещё</button>
-      <div id="directoryStatus">
-        <span id="statusLine" role="status"></span>
-        <button id="retry" class="text-btn" hidden>Попробовать снова</button>
-      </div>
     </section>
   </main>
 

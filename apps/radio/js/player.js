@@ -11,6 +11,7 @@ class RadioPlayer {
     this.volume = Number.isFinite(storedVolume) ? Math.min(1, Math.max(0, storedVolume)) : .85;
     this.muted = !!read("muted", false);
     this.failed = new Set();
+    this.autoFallback = read("auto-fallback", true) !== false;
     this.sleepEnd = 0;
     this.mode = "";
     this.remaining = 0;
@@ -131,6 +132,11 @@ class RadioPlayer {
     this.setState("paused");
   }
 
+  setFallback(enabled) {
+    this.autoFallback = Boolean(enabled);
+    save("auto-fallback", this.autoFallback);
+  }
+
   waitForNetwork() {
     this.release();
     this.setState("offline");
@@ -175,10 +181,10 @@ class RadioPlayer {
       }
       RadioExperience.mark(station,"failed");
       this.failed.add(stationId(station));
-      if (this.failed.size < 8 && this.onNext(true)) return;
+      if (this.autoFallback && this.failed.size < 8 && this.onNext(true)) return;
       this.setMode("");
       this.setState("error");
-      this.onMessage("Нет доступного потока. Попробуйте другую станцию.");
+      this.onMessage(this.autoFallback ? "Не удалось подключиться к выбранным потокам. Попробуйте другую станцию." : "Не удалось подключиться к этой станции. Повторите попытку или выберите другую.");
     };
 
     const watchBuffer = () => {

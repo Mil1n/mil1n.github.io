@@ -8,7 +8,7 @@ function exportFullLibrary(){
   RadioExperience.tick(player,true);
   const payload={format:"radio-online-backup-v1",exportedAt:new Date().toISOString(),
     library:{...library, favoriteIds:[...favoriteIds]},
-    settings:{theme:document.documentElement.dataset.theme,hostMode,volume:player.volume,muted:player.muted,advanced:$("advancedModeToggle").getAttribute("aria-expanded")==="true",daylight:$("daylightToggle").checked},
+    settings:{theme:document.documentElement.dataset.theme,hostMode,volume:player.volume,muted:player.muted,autoFallback:player.autoFallback,advanced:$("advancedModeToggle").getAttribute("aria-expanded")==="true",daylight:$("daylightToggle").checked},
     stats:RadioExperience.exportStats(),health:RadioExperience.exportHealth()};
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));
   a.download="radio-online-library.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);notify("Полная копия скачана")
@@ -20,7 +20,7 @@ function sanitizeFullLibrary(data){
   const favorites=rows("favorites"),history=rows("history",30),queue=rows("queue",30),custom=rows("custom");
   if(!Array.isArray(raw.playlists)||raw.playlists.length>100||!Array.isArray(raw.favoriteIds)||raw.favoriteIds.length>2000)throw Error("Некорректная библиотека");
   const playlists=raw.playlists.map(p=>{if(typeof p?.name!=="string"||!p.name.trim()||p.name.length>48||!Array.isArray(p.items)||p.items.length>1000)throw Error("Некорректная подборка");const items=p.items.map(normalizeStation);if(items.some(x=>!x))throw Error("Некорректная станция в подборке");return {name:p.name,items:uniqueStations(items)}});
-  if(!["night","ocean","retro","light"].includes(settings.theme)||!Object.hasOwn(HOST_LINES,settings.hostMode)||!Number.isFinite(settings.volume)||settings.volume<0||settings.volume>1||typeof settings.muted!=="boolean"||typeof settings.advanced!=="boolean"||typeof settings.daylight!=="boolean")throw Error("Некорректные настройки");
+  if(!["night","ocean","retro","light"].includes(settings.theme)||!Object.hasOwn(HOST_LINES,settings.hostMode)||!Number.isFinite(settings.volume)||settings.volume<0||settings.volume>1||typeof settings.muted!=="boolean"||typeof settings.advanced!=="boolean"||typeof settings.daylight!=="boolean"||(settings.autoFallback!==undefined&&typeof settings.autoFallback!=="boolean"))throw Error("Некорректные настройки");
   return {favorites,history,queue,custom,playlists,favoriteIds:raw.favoriteIds.filter(x=>typeof x==="string"&&x.length<=2300),settings,stats:data.stats,health:data.health}
 }
 function importFullLibrary(){
@@ -43,9 +43,9 @@ function applyFullBackup(d){
   const ids=new Set([...favoriteIds,...d.favoriteIds,...merged.favorites.map(stationId)]);
   const stats=RadioExperience.mergedStats(d.stats),health=RadioExperience.mergedHealth(d.health);
   const values={"favorite-stations":merged.favorites,"favorites":[...ids],history:merged.history,queue:merged.queue,custom:merged.custom,playlists:merged.playlists,
-    "listen-stats-v1":stats,"signal-health-v1":health,theme:d.settings.theme,"host-mode":d.settings.hostMode,volume:d.settings.volume,muted:d.settings.muted,"advanced-mode":d.settings.advanced,"daylight-map":d.settings.daylight};
+    "listen-stats-v1":stats,"signal-health-v1":health,theme:d.settings.theme,"host-mode":d.settings.hostMode,volume:d.settings.volume,muted:d.settings.muted,"advanced-mode":d.settings.advanced,"daylight-map":d.settings.daylight,"auto-fallback":d.settings.autoFallback??player.autoFallback};
   const old=new Map();try{for(const [k,v] of Object.entries(values)){const key="radio-online:"+k;old.set(key,localStorage.getItem(key));localStorage.setItem(key,JSON.stringify(v))}}catch{for(const [key,value] of old)try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value)}catch{}throw Error("Не удалось сохранить. Освободите место в браузере.")}
   Object.assign(library,merged);favoriteIds.clear();ids.forEach(x=>favoriteIds.add(x));RadioExperience.applyImported(stats,health);
   document.documentElement.dataset.theme=d.settings.theme;hostMode=d.settings.hostMode;$("daylightToggle").checked=d.settings.daylight;$("advancedModeToggle").setAttribute("aria-expanded",d.settings.advanced);
-  player.setVolume(d.settings.volume,d.settings.muted);renderDirectory();updatePlayer();updateLiveMap()
+  player.setFallback(d.settings.autoFallback??player.autoFallback);player.setVolume(d.settings.volume,d.settings.muted);renderDirectory();updatePlayer();updateLiveMap()
 }

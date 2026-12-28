@@ -50,12 +50,21 @@ const RadioExperience = (() => {
   function started(s,p) {const r=record(s);r.sessions++;r.last=Date.now();mark(s,"ok");tick(p,true)}
   function mark(s,status) {
     if(!s)return;const id=stationKey(s);health=[{id,status,at:Date.now()},...health.filter(r=>r.id!==id)].slice(0,500);
-    save("signal-health-v1",health)
+    save("signal-health-v1",health);
+    syncCards();
   }
   function status(s) {const r=health.find(x=>x.id===stationKey(s));return r&&Date.now()-r.at<7*86400000?r:null}
-  function score(s){const r=status(s);return (r?.status==="ok"?4:r?.status==="failed"?-4:0)+Number(!!s.lastcheckok)}
-  function label(s){const v=status(s);return v?.status==="ok"?"● Слышал эфир":v?.status==="failed"?"● Недавний сбой":s.lastcheckok?"◇ Проверена каталогом":"○ Не проверена"}
-  function className(s){const v=status(s);return v?.status==="ok"?"ok":v?.status==="failed"?"bad":s.lastcheckok?"catalog":"unknown"}
+  function score(s){const r=status(s),d=directoryStatus(s);return (r?.status==="ok"?4:r?.status==="failed"?-4:0)+(d.state==="verified"?1:d.state==="unavailable"?-1:0)}
+  function catalogLabel(s) {
+    const d=directoryStatus(s);
+    return ({verified:"◇ Каталог: доступна",unavailable:"◇ Каталог: недоступна",stale:"◇ Каталог: устарело",unknown:"○ Каталог: нет проверки"})[d.state] + (d.at?" · "+checkDate(d.at):"");
+  }
+  function playbackLabel(s) {
+    const v=status(s);
+    return v?.status==="ok"?"● Эфир запускался · "+checkDate(v.at):v?.status==="failed"?"● Сбой воспроизведения · "+checkDate(v.at):"";
+  }
+  function label(s){return [catalogLabel(s),playbackLabel(s)].filter(Boolean).join(" · ")}
+  function className(s){return ({verified:"catalog",unavailable:"bad",stale:"stale",unknown:"unknown"})[directoryStatus(s).state]}
   function listenTime(ms){const secs=Math.floor(ms/1000);return secs>=3600?Math.floor(secs/3600)+" ч "+Math.floor(secs%3600/60)+" мин":secs>=60?Math.floor(secs/60)+" мин":secs+" с"}
   function barList(rows) {
     if(!rows.length)return '<p class="hint">Пока нет прослушиваний.</p>';
@@ -72,7 +81,7 @@ const RadioExperience = (() => {
   function mergedStats(other){const map=new Map(stats.rows.map(r=>[r.id,r]));for(const r of cleanStats(other).rows){const old=map.get(r.id);map.set(r.id,old?{...(old.last>r.last?old:r),ms:Math.max(old.ms,r.ms),sessions:Math.max(old.sessions,r.sessions),last:Math.max(old.last,r.last)}:r)}return cleanStats({rows:[...map.values()].sort((a,b)=>b.last-a.last)})}
   function mergedHealth(other){const map=new Map(health.map(r=>[r.id,r]));for(const r of cleanHealth(other)){if((map.get(r.id)?.at||0)<r.at)map.set(r.id,r)}return cleanHealth([...map.values()].sort((a,b)=>b.at-a.at))}
   function applyImported(s,h){stats=cleanStats(s);health=cleanHealth(h);sampleAt=performance.now();heard=null}
-  return {tick,started,mark,status,score,label,className,wrapped,exportStats,exportHealth,mergedStats,mergedHealth,applyImported}
+  return {tick,started,mark,status,score,label,catalogLabel,playbackLabel,className,wrapped,exportStats,exportHealth,mergedStats,mergedHealth,applyImported}
 })();
 
 // A solar terminator drawn in the existing equirectangular map projection.

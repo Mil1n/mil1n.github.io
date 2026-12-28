@@ -29,6 +29,7 @@ let view = "home", selectedGenre = "Все", preset = "";
 let countries = new Set(starterStations.map(s => s.countrycode));
 let stations = starterStations, visible = [], limit = 36;
 let queryTimer, pending, mapScale = 1;
+let lastCatalogAttempt = 0, lastManualRefresh = -Infinity;
 let installPrompt;
 const player = new RadioPlayer({
   onChange: () => { updatePlayer(); RadioStudio.observe(); }, onPlaying: rememberPlay, onNext: nextStation,
@@ -146,6 +147,7 @@ function scaleMap(scale) {
 
 function status(message, retry = false) {
   $("statusLine").textContent = message;
+  $("catalogRefresh").disabled = !!pending && message.startsWith("Обновляем");
   $("retry").hidden = !retry;
 }
 
@@ -172,10 +174,10 @@ function setStations(items) {
   renderDirectory();
 }
 
-function refreshCatalog() {
+function refreshCatalog({ preserveLimit = false, forceChecks = false } = {}) {
   clearTimeout(queryTimer);
   pending?.abort();
-  limit = 36;
+  if (!preserveLimit) limit = 36;
   if (!isCatalog()) return renderDirectory();
   const controller = new AbortController();
   pending = controller;
@@ -188,25 +190,35 @@ function refreshCatalog() {
   if (russian) params.language = "russian";
   const cacheKey = russian ? "russian" : (code || "world");
   const cached = catalog.cached(cacheKey);
+  const cachedAt = catalog.cachedAt(cacheKey);
+  if (cachedAt) starterChecks.accept(cached, cachedAt);
   const local = uniqueStations([...starterStations, ...cached, ...(query ? [...library.custom, ...library.favorites] : [])])
     .filter(s => (!code || s.countrycode === code) &&
       (!russian || s.language.toLowerCase().includes("russian")) &&
       (!query || [s.name, s.tags, s.language, locationName(s)].join(" ").toLowerCase().includes(query.toLowerCase())));
   setStations(local);
+  if (!navigator.onLine) {
+    status("Устройство без сети · " + (cachedAt ? "копия от " + checkDate(cachedAt) : "встроенный список"), true);
+    return;
+  }
+  lastCatalogAttempt = Date.now();
   status("Обновляем каталог…");
   const load = async () => {
     try {
       const remote = await catalog.stations(params, controller.signal);
       if (controller.signal.aborted) return;
       if (!query && !code && !russian && !remote.length) throw new Error("Пустой каталог");
+      starterChecks.accept(remote);
       if (!query) catalog.remember(cacheKey, remote);
       const starters = local.filter(s => starterStations.includes(s) || query);
       setStations([...starters, ...remote]);
-      status("Каталог Radio Browser");
+      status("Radio Browser · получен " + checkDate(Date.now()));
+      void starterChecks.refresh(controller.signal, forceChecks, refreshChecks);
     } catch {
       if (controller.signal.aborted) return;
-      status(cached.length ? "Каталог недоступен. Используем сохранённые станции." :
-        "Каталог недоступен. Доступны встроенные станции.", true);
+      status(cached.length ? "Каталог недоступен · копия от " + checkDate(cachedAt) :
+        "Каталог недоступен · встроенный список", true);
+      // A server outage is not a station failure. Cached timestamps remain intact.
     }
   };
   queryTimer = setTimeout(load, query ? 350 : 0);
@@ -222,7 +234,7 @@ function filteredStations() {
     return (!genreTag || genres.includes(genreTag)) &&
       (!tags.length || tags.some(tag => genres.some(g => g.includes(tag)))) &&
       (!lang || splitTags(s.language).includes(lang)) && s.bitrate >= min &&
-      (!$("verifiedOnly").checked || s.lastcheckok);
+      (!$("verifiedOnly").checked || directoryStatus(s).state === "verified");
   });
   const sort = $("sortSelect").value;
   const sorts = {
@@ -288,7 +300,7 @@ function renderDirectory() {
     <li class="station" data-index="${i}">
       <button class="station-main" data-action="play" aria-label="Слушать ${esc(s.name)}">
         ${artwork(s, "", true)}
-        <span class="titles"><strong>${esc(s.name)}</strong><small>${esc(summary(s))}</small><small class="signal-badge ${RadioExperience.className(s)}">${esc(RadioExperience.label(s))}</small></span>
+        <span class="titles"><strong>${esc(s.name)}</strong><small>${esc(summary(s))}</small><small class="signal-badge ${RadioExperience.className(s)}" title="${esc(RadioExperience.catalogLabel(s))}">${esc(RadioExperience.catalogLabel(s))}</small><small class="playback-badge" ${RadioExperience.playbackLabel(s)?"":"hidden"}>${esc(RadioExperience.playbackLabel(s))}</small></span>
       </button>
       <button class="round fav" data-action="favorite">${icon("heart")}</button>
       <button class="round" data-action="more" aria-label="Меню станции ${esc(s.name)}" title="Очередь, подборки и ссылка">${icon("ellipsis")}</button>
@@ -306,7 +318,9 @@ function syncCards() {
     button.title = favorite ? "Убрать из избранного" : "Добавить в избранное";
     button.setAttribute("aria-label", button.title);
     const signal=el.querySelector(".signal-badge"),station=visible[el.dataset.index];
-    if(signal){signal.textContent=RadioExperience.label(station);signal.className="signal-badge "+RadioExperience.className(station)}
+    if(signal){signal.textContent=signal.title=RadioExperience.catalogLabel(station);signal.className="signal-badge "+RadioExperience.className(station)}
+    const played=el.querySelector(".playback-badge");
+    if(played){played.textContent=played.title=RadioExperience.playbackLabel(station);played.hidden=!played.textContent;played.className="playback-badge "+(RadioExperience.status(station)?.status==="failed"?"bad":"ok")}
     el.classList.toggle("failed", player.failed.has(id));
     el.classList.toggle("active", player.state === "playing" && stationId(player.current) === id);
   }
@@ -437,7 +451,25 @@ all("[data-preset]").forEach(button => {
 $("zoomIn").onclick = () => scaleMap(mapScale + 1);
 $("zoomOut").onclick = () => scaleMap(mapScale - 1);
 $("zoomReset").onclick = () => scaleMap(1);
-$("retry").onclick = () => { loadCountries(); refreshCatalog(); };
+function refreshChecks() {
+  if (isCatalog() && ($("verifiedOnly").checked || $("sortSelect").value === "stability")) renderDirectory();
+  else syncCards();
+}
+function manualCatalogRefresh() {
+  if (Date.now() - lastManualRefresh < 60000) { notify("Повторное обновление доступно через минуту"); return; }
+  lastManualRefresh = Date.now();
+  loadCountries(); refreshCatalog({ preserveLimit:true, forceChecks:true });
+}
+$("retry").onclick = $("catalogRefresh").onclick = manualCatalogRefresh;
+function refreshVisibleCatalog() {
+  if (document.hidden || !navigator.onLine || !isCatalog()) return;
+  refreshChecks();
+  if (Date.now() - lastCatalogAttempt >= CATALOG_REFRESH_INTERVAL) refreshCatalog({ preserveLimit:true });
+}
+document.addEventListener("visibilitychange", refreshVisibleCatalog);
+window.addEventListener("online", () => { if (!document.hidden && isCatalog()) refreshCatalog({preserveLimit:true}); });
+window.addEventListener("offline", () => { if (isCatalog()) refreshCatalog({preserveLimit:true}); });
+setInterval(refreshVisibleCatalog, 60000);
 $("showMore").onclick = () => { limit += 36; renderDirectory(); };
 $("addStation").onclick = customStation;
 $("newPlaylist").onclick = () => createPlaylist();

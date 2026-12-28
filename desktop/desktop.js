@@ -113,7 +113,7 @@ function scalePicker(label,value,onChange){
 function focus(state){if(state.spaceId!==currentSpaceId)return;state.minimized=false;state.el.classList.remove('minimized');active=state.p.repo;seq++;state.el.style.zIndex=String(seq);for(const s of win.values())s.el.classList.toggle('focused',s===state);renderDock()}
 function minimize(state){state.minimized=true;state.el.classList.add('minimized');if(active===state.p.repo)active=null;const top=[...win.values()].filter(s=>!s.minimized).sort((a,b)=>Number(b.el.style.zIndex)-Number(a.el.style.zIndex))[0];if(top)focus(top);else renderDock()}
 function maximize(state){if(compact())return;if(state.maximized){state.maximized=false;state.el.classList.remove('maximized');geometry(state,state.restore)}else{saveGeom(state);state.restore=geometries[state.p.repo];state.maximized=true;state.el.classList.add('maximized')}focus(state)}
-function close(state){if(state.driveCanClose&&!state.driveCanClose())return;if(!state.maximized)saveGeom(state);state.el.remove();win.delete(state.p.repo);if(active===state.p.repo)active=null;const top=[...win.values()].filter(s=>!s.minimized).sort((a,b)=>Number(b.el.style.zIndex)-Number(a.el.style.zIndex))[0];if(top)focus(top);else renderDock()}
+function close(state){if(state.driveCanClose&&!state.driveCanClose())return;state.disposeEmbedded?.();if(!state.maximized)saveGeom(state);state.el.remove();win.delete(state.p.repo);if(active===state.p.repo)active=null;const top=[...win.values()].filter(s=>!s.minimized).sort((a,b)=>Number(b.el.style.zIndex)-Number(a.el.style.zIndex))[0];if(top)focus(top);else renderDock()}
 function dragWindow(state,handle,resize=false){handle.addEventListener('pointerdown',e=>{
  if(e.button!==0||state.maximized||e.target.closest('.window-controls')||compact())return;
  focus(state);e.preventDefault();handle.setPointerCapture(e.pointerId);const s={x:e.clientX,y:e.clientY,left:state.el.offsetLeft,top:state.el.offsetTop,w:state.el.offsetWidth,h:state.el.offsetHeight};
@@ -121,6 +121,97 @@ function dragWindow(state,handle,resize=false){handle.addEventListener('pointerd
  const end=()=>{handle.removeEventListener('pointermove',move);handle.removeEventListener('pointerup',end);handle.removeEventListener('pointercancel',end);state.el.classList.remove('dragging','resizing');saveGeom(state)};
  handle.addEventListener('pointermove',move);handle.addEventListener('pointerup',end);handle.addEventListener('pointercancel',end)
 })}
+// A browser may dispatch iframe "load" even for an opaque network-error page.
+ // Only a known failed *initial* load is eligible for one automatic retry.
+function setupEmbedded(state){
+ const {body,p}=state;
+ body.classList.add('embedded-body');
+ const overlay=node('div','app-load-state');overlay.setAttribute('role','status');overlay.setAttribute('aria-live','polite');
+ const card=node('div','app-load-card'),mark=node('span','app-load-mark','↻'),heading=node('strong','app-load-heading'),detail=node('p','app-load-detail');
+ mark.setAttribute('aria-hidden','true');
+ const actions=node('div','app-load-actions');
+ const retry=button(E('Повторить','Retry'),E('Повторить загрузку только этого окна','Retry only this window'),'btn-primary');
+ const external=button(E('В новой вкладке ↗','New tab ↗'),E('Открыть в отдельной вкладке','Open in a separate tab'),'btn-secondary');
+ external.addEventListener('click',()=>window.open(launchHref(p),'_blank','noopener,noreferrer'));
+ actions.append(retry,external);card.append(mark,heading,detail,actions);overlay.append(card);body.append(overlay);
+ let phase='loading',attempt=null,watchdog=0,retryTimer=0,observer=null,everReady=false,autoRetries=0,disposed=false,knownFailure=false;
+ function connected(){return !disposed&&state.el.isConnected}
+ function cancelChecks(){clearTimeout(watchdog);clearTimeout(retryTimer);observer?.disconnect();observer=null}
+ function show(next){
+  phase=next;state.el.dataset.loadState=next;overlay.hidden=next==='ready';
+  if(next==='ready')return;
+  overlay.classList.toggle('app-load-soft',next==='slow'||next==='unavailable');
+  retry.hidden=next==='loading';external.hidden=next==='loading';
+  const offline=!navigator.onLine;
+  if(next==='loading'){
+   mark.textContent='↻';heading.textContent=E('Загружаем приложение…','Loading app…');
+   detail.textContent=offline?E('Нет сети. Проверяем локальную копию.','Offline. Checking the local copy.'):E('Другие окна продолжают работать.','Other windows keep running.');
+  }else if(next==='slow'){
+   mark.textContent='◷';heading.textContent=E('Приложение загружается дольше обычного','App is taking longer than usual');
+   detail.textContent=E('Можно подождать. Повторный запуск затронет только это окно.','You can wait. Retrying affects only this window.');
+  }else{
+   mark.textContent='!';heading.textContent=offline?E('Нет подключения к интернету','No internet connection'):E('Не удалось открыть приложение','Unable to open app');
+   detail.textContent=knownFailure&&!everReady&&autoRetries===0?E('Повторим первую загрузку один раз при восстановлении сети.','We will retry the first load once when the connection returns.'):E('Нажми «Повторить» или открой приложение в отдельной вкладке. Остальные окна не изменятся.','Select Retry or open the app in a separate tab. Other windows stay unchanged.');
+  }
+ }
+ function maybeRetry(){
+  if(!connected()||everReady||!knownFailure||phase!=='failed'||autoRetries>=1||!navigator.onLine||retryTimer)return;
+  retryTimer=setTimeout(()=>{retryTimer=0;if(!connected()||everReady||!knownFailure||phase!=='failed'||!navigator.onLine)return;autoRetries++;start()},350);
+ }
+ function failure(confirmed){
+  cancelChecks();knownFailure=confirmed&&!everReady;show(knownFailure?'failed':'unavailable');maybeRetry();
+ }
+ function ready(frame){
+  cancelChecks();everReady=true;knownFailure=false;show('ready');
+  try{frame.contentWindow.addEventListener('pointerdown',()=>{if(active!==p.repo)focus(state)});frame.contentWindow.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();ecoPalette()}})}catch{}
+ }
+ function inspect(frame,started){
+  if(!connected()||attempt!==started)return;
+  let doc,href;
+  try{doc=frame.contentDocument;href=doc?.location?.href}catch{}
+  if(!doc||!href){
+   // Opaque origin can also mean a legitimate cross-origin redirect. Do not
+   // reload such a document automatically unless the attempted load lost network.
+   failure(started.offlineSeen||!navigator.onLine);return;
+  }
+  if(href==='about:blank')return;
+  // Read only browser navigation metadata, not app data. A real HTTP error
+  // is a known failed load; app-specific offline fallback is also recognizable.
+  let responseStatus=0;
+  try{responseStatus=doc.defaultView.performance.getEntriesByType('navigation')[0]?.responseStatus||0}catch{}
+  if(responseStatus>=400||(p.slug==='echo-arena'&&!doc.getElementById('root')&&doc.body?.textContent?.trim()==='Откройте игру один раз с сетью.')){failure(true);return}
+  // Echo's shell is an empty React root until its module actually mounts.
+  // Never infer failure from an empty root alone: asynchronous rendering is valid.
+  if(p.slug==='echo-arena'&&doc.getElementById('root')&&!doc.getElementById('root').hasChildNodes()){
+   observer?.disconnect();
+   observer=new MutationObserver(()=>{if(attempt===started&&connected()&&doc.getElementById('root')?.hasChildNodes())ready(frame)});
+   observer.observe(doc.getElementById('root'),{childList:true});
+   return;
+  }
+  ready(frame);
+ }
+ function start(){
+  cancelChecks();knownFailure=false;
+  const frame=document.createElement('iframe');frame.title=p.title;frame.referrerPolicy='same-origin';
+  const started={offlineSeen:!navigator.onLine};attempt=started;
+  frame.addEventListener('load',()=>inspect(frame,started));
+  frame.addEventListener('error',()=>{if(attempt===started&&connected())failure(true)});
+  // Replace only this particular frame, never the desktop or other apps.
+  const old=state.iframe;state.iframe=frame;frame.src=launchHref(p);
+  if(old)old.replaceWith(frame);else body.prepend(frame);
+  applyWindowScale(state);show('loading');
+  watchdog=setTimeout(()=>{if(attempt!==started||!connected()||phase!=='loading')return;show('slow')},10000);
+ }
+ function manual(){
+  if((everReady||!knownFailure)&&phase!=='failed'&&!confirm(E('Перезагрузить только это приложение? Несохранённые данные в нём могут потеряться.','Reload only this app? Unsaved changes in this window may be lost.')))return;
+  start();
+ }
+ retry.addEventListener('click',manual);
+ state.reloadEmbedded=manual;
+ state.embeddedNetwork=()=>{if(!connected())return;if(attempt&&!navigator.onLine)attempt.offlineSeen=true;if(phase==='failed'||phase==='unavailable'||phase==='loading')show(phase);maybeRetry()};
+ state.disposeEmbedded=()=>{disposed=true;cancelChecks()};
+ start();
+}
 function open(p){
  if(!p)return;if($('library').open)$('library').close();if(p.system==='search'){ecoPalette();return;}
  if(!p.slug&&!p.system){window.open(launchHref(p),'_blank','noopener,noreferrer');return}
@@ -130,15 +221,13 @@ function open(p){
  if(p.slug&&!restoringWorkspace){launches[p.repo]=(Number(launches[p.repo])||0)+1;storage.write('launches',launches)}
  const el=node('section','app-window');el.dataset.repo=p.repo;el.setAttribute('aria-label',T('Окно '+T(p.title)));const title=node('div','window-titlebar');title.append(icon(p,true),node('span','window-title',p.title));const controls=node('div','window-controls');
  const state={p,el,spaceId:currentSpaceId,minimized:false,maximized:false,restore:null};
- if(p.slug){const scale=node('label','window-scale-control');const label=node('span','window-scale-value');label.setAttribute('aria-hidden','true');const select=scalePicker(E('Масштаб приложения','App zoom'),scalePrefs().perApp[p.repo]??'auto',v=>setScale(v,p.repo));scale.append(label,select);state.scaleSelect=select;state.scaleLabel=label;controls.append(scale);const ext=button('↗','Открыть в отдельной вкладке');ext.addEventListener('click',()=>window.open(launchHref(p),'_blank','noopener,noreferrer'));controls.append(ext)}
+ if(p.slug){const scale=node('label','window-scale-control');const label=node('span','window-scale-value');label.setAttribute('aria-hidden','true');const select=scalePicker(E('Масштаб приложения','App zoom'),scalePrefs().perApp[p.repo]??'auto',v=>setScale(v,p.repo));scale.append(label,select);state.scaleSelect=select;state.scaleLabel=label;controls.append(scale);const ext=button('↗','Открыть в отдельной вкладке');ext.addEventListener('click',()=>window.open(launchHref(p),'_blank','noopener,noreferrer'));const reload=button('↻',E('Перезагрузить это приложение','Reload this app'),'win-button reload-app');reload.addEventListener('click',()=>state.reloadEmbedded?.());controls.append(reload,ext)}
  const min=button('−','Свернуть');const max=button('□','Развернуть или восстановить','win-button max-control');const cls=button('×','Закрыть окно','win-button close');min.addEventListener('click',()=>minimize(state));max.addEventListener('click',()=>maximize(state));cls.addEventListener('click',()=>close(state));controls.append(min,max,cls);title.append(controls);el.append(title);
  const body=node('div','window-body');state.body=body;
- if(p.slug){const iframe=document.createElement('iframe');iframe.title=p.title;iframe.src=launchHref(p);iframe.referrerPolicy='same-origin';// All embedded URLs are known, same-origin published app paths; not a security sandbox.
- body.classList.add('embedded-body');body.append(iframe);state.iframe=iframe;applyWindowScale(state);iframe.addEventListener('load',()=>{try{iframe.contentWindow.addEventListener('pointerdown',()=>{if(active!==p.repo)focus(state)});iframe.contentWindow.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();ecoPalette()}})}catch{}})}
- else{let panel=node('div','system-panel');body.append(panel);state.panel=panel}
+ if(!p.slug){let panel=node('div','system-panel');body.append(panel);state.panel=panel}
  const res=node('div','resize-handle');res.setAttribute('aria-hidden','true');el.append(body,res);$('windows').append(el);
  win.set(p.repo,state);geometry(state);dragWindow(state,title);dragWindow(state,res,true);title.addEventListener('dblclick',e=>{if(!e.target.closest('.window-controls'))maximize(state)});el.addEventListener('pointerdown',()=>{if(active!==p.repo)focus(state)},true);focus(state);
- if(p.system)renderSystem(state)
+ if(p.slug)setupEmbedded(state);else if(p.system)renderSystem(state)
 }
 function renderLibrary(){const q=$('library-search').value.toLowerCase().trim();const entries=[...sys,...apps].filter(p=>!q||[p.title,p.repo,p.category,p.description,T(p.title),T(p.category),T(p.description)].some(s=>String(s||'').toLowerCase().includes(q)));if(q){const exact=p=>[p.title,T(p.title),p.repo].some(x=>String(x).toLowerCase()===q);entries.sort((a,b)=>Number(exact(b))-Number(exact(a)))}libraryRows=entries;selectedLibrary=clamps(selectedLibrary,0,entries.length-1);
  $('library-list').replaceChildren(...entries.map((p,i)=>{
@@ -205,8 +294,23 @@ window.addEventListener('storage',()=>{if(win.has('@games')&&!win.get('@games').
 function startClock(){const date=new Date();$('clock').textContent=new Intl.DateTimeFormat(locale,{hour:'2-digit',minute:'2-digit'}).format(date);$('clock').dateTime=date.toISOString();$('clock').title=new Intl.DateTimeFormat(locale,{dateStyle:'full',timeStyle:'short'}).format(date)}
 setInterval(startClock,1000);startClock();
 function networkStatus(){const off=!navigator.onLine;$('sys-status').classList.toggle('offline',off);$('status-text').textContent=T(off?'Офлайн':'Онлайн');$('status-dot').style.background=off?'#e5b95f':'';const widget=document.querySelector('.online-chip');if(widget)widget.replaceChildren(node('i',''),document.createTextNode(off?' OFFLINE':' ONLINE'))}
-window.addEventListener('online',networkStatus);window.addEventListener('offline',networkStatus);networkStatus();
+function embeddedNetworkStatus(){networkStatus();for(const space of runtimeSpaces.values())for(const state of space.values())state.embeddedNetwork?.()}
+window.addEventListener('online',embeddedNetworkStatus);window.addEventListener('offline',embeddedNetworkStatus);networkStatus();
 window.addEventListener('resize',()=>{applyIconPositions();updateWindowScales();for(const state of win.values())if(!state.maximized&&!compact()&&!state.minimized)geometry(state)});
 profileBadge();
 (async()=>{try{const r=await fetch('/projects.json');if(!r.ok)throw Error('catalog unavailable');const list=await r.json();apps=list.filter(p=>safeName(p.repo)&&typeof p.title==='string'&&(!p.slug||safeSlug(p.slug)));for(const p of apps)map.set(p.repo,p);bootSpaces();renderIcons();renderDock();for(const [id,repo] of [['dock-game','@games'],['dock-store','@store'],['dock-settings','@settings']])$(id).replaceChildren(icon(map.get(repo)));initNotifications();initPlus();ecoBoot()}catch(e){toast('Не удалось загрузить каталог. Попробуй обновить страницу.');renderIcons();renderDock()}})();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{}));
+
+// Narrow bridge for the two trusted native workflow tools. The frame identity
+// is derived from the running window (never from message-supplied identity).
+import('/app-sdk/bridge.mjs').then(({installBridge})=>installBridge({
+ senderFor(source){
+  for(const id of ['MIL1N-Flow','MIL1N-Command-Center']){
+   const s=win.get(id);
+   if(s?.iframe?.contentWindow===source&&s.el?.isConnected&&!s.minimized&&s.spaceId===currentSpaceId&&s.el.dataset.loadState==='ready'){
+    try{return {id,path:s.iframe.contentWindow.location.pathname}}catch{return null}
+   }
+  }
+  return null
+ },targetFor:id=>map.get(id),openTarget:p=>{open(p);return win.has(p.repo)&&!win.get(p.repo).minimized}
+})).catch(()=>{});
