@@ -22,7 +22,7 @@ APP_DIRS={
  'Guess-The-Number-Game':('guess',['assets']),
  'Calculator-BMI':('bmi',['assets','src']),
  'my-project':('project-board',[]),
- 'captcha':('captcha',[]),
+ 'captcha':('captcha',['widget']),
  'Chat-Bot-Hacker':('cybersec',[]),
  'Checkers':('checkers',['src']),
  'MAISON-ROYALE':('maison',[]),

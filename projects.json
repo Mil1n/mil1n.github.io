@@ -291,10 +291,10 @@
   },
   {
     "repo": "captcha",
-    "title": "Challenge Lab",
-    "category": "Игры",
+    "title": "MIL1N CAPTCHA",
+    "category": "Инструменты",
     "slug": "captcha",
-    "description": "Учебная локальная игра с арифметическими заданиями.",
+    "description": "Предпросмотр антиспам-виджета; для защиты нужен сервер.",
     "kind": "web",
     "logo": "apps/captcha/favicon.svg",
     "branch": "master"

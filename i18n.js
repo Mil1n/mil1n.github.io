@@ -19,7 +19,7 @@ const UI_EN={
  "Зашифрованные копии без облака":"Encrypted backups without cloud",
 
   "Локальная доска проектов, задачи, заметки и JSON-экспорт.": "Local project board, tasks, notes and JSON export.",
-  "Учебная локальная игра с арифметическими заданиями.": "Local educational arithmetic challenge game.",
+  "Предпросмотр антиспам-виджета; для защиты нужен сервер.": "Anti-spam widget preview; real protection requires a server.",
   "Безопасная локальная инвентаризация Windows и сравнение JSON-отчётов.": "Read-only Windows inventory and JSON report comparison.",
   "Учебный backend с локальным JSON health API.": "Educational backend with a local JSON health API.",
 

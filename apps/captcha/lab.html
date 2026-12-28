@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Учебная демонстрация доступной локальной проверки, без внешних сервисов.">
+<title>MIL1N · Challenge Lab</title><link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--card:#152339;--line:#314967;--text:#f2f7ff;--muted:#b3c5dc;--accent:#7ce6c6}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;font:1rem/1.5 system-ui,sans-serif;background:radial-gradient(ellipse at top,#193755,var(--bg) 62%);color:var(--text)}main{width:min(100%,560px);background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(20px,5vw,36px);box-shadow:0 12px 50px #0005}h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.15;margin:8px 0}.brand{color:var(--accent);font-weight:750;letter-spacing:.13em;font-size:.75rem}.muted{color:var(--muted)}form{margin-top:24px}fieldset{border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 16px}legend{font-weight:700}#question{font-size:1.8rem;font-weight:700;margin:4px 0 16px}.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.choices label{display:flex;align-items:center;gap:8px;justify-content:center;min-height:48px;border:1px solid var(--line);border-radius:10px;cursor:pointer}.choices label:has(input:checked){border-color:var(--accent);background:#173f3c}input{accent-color:var(--accent)}select{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;max-width:100%}.controls{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}.controls label{display:grid;gap:5px}button{font:inherit;font-weight:700;border-radius:10px;padding:12px 18px;cursor:pointer;color:var(--bg);background:var(--accent);border:0}button.secondary{color:var(--text);background:transparent;border:1px solid var(--line)}button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}.actions{display:flex;flex-wrap:wrap;gap:10px}#feedback{min-height:3em;font-weight:600;margin:12px 0}#feedback[data-state=ok]{color:var(--accent)}#feedback[data-state=error]{color:#ffb4a9}.note{border-top:1px solid var(--line);padding-top:14px;font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body><main>
+<div class="brand">MIL1N / UX LAB</div><h1>Проверка без барьеров</h1>
+<p class="muted">Попробуйте учебную проверку с клавиатуры или сенсорного экрана. Временных ограничений нет.</p>
+<div class="controls"><label>Режим<select id="puzzle-mode"><option value="mixed">Смешанный</option><option value="math">Арифметика</option><option value="sequence">Последовательности</option><option value="odd">Логика чётности</option></select></label><label>Сложность<select id="difficulty"><option value="easy">Обычная</option><option value="hard">Продвинутая</option></select></label></div><p id="score" role="status">Решено: 0 · серия: 0</p><form id="challenge"><fieldset><legend>Выберите правильный ответ</legend><p id="question"></p><div id="choices" class="choices"></div></fieldset><div class="actions"><button type="submit">Проверить</button><button type="button" class="secondary" id="renew">Новое задание</button><button type="button" class="secondary" id="reset-score">Сбросить счёт</button></div><p id="feedback" aria-live="polite" role="status"></p></form>
+<p class="note"><strong>Это демонстрация интерфейса, не защита сайта.</strong> Ответ проверяется локально и доступен в исходном коде. Не используйте этот пример для авторизации, защиты форм от ботов или обхода сторонних сервисов. Ничего не отправляется и не сохраняется.</p>
+<noscript>Для интерактивного задания включите JavaScript.</noscript>
+</main><script>
+"use strict";
+function createChallenge(mode = "mixed", difficulty = "easy", random = Math.random) {
+  const rand = (max) => Math.floor(random() * max);
+  if (mode === "mixed") mode = ["math","sequence","odd"][rand(3)];
+  const hard = difficulty === "hard";
+  let question, answer, options, explanation;
+  if (mode === "sequence") {
+    const start = 1 + rand(hard ? 50 : 9), step = 2 + rand(hard ? 10 : 4);
+    const sequence = Array.from({length: 4}, (_, i) => start + i * step);
+    answer = start + 4 * step;
+    question = sequence.join(", ") + ", …";
+    options = [answer, answer + 1, answer - 1];
+    explanation = "Каждое число увеличивается на " + step + ".";
+  } else if (mode === "odd") {
+    const base = 1 + rand(hard ? 30 : 10);
+    answer = 2 * base + 1;
+    options = [2 * base, answer, 2 * base + 2];
+    question = "Какое число нечётное?";
+    explanation = answer + " не делится на 2 без остатка.";
+  } else {
+    const a = 1 + rand(hard ? 35 : 9), b = 1 + rand(hard ? 35 : 9);
+    answer = a + b; question = a + " + " + b + " = ?";
+    options = [answer, answer + 1, answer - 1];
+    explanation = a + " + " + b + " = " + answer + ".";
+  }
+  for (let i = options.length - 1; i > 0; i--) {
+    const j = rand(i + 1); [options[i], options[j]] = [options[j], options[i]];
+  }
+  return { question, answer, options, explanation, mode };
+}
+const form = document.getElementById("challenge"), choices = document.getElementById("choices"), feedback = document.getElementById("feedback");
+let current, solved = 0, streak = 0, completed = false, tried = false;
+const mode = document.getElementById('puzzle-mode'), difficulty=document.getElementById('difficulty');
+function paintScore(){ document.getElementById('score').textContent = 'Решено: ' + solved + ' · серия первых попыток: ' + streak; }
+function showChallenge() {
+  completed = false; tried = false;
+  current = createChallenge(mode.value, difficulty.value);
+  document.getElementById("question").textContent = current.question;
+  choices.replaceChildren();
+  for (const value of current.options) {
+    const label = document.createElement("label"), input = document.createElement("input");
+    input.type = "radio"; input.name = "answer"; input.value = String(value); input.required = true;
+    label.append(input, String(value)); choices.append(label);
+  }
+  feedback.textContent = ""; feedback.removeAttribute("data-state");
+}
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  const selected = form.querySelector('input[name="answer"]:checked');
+  if (!selected || completed) return;
+  const ok = Number(selected.value) === current.answer;
+  feedback.dataset.state = ok ? "ok" : "error";
+  if(ok) { completed=true; solved++; if(!tried) streak++; for(const input of choices.querySelectorAll("input"))input.disabled=true; }
+  else {tried=true;streak=0;}
+  paintScore();
+  feedback.textContent = ok ? "Верно! " + current.explanation : "Пока неверно. Попробуйте ещё раз или выберите новое задание.";
+});
+document.getElementById("renew").addEventListener("click", () => { showChallenge(); choices.querySelector("input").focus(); });
+mode.addEventListener('change',showChallenge);
+difficulty.addEventListener('change',showChallenge);
+document.getElementById('reset-score').addEventListener('click',()=>{solved=0;streak=0;paintScore();showChallenge();});
+paintScore();showChallenge();
+</script></body></html>
