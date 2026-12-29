@@ -1,5 +1,7 @@
 # MIL1N Native App SDK v1
 
+MIL1N OS 4 adds Documents, Slides, Photo Studio and App Builder as fixed launch targets. Generated mini-apps never become trusted SDK senders or targets.
+
 A tiny capability bridge for **trusted, currently open native MIL1N OS apps**. It supports only one typed action: requesting that the parent desktop open a fixed, catalogued list of known app IDs. It does not expose any storage, filesystem, commands, network, secrets, arbitrary URLs, code execution or app-internal actions. The timer in Flow and Command Center is local UI state, not an SDK action.
 
 ## Protocol

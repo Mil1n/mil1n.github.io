@@ -41,6 +41,79 @@ function storeAppearance(next){
  try{const oldDock=displayPrefs().dock;localStorage.setItem('mil1n-desktop:appearance-v1',JSON.stringify(next));appearance();if(oldDock!==displayPrefs(next).dock){applyIconPositions();updateWindowScales();for(const window of win.values())if(!window.maximized&&!window.minimized&&!compact())geometry(window,{x:window.el.offsetLeft,y:window.el.offsetTop,w:window.el.offsetWidth,h:window.el.offsetHeight})}return true}
  catch{toast(E('Не удалось сохранить оформление: локальное хранилище недоступно или переполнено.','Could not save appearance: local storage is unavailable or full.'));return false}
 }
+// Theme Studio — data-only looks, no executable or remote theme resources.
+const themePacks=[
+ {id:'night-district',name:'Night District',ru:'Night District',detail:['Киберпанк · неоновый горизонт','Cyberpunk · neon horizon'],wallpaper:'neon',accent:'violet',density:'compact',dock:'compact',effects:true,dim:15,mark:true},
+ {id:'orbital',name:'Orbital',ru:'Orbital',detail:['Космос · глубокий синий','Space · deep blue'],wallpaper:'cosmic',accent:'blue',density:'normal',dock:'normal',effects:true,dim:10,mark:true},
+ {id:'oceanic',name:'Oceanic',ru:'Oceanic',detail:['Глубина · спокойная мята','Depth · calm mint'],wallpaper:'ocean',accent:'mint',density:'normal',dock:'compact',effects:true,dim:5,mark:false},
+ {id:'golden-hour',name:'Golden Hour',ru:'Golden Hour',detail:['Тёплый свет · крупные ярлыки','Warm light · large icons'],wallpaper:'dunes',accent:'gold',density:'large',dock:'normal',effects:true,dim:15,mark:false},
+ {id:'focus-grid',name:'Focus Grid',ru:'Focus Grid',detail:['Чертёж · компактно, без размытия','Blueprint · compact, no blur'],wallpaper:'grid',accent:'mint',density:'compact',dock:'compact',effects:false,dim:20,mark:false},
+ {id:'ink-flow',name:'Ink Flow',ru:'Ink Flow',detail:['Абстракция · розовый акцент','Abstract · rose accent'],wallpaper:'ink',accent:'rose',density:'normal',dock:'normal',effects:true,dim:10,mark:true}
+];
+const themeFields=['format','name','wallpaper','accent','density','dock','effects','dim','mark'];
+function themePreset(p,name=p.name){return {format:'mil1n-theme-preset-1',name,wallpaper:p.wallpaper,accent:p.accent,density:p.density,dock:p.dock,effects:p.effects,dim:p.dim,mark:p.mark}}
+function validateThemePreset(x){
+ const fail=()=>{throw Error(E('Неверный формат темы: допустимы только встроенные обои, цвета и параметры оформления.','Invalid theme: only built-in wallpapers, colors and appearance options are allowed.'))};
+ if(!x||typeof x!=='object'||Array.isArray(x)||Object.keys(x).length!==themeFields.length||!themeFields.every(k=>Object.hasOwn(x,k))||x.format!=='mil1n-theme-preset-1'||typeof x.name!=='string'||x.name.trim()!==x.name||!x.name.length||x.name.length>42||/[<>\u0000-\u001f\u007f]/.test(x.name)||!wallChoices.some(w=>w[0]===x.wallpaper)||!Object.hasOwn(accentColors,x.accent)||!['compact','normal','large'].includes(x.density)||!['normal','compact'].includes(x.dock)||typeof x.effects!=='boolean'||!Number.isInteger(x.dim)||x.dim<0||x.dim>60||x.dim%5!==0||typeof x.mark!=='boolean')fail();
+ return themePreset(x)
+}
+function themeStudio(parent,id,onApply){
+ const studio=node('section','theme-studio');studio.style.cssText='margin-top:16px;border-top:1px solid var(--line);padding-top:2px;min-width:0';
+ studio.append(node('h3','personal-subheading',E('Theme Studio · Магазин тем','Theme Studio · Theme store')),node('p','muted',E('Шесть бесплатных встроенных тем. Выбери стиль для предпросмотра, затем примени. Обои, логотип и затемнение меняются только в текущем пространстве; акцент, размеры и размытие общие. Сохранённое фото и координаты ярлыков останутся.','Six free built-in looks. Choose a style to preview, then apply. Wallpaper, logo and dimming affect only this workspace; accent, sizes and blur are shared. Your saved photo and icon positions stay.')));
+ const cards=node('div','theme-packs');cards.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;min-width:0';
+ const buttons=new Map();let selected=themePreset(themePacks[0]);
+ const box=node('div','theme-preview');box.style.cssText='margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:13px;background:#ffffff06';
+ const hero=node('div','wall-preview');
+ hero.style.cssText='height:140px;position:relative;overflow:hidden;border:1px solid #ffffff30;border-radius:10px;background-size:cover;background-position:center';
+ const icons=node('div','');icons.style.cssText='position:absolute;top:10%;left:5%;display:grid;grid-template-columns:repeat(3,12px);gap:5px;padding:5px;background:#0615218c;border-radius:5px';
+ const miniTiles=[];for(let i=0;i<6;i++){const tile=node('span','');tile.style.cssText='width:12px;height:12px;border:1px solid #ffffff60;border-radius:3px';icons.append(tile);miniTiles.push(tile)}
+ const mark=node('strong','','M.');mark.style.cssText='position:absolute;top:18%;left:48%;font-size:52px;opacity:.5;color:white;line-height:1';
+ const veil=node('div','');veil.style.cssText='position:absolute;inset:0;background:#000;pointer-events:none';
+ const dock=node('div','');dock.style.cssText='position:absolute;bottom:7px;left:50%;transform:translateX(-50%);border:1px solid #ffffff55;background:#152034a8;border-radius:8px;display:flex;gap:4px;padding:5px';
+ for(let i=0;i<4;i++){const t=node('span','');t.style.cssText='width:12px;height:12px;border-radius:3px;background:#e4efed';dock.append(t)}
+ hero.append(veil,icons,mark,dock);box.append(hero);
+ const summary=rawNode('p','muted','');summary.style.cssText='font-size:12px;line-height:1.55;overflow-wrap:anywhere';
+ const status=rawNode('p','muted','');status.setAttribute('role','status');status.style.cssText='font-size:12px;overflow-wrap:anywhere;line-height:1.4';
+ const actions=node('div','plus-actions');
+ const apply=button(E('Применить тему','Apply theme'),E('Применить выбранную тему','Apply selected theme'),'btn-primary');
+ const exp=button(E('Экспорт темы','Export theme'),E('Скачать выбранную тему JSON','Download selected theme JSON'),'btn-secondary');
+ const imp=button(E('Импорт темы','Import theme'),E('Импортировать тему JSON','Import theme JSON'),'btn-secondary');
+ function preview(p,key){
+  selected=p;
+  hero.className='wall-preview '+p.wallpaper;
+  veil.style.opacity=String(p.dim/100);mark.hidden=!p.mark;
+  icons.style.gridTemplateColumns='repeat(3,'+(p.density==='compact'?10:p.density==='large'?16:12)+'px)';
+  for(const [i,tile] of miniTiles.entries()){const size=p.density==='compact'?10:p.density==='large'?16:12;tile.style.width=size+'px';tile.style.height=size+'px';tile.style.backgroundColor=i%3===0?accentColors[p.accent]:i%3===1?'#c6a9ff':'#8bd3f4'}
+  dock.style.padding=p.dock==='compact'?'3px':'6px';dock.style.gap=p.dock==='compact'?'3px':'5px';
+  const w=wallChoices.find(w=>w[0]===p.wallpaper);
+  const densityNames={compact:E('компактно','compact'),normal:E('обычно','normal'),large:E('крупно','large')};
+  summary.textContent=p.name+' · '+E(w[1],w[2])+' · '+E('Ярлыки: ','Icons: ')+densityNames[p.density]+' · Dock: '+(p.dock==='compact'?E('компактный','compact'):E('обычный','standard'))+' · '+p.dim+'% · '+(p.effects?E('с эффектами','with effects'):E('без размытия','no blur'));
+  for(const [id,b] of buttons)b.setAttribute('aria-pressed',String(key===id));
+ }
+ for(const pack of themePacks){
+  const btn=button('',pack.name,'wall-choice personal-wall-choice');btn.dataset.themePack=pack.id;
+  const swatch=node('div','wall-preview '+pack.wallpaper);swatch.style.position='relative';swatch.style.borderBottom='3px solid '+accentColors[pack.accent];
+  btn.append(swatch,node('b','',E(pack.ru,pack.name)),node('small','',E(...pack.detail)));
+  btn.onclick=()=>{preview(themePreset(pack),pack.id);status.textContent=E('Предпросмотр. Изменения ещё не применены.','Preview only. No settings have changed.')};cards.append(btn);buttons.set(pack.id,btn)
+ }
+ apply.onclick=()=>{
+  if(currentSpaceId!==id){status.textContent=E('Открой настройки текущего пространства.','Open settings in your current workspace.');return}
+  const p=extraPrefs(),t=selected;
+  if(!storeAppearance({...p,accent:t.accent,wallMode:{...appearanceObject(p.wallMode),[id]:'preset'},surface:{...appearanceObject(p.surface),[id]:{dim:t.dim,mark:t.mark}},display:{density:t.density,dock:t.dock,effects:t.effects}})){status.textContent=E('Не удалось сохранить тему.','Could not save theme.');return}
+  wallpaper=t.wallpaper;document.body.dataset.wallpaper=wallpaper;saveWorkspace();onApply();
+  status.textContent=E('Тема применена: ','Theme applied: ')+t.name;toast(status.textContent);
+ };
+ exp.onclick=()=>downloadLocal(JSON.stringify(selected,null,2),'mil1n-theme.json');
+ imp.onclick=()=>{
+  // Transient chooser avoids extra controls in the existing wallpaper uploader.
+  const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.hidden=true;document.body.append(input);
+  const clean=()=>input.remove();
+  input.addEventListener('cancel',clean,{once:true});
+  input.addEventListener('change',async()=>{try{const f=input.files[0];if(!f)return;if(f.size>8192)throw Error(E('Файл темы больше 8 КБ.','Theme file is over 8 KB.'));const t=validateThemePreset(JSON.parse(await f.text()));preview(t,null);status.textContent=E('Импортировано в предпросмотр. Нажми «Применить тему», чтобы сохранить.','Imported for preview. Press Apply theme to save.')}catch(e){status.textContent=E('Тема не импортирована. Проверь JSON и разрешённые параметры.','Theme not imported. Check JSON and allowed options.')}finally{clean()}},{once:true});input.click()
+ };
+ actions.append(apply,exp,imp);box.append(summary,actions,status);studio.append(cards,box);parent.append(studio);
+ preview(selected,themePacks[0].id);status.textContent=E('Предпросмотр не меняет настройки. Импорт и экспорт не содержат фото, файлов или личных данных.','Preview does not change settings. Import and export contain no photos, files or personal data.');
+}
 function appearancePanel(parent,state){
  // Existing custom image data is retained when a gallery preset is selected.
  // All edits here update only the appearance fields; never touch shortcut coordinates.
@@ -57,6 +130,7 @@ function appearancePanel(parent,state){
  const actions=node('div','plus-actions personal-preview-actions');
  const showDesk=button(E('Посмотреть рабочий стол','View desktop'),E('Свернуть настройки для просмотра рабочего стола','Minimize settings to view desktop'),'btn-secondary');
  showDesk.addEventListener('click',()=>minimize(state));actions.append(showDesk);c.append(actions);
+ themeStudio(c,id,()=>refresh());
  const galleryTitle=node('h3','personal-subheading',E('Галерея обоев','Wallpaper gallery'));c.append(galleryTitle);
  const choices=node('div','wallpapers personal-gallery'),tiles=new Map();
  for(const [key,ru,en,ruDetail,enDetail] of wallChoices){

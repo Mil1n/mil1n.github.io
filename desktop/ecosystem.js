@@ -21,6 +21,32 @@ async function ecoOpenFile(id){open(map.get('@drive'));const state=win.get('@dri
 function ecoMatches(q,...s){return s.some(v=>String(v||'').normalize('NFKC').toLocaleLowerCase(locale).includes(q))}
 function ecoBoard(){const p=readLocal('mil1n-project-board-v1',{});return p&&typeof p==='object'?p:{}}
 function ecoProjects(){const v=readLocal('mil1n-dev-center-v2',null);const b=ecoBoard();const p=v?.version===2&&v.boards&&typeof v.boards==='object'&&!Array.isArray(v.boards)?Object.values(v.boards).slice(0,200):Array.isArray(b.projects)?b.projects:[b];return p.filter(x=>x&&typeof x.name==='string'&&x.name.trim())}
+// Office and builder titles stay on the device. Only these explicitly known
+// collection keys and existing IDs are indexed; never enumerate localStorage.
+const ecoOfficeSources=[
+ {key:'mil1n-documents-v1',repo:'MIL1N-Documents',slug:'documents',array:'items',param:'id',label:'MIL1N Documents'},
+ {key:'mil1n-slides-v1',repo:'MIL1N-Slides',slug:'slides',array:'items',param:'id',label:'MIL1N Slides'},
+ {key:'mil1n-builder-v1',repo:'MIL1N-App-Builder',slug:'app-builder',array:'projects',param:'project',label:'MIL1N App Builder'}
+];
+function ecoOfficeRows(){
+ const rows=[];
+ for(const source of ecoOfficeSources){const value=readLocal(source.key,null);
+  if(value?.version!==1||!Array.isArray(value[source.array]))continue;
+  for(const item of value[source.array].slice(0,200)){if(!item||typeof item.id!=='string'||!/^[A-Za-z0-9_-]{1,100}$/.test(item.id)||typeof item.title!=='string'||!item.title.trim())continue;
+   rows.push({source,id:item.id,title:item.title.trim().slice(0,160)});
+  }
+ }return rows
+}
+function ecoOpenOffice(item){
+ const {source,id}=item,p=map.get(source.repo);
+ if(!p||p.slug!==source.slug||!ecoOfficeRows().some(x=>x.source===source&&x.id===id)){ecoNotify(E('Запись больше не доступна','Item is no longer available'));return}
+ open(p);const state=win.get(p.repo),frame=state?.iframe;if(!frame)return;
+ const select=()=>{try{if(state.iframe!==frame||!state.el.isConnected)return;const u=new URL(frame.contentWindow.location.href);
+  if(u.origin!==location.origin||!['/apps/'+source.slug+'/', '/apps/'+source.slug+'/index.html'].includes(u.pathname))return;
+  frame.contentWindow.location.hash=source.param+'='+encodeURIComponent(id);
+ }catch{ecoNotify(E('Открой запись в приложении','Open the item from the application'))}};
+ if(state.el.dataset.loadState==='ready')select();else frame.addEventListener('load',select,{once:true})
+}
 function ecoCommands(){
  const c=[
   [E('Рабочие сценарии','Workflows'),E('Собери рабочее пространство','Set up a workspace'),'workflow automation сценарий автоматизация',()=>open(map.get('@workflow'))],
@@ -29,6 +55,9 @@ function ecoCommands(){
   [E('Достижения и активность','Achievements & activity'),E('Личный профиль','Personal profile'),'profile achievements progress достижения профиль',()=>open(map.get('@progress'))],
   [E('Защищённый перенос','Encrypted transfer'),E('Резервная копия без сервера','Offline encrypted backup'),'sync backup перенос синхронизация',()=>open(map.get('@transfer'))],
   [E('Конвертация величин','Convert units'),E('Global Converter','Global Converter'),'конвертация конвертер convert units currency валюта',()=>open(map.get('Global-Converter'))],
+  [E('Документы','Documents'),E('Офисный редактор','Office editor'),'документ текст word',()=>open(map.get('MIL1N-Documents'))],
+  [E('Презентации','Slides'),E('Редактор слайдов','Slide editor'),'презентация слайды powerpoint',()=>open(map.get('MIL1N-Slides'))],
+  [E('Диспетчер задач','Task manager'),E('Окна MIL1N OS','MIL1N OS windows'),'диспетчер задачи процессы task manager windows',()=>open(map.get('@tasks'))],
   [E('Создать задачу','Create task'),E('Открыть To-Do','Open To-Do'),'task todo создать задача',()=>open(map.get('To-Do'))],
   ...ecoTemplates.map(t=>[ecoTitle(t),E(t.textRu,t.textEn),'workflow scenario сценарий '+t.id,()=>{open(map.get('@workflow'));win.get('@workflow')?.selectScenario?.(t.id)}])
  ];return c
@@ -47,6 +76,7 @@ async function ecoSearch(){
  for(const a of [...sys,...apps].filter(a=>ecoMatches(q,a.title,T(a.title),a.description,T(a.description),a.repo,a.category)).slice(0,18))add(T(a.title),a.system?E('Система','System'):T(a.category),()=>open(a));
  for(const t of localTasks().filter(t=>ecoMatches(q,t.title,t.notes)).slice(0,12))add(t.title,E('Задача · To-Do','Task · To-Do'),()=>open(map.get('To-Do')));
  for(const p of ecoProjects().filter(p=>ecoMatches(q,p.name,p.notes)).slice(0,8))add(p.name,'MIL1N Dev Center',()=>open(map.get('my-project')));
+ for(const row of ecoOfficeRows().filter(x=>ecoMatches(q,x.title)).slice(0,12))add(row.title,row.source.label,()=>ecoOpenOffice(row));
  const d=studioData();for(const k of ['md','html','css','js','json'])if(ecoMatches(q,d[k]))add('Studio · '+k.toUpperCase(),E('Совпадение в документе','Document match'),()=>open(map.get('@studio')));
  try{const files=await Mil1nDrive.read();for(const x of files.filter(x=>ecoMatches(q,x.name,x.kind==='file'?x.text:'')).slice(0,20))add(x.name,'Drive · '+ecoPath(files,x),()=>ecoOpenFile(x.id))}catch{}
  }
@@ -62,7 +92,7 @@ function ecoBoot(){
  document.getElementById('eco-close').setAttribute('aria-label',E('Закрыть','Close'));document.getElementById('eco-close').onclick=()=>d.close();document.getElementById('eco-trigger').onclick=ecoPalette;document.getElementById('eco-trigger').title=E('Командный центр · Ctrl+K','Command center · Ctrl+K');document.getElementById('eco-trigger').setAttribute('aria-label',E('Командный центр','Command center'));input.oninput=()=>{ecoSelected=0;ecoRows=[];ecoPaint();ecoSearch()};
  input.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();ecoSelected=Math.max(0,Math.min(ecoRows.length-1,ecoSelected+(e.key==='ArrowDown'?1:-1)));ecoPaint();document.querySelector('.eco-result.selected')?.scrollIntoView({block:'nearest'})}if(e.key==='Enter'){e.preventDefault();ecoRun(ecoSelected)}};
  d.addEventListener('close',()=>{ecoQueryGeneration++});
- const deepLink=()=>{const key=location.hash.slice(1);const links={workflows:'@workflow',progress:'@progress',transfer:'@transfer',assistant:'@assistant'};if(key==='commands')ecoPalette();else if(Object.hasOwn(links,key))open(map.get(links[key]))};window.addEventListener('hashchange',deepLink);deepLink();
+ const deepLink=()=>{const key=location.hash.slice(1);const links={workflows:'@workflow',progress:'@progress',transfer:'@transfer',assistant:'@assistant',documents:'MIL1N-Documents',slides:'MIL1N-Slides',photo:'MIL1N-Photo-Studio',builder:'MIL1N-App-Builder',tasks:'@tasks',themes:'@settings'};if(key==='commands')ecoPalette();else if(Object.hasOwn(links,key))open(map.get(links[key]))};window.addEventListener('hashchange',deepLink);deepLink();
  setInterval(()=>{try{let s=ecoState();if(s.session&&Date.now()>=s.session.end){s.history.unshift({name:s.session.name,minutes:s.session.minutes,finished:s.session.end});s.history=s.history.slice(0,100);s.session=null;ecoSave(s);ecoNotify(E('Рабочая сессия завершена!','Focus session complete!'))}}catch{}},1000);
 }
 function ecoWorkspace(name,ids){let existing=workspaceList.find(w=>w.name.toLocaleLowerCase(locale)===name.toLocaleLowerCase(locale));if(!existing){if(workspaceList.length>=10)throw Error(E('Лимит десять пространств. Выбери существующее.','Ten workspace limit. Choose an existing space.'));existing=normalizeWorkspace({id:'custom-'+crypto.randomUUID().slice(0,12),name,wallpaper:'violet',shortcuts:ids.filter(x=>map.get(x)?.slug),pins:ids.filter(x=>map.get(x)?.slug).slice(0,6),sessions:[]});workspaceList.push(existing)}switchSpace(existing.id);if(existing.shortcuts!==null){existing.shortcuts=[...new Set([...shortcutIds(),...ids.filter(x=>map.get(x)?.slug)])].slice(0,30);saveWorkspace();renderIcons()}return existing}
@@ -74,7 +104,7 @@ function showWorkflow(state){
  const template=ecoNode('section','eco-card');template.append(ecoNode('h3','',E('Конструктор сценария','Workflow builder')),ecoNode('p','muted',E('Выбери шаблон, название и приложения. Окна могут перейти из другого пространства без перезагрузки. Радио запускается как приложение, воспроизведение — только вручную.','Select a template, name, and apps. Existing windows can move without reloading. Radio opens without autoplay.')));
  const name=ecoNode('input','');name.maxLength=24;name.setAttribute('aria-label',E('Название пространства','Workspace name'));const mins=ecoNode('input','');mins.type='number';mins.min=1;mins.max=180;mins.setAttribute('aria-label',E('Минуты сессии','Focus minutes'));
  const choices=ecoNode('div','eco-choices');let selected=new Set();
- const pickers=ecoNode('div','eco-template-grid');function paintChoices(){choices.replaceChildren(...[...new Set(['my-project','To-Do','Ultimate-Timer','Radio-Online','Calculator','Global-Converter','@drive','@studio','@games','Chess','Snake-Game','Habit-Tracker','Weather-Pulse'])].filter(id=>map.has(id)).map(id=>{const l=ecoNode('label','eco-option');const ck=ecoNode('input');ck.type='checkbox';ck.checked=selected.has(id);ck.onchange=()=>{if(ck.checked&&selected.size>=5){ck.checked=false;ecoNotify(E('Выбери до пяти приложений','Select up to five apps'));return}ck.checked?selected.add(id):selected.delete(id)};l.append(ck,ecoNode('span','',T(map.get(id).title)));return l}))}
+ const pickers=ecoNode('div','eco-template-grid');function paintChoices(){choices.replaceChildren(...[...new Set(['my-project','To-Do','Ultimate-Timer','Radio-Online','Calculator','Global-Converter','@drive','@studio','@games','Chess','Snake-Game','Habit-Tracker','Weather-Pulse','MIL1N-Documents','MIL1N-Slides','MIL1N-Sheets','MIL1N-PDF-Studio','MIL1N-Photo-Studio','MIL1N-App-Builder'])].filter(id=>map.has(id)).map(id=>{const l=ecoNode('label','eco-option');const ck=ecoNode('input');ck.type='checkbox';ck.checked=selected.has(id);ck.onchange=()=>{if(ck.checked&&selected.size>=5){ck.checked=false;ecoNotify(E('Выбери до пяти приложений','Select up to five apps'));return}ck.checked?selected.add(id):selected.delete(id)};l.append(ck,ecoNode('span','',T(map.get(id).title)));return l}))}
  function choose(id,projectName=''){const t=ecoTemplates.find(t=>t.id===id)||ecoTemplates[0];name.value=t.id==='project'?(projectName.trim()||ecoProjects()[0]?.name||ecoTitle(t)).slice(0,24):ecoTitle(t);mins.value=t.minutes;selected=new Set(t.apps.filter(x=>map.has(x)));paintChoices()}
  state.selectScenario=choose;for(const t of ecoTemplates)pickers.append(ecoButton(ecoTitle(t),()=>choose(t.id)));template.append(pickers,ecoNode('label','eco-label',E('Название','Name')),name,ecoNode('label','eco-label',E('Продолжительность, мин','Duration, min')),mins,choices);
  const status=ecoNode('p','muted','');const launch=async()=>{const title=name.value.trim();const duration=Number(mins.value);if(!title||!Number.isInteger(duration)||duration<1||duration>180||!selected.size){status.textContent=E('Укажи название, 1–180 минут и приложения.','Enter a name, 1–180 minutes and apps.');return}if(ecoState().session){status.textContent=E('Сначала заверши активную сессию.','Finish the active session first.');return}const ids=[...selected];try{ecoWorkspace(title,ids);for(const id of ids)open(map.get(id));open(map.get('@workflow'));if(!ids.every(id=>win.has(id))){ecoNotify(E('Не все окна открылись: освободи окна и повтори запуск.','Some windows could not open: close windows and try again.'));return}let s=ecoState();s.session={name:title,end:Date.now()+duration*60000,minutes:duration};ecoSave(s);ecoNotify(E('Сессия началась','Session started'))}catch(e){status.textContent=e.message}};

@@ -31,6 +31,8 @@ test("RU/EN parser is deterministic and every unknown/unsafe part invalidates wh
  assert.equal(parseCommand("workflow development").preset,"dev");
  assert.deepEqual(parseCommand("открой сейф, медиацентр и устройства").plan.apps,["MIL1N-Vault","MIL1N-Media-Center","MIL1N-Device-Hub"]);
  assert.deepEqual(parseCommand("открой таблицы, диагностика и лаборатория").plan.apps,["MIL1N-Sheets","MIL1N-Health-Center","MIL1N-Lab"]);
+ assert.deepEqual(parseCommand("открой документы, презентации и конструктор приложений").plan.apps,["MIL1N-Documents","MIL1N-Slides","MIL1N-App-Builder"]);
+ assert.deepEqual(parseCommand("open Photo Studio and Slides").plan.apps,["MIL1N-Photo-Studio","MIL1N-Slides"]);
  for(const bad of ["rm -rf /","open https://example.test","open calculator and rm -rf /","open calculator; alert(1)","открой задачи и отправь пароль","open","открой калькулятор и калькулятор","open calculator, timer, tasks, weather, Milo, finance","","a".repeat(241)])
   assert.equal(parseCommand(bad).plan,undefined,bad);
 });

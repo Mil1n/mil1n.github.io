@@ -22,6 +22,7 @@ const sys=[
  {repo:'@id',title:'MIL1N ID',category:'Система',description:'Локальный профиль',system:'id',glyph:'ID'},
  {repo:'@office',title:'AI Office',category:'Система',description:'Защищённое подключение Raspberry Pi',system:'office',glyph:'AI'},
  {repo:'@store',title:'MIL1N Store',category:'Система',description:'Установка ярлыков и версии приложений',system:'store',glyph:'▦'},
+ {repo:'@tasks',title:E('Диспетчер окон','Window manager'),category:'Система',description:E('Открытые окна и рабочие пространства','Live windows and workspaces'),system:'tasks',glyph:'▣'},
  {repo:'@notice',title:'Уведомления',category:'Система',description:'Задачи, таймеры и обновления',system:'notice',glyph:'●'},
  {repo:'@drive',title:'MIL1N Drive',category:'Система',description:'Локальные файлы и папки · текстовый редактор',system:'drive',glyph:'DR'},
 ];
@@ -164,7 +165,7 @@ function setupEmbedded(state){
  }
  function ready(frame){
   cancelChecks();everReady=true;knownFailure=false;show('ready');
-  try{frame.contentWindow.addEventListener('pointerdown',()=>{if(active!==p.repo)focus(state)});frame.contentWindow.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();ecoPalette()}})}catch{}
+  try{frame.contentWindow.addEventListener('pointerdown',()=>{if(active!==p.repo)focus(state)});frame.contentWindow.addEventListener('keydown',e=>{if(!shell4Typing(e)&&(e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='k'){e.preventDefault();ecoPalette()}})}catch{}
  }
  function inspect(frame,started){
   if(!connected()||attempt!==started)return;
@@ -193,7 +194,7 @@ function setupEmbedded(state){
  }
  function start(){
   cancelChecks();knownFailure=false;
-  const frame=document.createElement('iframe');frame.title=p.title;frame.referrerPolicy='same-origin';
+  const frame=document.createElement('iframe');frame.title=p.title;frame.referrerPolicy='same-origin';if(p.slug==='slides')frame.allowFullscreen=true;
   const started={offlineSeen:!navigator.onLine};attempt=started;
   frame.addEventListener('load',()=>inspect(frame,started));
   frame.addEventListener('error',()=>{if(attempt===started&&connected())failure(true)});
@@ -223,6 +224,7 @@ function open(p){
  const el=node('section','app-window');el.dataset.repo=p.repo;el.setAttribute('aria-label',T('Окно '+T(p.title)));const title=node('div','window-titlebar');title.append(icon(p,true),node('span','window-title',p.title));const controls=node('div','window-controls');
  const state={p,el,spaceId:currentSpaceId,minimized:false,maximized:false,restore:null};
  if(p.slug){const scale=node('label','window-scale-control');const label=node('span','window-scale-value');label.setAttribute('aria-hidden','true');const select=scalePicker(E('Масштаб приложения','App zoom'),scalePrefs().perApp[p.repo]??'auto',v=>setScale(v,p.repo));scale.append(label,select);state.scaleSelect=select;state.scaleLabel=label;controls.append(scale);const ext=button('↗','Открыть в отдельной вкладке');ext.addEventListener('click',()=>window.open(launchHref(p),'_blank','noopener,noreferrer'));const reload=button('↻',E('Перезагрузить это приложение','Reload this app'),'win-button reload-app');reload.addEventListener('click',()=>state.reloadEmbedded?.());controls.append(reload,ext)}
+ const snap=button('◫',E('Прикрепить к половине рабочего стола','Tile to half desktop'),'win-button snap-control');snap.addEventListener('click',()=>shell4Snap(state,state.el.offsetLeft<viewport().w/4?'right':'left'));controls.append(snap);
  const min=button('−','Свернуть');const max=button('□','Развернуть или восстановить','win-button max-control');const cls=button('×','Закрыть окно','win-button close');min.addEventListener('click',()=>minimize(state));max.addEventListener('click',()=>maximize(state));cls.addEventListener('click',()=>close(state));controls.append(min,max,cls);title.append(controls);el.append(title);
  const body=node('div','window-body');state.body=body;
  if(!p.slug){let panel=node('div','system-panel');body.append(panel);state.panel=panel}
@@ -241,7 +243,7 @@ $('library').addEventListener('close',()=>$('app-menu').setAttribute('aria-expan
 $('library-search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();open(libraryRows[selectedLibrary])}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();selectedLibrary=clamps(selectedLibrary+(e.key==='ArrowDown'?1:-1),0,libraryRows.length-1);renderLibrary();$('library-list').querySelector('.selected')?.scrollIntoView({block:'nearest'})}});
 for(const id of ['start','app-menu','widget-open'])$(id).addEventListener('click',showLibrary);$('close-library').addEventListener('click',()=>$('library').close());
 for(const [id,r] of [['menu-game','@games'],['dock-game','@games'],['widget-game','@games'],['menu-settings','@settings'],['dock-settings','@settings'],['profile-button','@id'],['widget-office','@office']])$(id).addEventListener('click',()=>open(map.get(r)));
-document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();ecoPalette()}});
+shell4Boot();
 function profileBadge(){const name=typeof profile.name==='string'?profile.name.trim():'Mil1n';$('profile-button').textContent=(name.slice(0,1)||'M').toUpperCase()}
 function panelHeading(p,title,description){p.replaceChildren(node('h2','panel-title',title),node('p','panel-sub',description))}
 function block(parent,title,description){let c=node('section','panel-card');c.append(node('h3','',title),node('p','',description));parent.append(c);return c}
@@ -258,6 +260,7 @@ function renderSystem(state){const parent=state.panel;const kind=state.p.system;
  if(kind==='games'){fillGameCenter(state);return}
  if(kind==='store'){showStore(state);return}
  if(kind==='notice'){showNotifications(state);return}
+ if(kind==='tasks'){renderTaskManager(state);return}
  if(kind==='drive'){showDrive(state);return}
  if(kind==='settings'){
   panelHeading(parent,'Настройки рабочего стола','Обои, ярлыки и параметры сохраняются только в текущем браузере.');

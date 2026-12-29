@@ -52,7 +52,6 @@ function bootSpaces(){
  restoreSessions(activeWorkspace());saveWorkspace();
  $('spaces-open').addEventListener('click',showSpaces);$('close-spaces').addEventListener('click',()=>$('spaces-dialog').close());
  $('space-create').addEventListener('submit',e=>{e.preventDefault();const name=$('space-input').value.trim().slice(0,24);if(!name)return;if(workspaceList.length>=10){toast('Максимум 10 рабочих пространств.');return}if(workspaceList.some(x=>x.name.toLowerCase()===name.toLowerCase())){toast('Такое название уже есть.');return}const id='custom-'+Math.random().toString(36).slice(2,10);workspaceList.push(normalizeWorkspace({id,name,wallpaper:'aurora',shortcuts:[],pins:[],sessions:[]}));$('space-input').value='';switchSpace(id)});
- document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.altKey&&/^[1-9]$/.test(e.key)){const a=workspaceList[Number(e.key)-1];if(a){e.preventDefault();switchSpace(a.id)}}});
  for(const [id,repo] of [['notifications-button','@notice'],['dock-store','@store']])$(id).addEventListener('click',()=>open(map.get(repo)));
  window.addEventListener('pagehide',saveWorkspace);updateWorkspaceLabel()
 }
@@ -63,7 +62,7 @@ function switchSpace(id){
  currentSpaceId=id;const exists=runtimeSpaces.has(id);if(!exists)runtimeSpaces.set(id,new Map());win=runtimeSpaces.get(id);applyWorkspace(a);
  if(exists){for(const s of win.values())s.el.classList.remove('space-hidden');const current=win.get(active);if(current&&!current.minimized)focus(current);else {const top=[...win.values()].filter(s=>!s.minimized).sort((a,b)=>Number(b.el.style.zIndex)-Number(a.el.style.zIndex))[0];if(top)focus(top);else active=null}}
  else restoreSessions(a);
- renderIcons();renderDock();saveWorkspace();if($('spaces-dialog').open)$('spaces-dialog').close();toast('Пространство: '+a.name)
+ renderIcons();renderDock();win.get('@notice')?.refreshNotices?.();saveWorkspace();if($('spaces-dialog').open)$('spaces-dialog').close();toast('Пространство: '+a.name)
 }
 // One live frame per browser app prevents two stale copies from overwriting the same
 // localStorage-backed task list or game save. Opening it in another workspace moves
@@ -86,9 +85,9 @@ function renderSpaceList(){
  $('spaces-list').replaceChildren(...workspaceList.map(a=>{
   const r=node('div','space-card'+(a.id===currentSpaceId?' current':''));
   const preview=node('div','space-preview '+a.wallpaper);const image=visibleCustomWall(a.id);if(image)preview.style.backgroundImage='url("'+image+'")';preview.append(node('span','space-mini-mark','M.'),node('span','space-mini-dock','•••'));
-  const body=node('div','space-card-body');body.append(rawNode('b','',a.builtin?T(a.name):a.name),node('small','',a.label),node('span','space-details',(a.shortcuts===null?knownAppIds().length:a.shortcuts.length)+' ярлыков · '+(runtimeSpaces.get(a.id)?.size??a.sessions.length)+' окон'));
+  const body=node('div','space-card-body');const index=workspaceList.indexOf(a);if(index<9){const key=node('span','space-key','Ctrl+Alt+'+(index+1));key.setAttribute('aria-hidden','true');preview.append(key)}body.append(rawNode('b','',a.builtin?T(a.name):a.name),node('small','',a.label),node('span','space-details',(a.shortcuts===null?knownAppIds().length:a.shortcuts.length)+' ярлыков · '+(runtimeSpaces.get(a.id)?.size??a.sessions.length)+' окон'));
   const action=button(a.id===currentSpaceId?'Текущее':'Открыть','Открыть пространство '+a.name,'btn-secondary');action.addEventListener('click',()=>switchSpace(a.id));r.append(preview,body,action);
-  if(!a.builtin&&a.id!==currentSpaceId){const remove=button('Удалить','Удалить пространство '+a.name,'btn-secondary danger-space');remove.addEventListener('click',()=>{if([...runtimeSpaces.get(a.id)?.values()||[]].some(s=>s.driveCanClose&&!s.driveCanClose()))return;if(!confirm('Удалить пространство «'+a.name+'»? Его окна закроются, ярлыки и обои будут удалены; данные приложений останутся.'))return;for(const s of runtimeSpaces.get(a.id)?.values()||[])s.el.remove();runtimeSpaces.delete(a.id);workspaceList=workspaceList.filter(x=>x.id!==a.id);saveWorkspace();renderSpaceList();toast('Пространство удалено')});r.append(remove)}
+  if(!a.builtin&&a.id!==currentSpaceId){const remove=button('Удалить','Удалить пространство '+a.name,'btn-secondary danger-space');remove.addEventListener('click',()=>{if([...runtimeSpaces.get(a.id)?.values()||[]].some(s=>s.driveCanClose&&!s.driveCanClose()))return;if(!confirm('Удалить пространство «'+a.name+'»? Его окна закроются, ярлыки и обои будут удалены; данные приложений останутся.'))return;for(const s of runtimeSpaces.get(a.id)?.values()||[]){s.disposeEmbedded?.();s.el.remove()}runtimeSpaces.delete(a.id);workspaceList=workspaceList.filter(x=>x.id!==a.id);saveWorkspace();renderSpaceList();toast('Пространство удалено')});r.append(remove)}
   return r
  }))
 }
@@ -115,11 +114,11 @@ function showStore(state){
  input.addEventListener('input',render);select.addEventListener('change',render);state.refreshStore=render;render()
 }
 // Local notification inbox. Collect only due-date counts and completed timer entries, never task titles or account data.
-let notices=[],noticeInit=false,noticeTimer=null,noticeVersion=null,lastNoticeSignature='';
+let notices=[],dismissedNotices=new Set(),noticeInit=false,noticeTimer=null,noticeVersion=null,lastNoticeSignature='';
 function readLocal(k,fallback=null){try{return JSON.parse(localStorage.getItem(k))??fallback}catch{return fallback}}
 function dayKey(date=new Date()){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-')}
 function persistNotices(){storage.write('notices-v1',notices.slice(0,60))}
-function addNotice(id,title,detail,source,at=Date.now()){if(notices.some(n=>n.id===id))return false;notices.unshift({id,title,detail,source,at,read:false});notices=notices.sort((a,b)=>b.at-a.at).slice(0,60);persistNotices();return true}
+function addNotice(id,title,detail,source,at=Date.now()){if(dismissedNotices.has(id)||notices.some(n=>n.id===id))return false;notices.unshift({id,title,detail,source,at,read:false});notices=notices.sort((a,b)=>b.at-a.at).slice(0,60);persistNotices();return true}
 function updateNoticeBadge(){const count=notices.filter(x=>!x.read).length;$('notice-count').hidden=!count;$('notice-count').textContent=count>99?'99+':count}
 function currentUpdateCount(){
  const known=workspaceReadyVersion?.apps;if(!Array.isArray(known))return 0;
@@ -149,7 +148,7 @@ async function refreshVersions(){
  }catch{}
 }
 async function initNotifications(){
- if(noticeInit)return;noticeInit=true;notices=storage.read('notices-v1',[]);if(!Array.isArray(notices))notices=[];notices=notices.filter(n=>n&&typeof n.id==='string'&&typeof n.title==='string'&&typeof n.detail==='string'&&typeof n.source==='string'&&Number.isFinite(n.at)).slice(0,60);
+ if(noticeInit)return;noticeInit=true;const dismissed=storage.read('dismissed-notices-v1',[]);dismissedNotices=new Set(Array.isArray(dismissed)?dismissed.filter(id=>typeof id==='string').slice(-500):[]);notices=storage.read('notices-v1',[]);if(!Array.isArray(notices))notices=[];notices=notices.filter(n=>n&&typeof n.id==='string'&&typeof n.title==='string'&&typeof n.detail==='string'&&typeof n.source==='string'&&Number.isFinite(n.at)).slice(0,60).filter(n=>!dismissedNotices.has(n.id));
  await refreshVersions()
  const version=workspaceReadyVersion?.portalVersion;if(version)addNotice('portal:'+version,'MIL1N OS '+version,'Открой центр обновлений, чтобы увидеть опубликованные веб-сборки.','@news');
  scanNotices();updateNoticeBadge();noticeTimer=setInterval(scanNotices,8000);setInterval(refreshVersions,300000);window.addEventListener('milin-builds-seen',()=>{for(const state of win.values())if(state.p.repo==='@store')state.refreshStore?.()});window.addEventListener('storage',e=>{if(e.key===MilinBuilds.key){for(const state of win.values())if(state.p.repo==='@store')state.refreshStore?.()}if(['todo.v4.local','ultimateTimer.v3','mil1n-os:version-check-v1'].includes(e.key))scanNotices()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)scanNotices()});
@@ -157,15 +156,16 @@ async function initNotifications(){
 }
 function showNotifications(state){
  const parent=state.panel;panelHeading(parent,'Центр уведомлений','Уведомления формируются на этом устройстве из реальных локальных задач, завершённых таймеров и проверенных версий. Закрытое приложение может не фиксировать завершение таймера до следующего открытия.');
- const toolbar=node('div','notice-toolbar');const counter=node('b','');const readAll=button('Прочитать все','Отметить все прочитанными','btn-secondary');toolbar.append(counter,readAll);parent.append(toolbar);
+ const toolbar=node('div','notice-toolbar');const counter=node('b','');const readAll=button('Прочитать все','Отметить все прочитанными','btn-secondary');const clearRead=button(E('Очистить прочитанные','Clear read'),E('Очистить прочитанные','Clear read'),'btn-secondary');const clearAll=button(E('Очистить все','Clear all'),E('Очистить все уведомления','Clear all notifications'),'btn-secondary');const filter=node('select','notice-filter');filter.setAttribute('aria-label',E('Фильтр уведомлений','Notification filter'));for(const [v,label] of [['all',E('Все','All')],['unread',E('Непрочитанные','Unread')],['read',E('Прочитанные','Read')]]){const opt=node('option','',label);opt.value=v;filter.append(opt)}toolbar.append(counter,filter,readAll,clearRead,clearAll);parent.append(toolbar);
  const list=node('div','notice-list');parent.append(list);
  const extra=block(parent,'AI Office','Уведомления от агентов появятся после подключения приватного сервера.');extra.append(node('span','panel-status','Сервер не подключён'));
  const refresh=()=>{
-  const unread=notices.filter(x=>!x.read).length;counter.textContent=T(unread+' непрочитанных');list.replaceChildren(...notices.map(n=>{
+  const unread=notices.filter(x=>!x.read).length;counter.textContent=E(unread+' непрочитанных',unread+' unread');clearRead.disabled=!notices.some(n=>n.read);clearAll.disabled=!notices.length;readAll.disabled=!unread;const filtered=notices.filter(n=>filter.value==='all'||(filter.value==='read'?n.read:!n.read));list.replaceChildren(...filtered.map(n=>{
    const row=node('article','notice-row'+(!n.read?' unread':''));const badge=node('span','notice-source',n.source==='@updates'?'↻':n.source==='@news'?'M.':n.source==='To-Do'?'✓':'◷');const content=node('div','notice-content');content.append(node('b','',n.title),node('p','',n.detail),node('small','muted',new Date(n.at).toLocaleString(locale,{dateStyle:'short',timeStyle:'short'})));row.append(badge,content);
    if(!n.read){const b=button('✓','Отметить прочитанным','btn-secondary');b.addEventListener('click',()=>{n.read=true;persistNotices();updateNoticeBadge();refresh()});row.append(b)}
    if(n.source==='@updates'||n.source==='@news'){const b=button('↗','Открыть центр версий','btn-secondary');b.addEventListener('click',()=>window.open('/#updates','_blank','noopener,noreferrer'));row.append(b)}else if(map.has(n.source)){const b=button('↗','Открыть '+n.source,'btn-secondary');b.addEventListener('click',()=>open(map.get(n.source)));row.append(b)}
-   return row}));if(!notices.length)list.append(node('p','muted','Уведомлений пока нет.'));
+   return row}));if(!filtered.length)list.append(node('p','muted',E('Нет уведомлений по этому фильтру.','No notifications match this filter.')));
  };
- readAll.addEventListener('click',()=>{notices.forEach(n=>n.read=true);persistNotices();updateNoticeBadge();refresh()});state.refreshNotices=refresh;refresh()
+ function clear(predicate){const removed=notices.filter(predicate);if(!removed.length||!confirm(E('Очистить эти уведомления? Задачи, таймеры и данные приложений сохранятся.','Clear these notifications? Tasks, timers and app data will be preserved.')))return;for(const n of removed)dismissedNotices.add(n.id);dismissedNotices=new Set([...dismissedNotices].slice(-500));storage.write('dismissed-notices-v1',[...dismissedNotices]);notices=notices.filter(n=>!predicate(n));persistNotices();updateNoticeBadge();refresh()}
+ clearRead.onclick=()=>clear(n=>n.read);clearAll.onclick=()=>clear(()=>true);filter.onchange=refresh;readAll.addEventListener('click',()=>{notices.forEach(n=>n.read=true);persistNotices();updateNoticeBadge();refresh()});state.refreshNotices=refresh;refresh()
 }

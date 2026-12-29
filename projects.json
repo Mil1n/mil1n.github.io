@@ -11,6 +11,50 @@
     "sourceRepo": "mil1n.github.io"
   },
   {
+    "repo": "MIL1N-Documents",
+    "title": "MIL1N Documents",
+    "category": "Продуктивность",
+    "slug": "documents",
+    "description": "Документы, заметки и локальная библиотека с экспортом.",
+    "kind": "local",
+    "logo": "apps/documents/icon.svg",
+    "distribution": "browser-only",
+    "sourceRepo": "mil1n.github.io"
+  },
+  {
+    "repo": "MIL1N-Slides",
+    "title": "MIL1N Slides",
+    "category": "Продуктивность",
+    "slug": "slides",
+    "description": "Редактор презентаций, темы, показ слайдов и экспорт.",
+    "kind": "local",
+    "logo": "apps/slides/icon.svg",
+    "distribution": "browser-only",
+    "sourceRepo": "mil1n.github.io"
+  },
+  {
+    "repo": "MIL1N-Photo-Studio",
+    "title": "MIL1N Photo Studio",
+    "category": "Медиа",
+    "slug": "photo-studio",
+    "description": "Локальный редактор изображений: обрезка, поворот, фильтры и экспорт.",
+    "kind": "local",
+    "logo": "apps/photo-studio/icon.svg",
+    "distribution": "browser-only",
+    "sourceRepo": "mil1n.github.io"
+  },
+  {
+    "repo": "MIL1N-App-Builder",
+    "title": "MIL1N App Builder",
+    "category": "AI и разработка",
+    "slug": "app-builder",
+    "description": "Конструктор мини-приложений без кода с безопасным предпросмотром.",
+    "kind": "local",
+    "logo": "apps/app-builder/icon.svg",
+    "distribution": "browser-only",
+    "sourceRepo": "mil1n.github.io"
+  },
+  {
     "repo": "MIL1N-Sheets",
     "title": "MIL1N Sheets",
     "category": "Продуктивность",

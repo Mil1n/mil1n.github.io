@@ -185,8 +185,8 @@
       "packageVersion": "3.1.0"
     }
   ],
-  "portalVersion": "3.4.0",
-  "updatedAt": "2026-12-29T06:12:51.897144+00:00",
+  "portalVersion": "4.0.0",
+  "updatedAt": "2026-12-29T10:42:21.244393+00:00",
   "lastCheckedAt": "2026-12-29T06:12:51.897144+00:00",
   "latestHeads": {
     "Calculator": "8a23de5d9b0c6065290f8dce274207ab2e97c734",

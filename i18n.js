@@ -3,6 +3,19 @@
 const LANG_KEY='mil1n-os:language';
 const uiLanguage=(()=>{try{return localStorage.getItem(LANG_KEY)==='en'?'en':'ru'}catch{return 'ru'}})();
 const UI_EN={
+ "Офисный пакет MIL1N":"MIL1N Office suite",
+ "Работа и творчество в одном пространстве.":"Work and create in one workspace.",
+ "Документы, презентации, обработка изображений и создание мини-приложений прямо на твоём устройстве.":"Documents, presentations, photo editing and mini-app creation right on your device.",
+ "Редактор и библиотека документов":"Document editor and library",
+ "Презентации и режим показа":"Presentations and slideshow",
+ "Редактирование изображений":"Photo editing",
+ "Конструктор мини-приложений":"Mini-app builder",
+
+ "Документы, заметки и локальная библиотека с экспортом.":"Documents, notes and local library with export.",
+ "Редактор презентаций, темы, показ слайдов и экспорт.":"Presentation editor, themes, slideshow and export.",
+ "Локальный редактор изображений: обрезка, поворот, фильтры и экспорт.":"Local photo editor: crop, rotate, filters and export.",
+ "Конструктор мини-приложений без кода с безопасным предпросмотром.":"No-code mini-app builder with safe preview.",
+
  "Локальные таблицы, формулы, диаграммы и импорт/экспорт табличных файлов.":"Local spreadsheets, formulas, charts and spreadsheet import/export.",
  "Диагностика загрузки приложений, версий и офлайн-кэша без личных данных.":"App availability, build versions and offline cache diagnostics without personal data.",
  "Локальная лаборатория мини-приложений, безопасный предпросмотр и тестирование API.":"Local mini-app lab with limited safe preview and API testing.",

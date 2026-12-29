@@ -1,6 +1,7 @@
 'use strict';
 // Original vector artwork for apps without their own logo and all OS utilities.
 const shortcutArt={
+ '@tasks':['#367884','#ccfff4','<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 15l3-4 3 2 4-5m-10 9h10"/>'],
  '@assistant':['#238e88','#c8fffa','<path d="M5 5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-5l-4 3v-3H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 11h.01m4 0h.01m4 0h.01M12 2v3"/>'],
  '@workflow':['#22866a','#d7ffe9','<rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="14" width="7" height="6" rx="1.5"/><path d="M6.5 10v7h7.5m3.5-3V7H10"/><path d="m11 14 3 3-3 3"/>'],
  '@progress':['#b47b31','#ffe7a4','<path d="M8 3h8v8a4 4 0 0 1-8 0zM8 5H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 15v4m-5 2h10"/>'],
