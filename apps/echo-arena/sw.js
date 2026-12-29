@@ -1,7 +1,7 @@
 // Only the public browser build. Never controls the MIL1N OS root.
 const BASE='/apps/echo-arena/';
 const PREFIX='mil1n-echo-arena-build-';
-const CACHE=PREFIX+"40581cd38c18f057d45d873f9f2b2db59c28d14c";
+const CACHE=PREFIX+"d891d13b3b5d0e949659ea3259b61c1dc663975e";
 const ASSETS=["/apps/echo-arena/", "/apps/echo-arena/assets/BufferResource-BB4NRSOg.js", "/apps/echo-arena/assets/CanvasPool-DJNY0eTz.js", "/apps/echo-arena/assets/CanvasRenderer-B_ftvCuS.js", "/apps/echo-arena/assets/EchoArenaGame-BHcMR7oN.js", "/apps/echo-arena/assets/FederatedEventTarget-Cdk8pRei.js", "/apps/echo-arena/assets/FilterSystem-BeciFyeo.js", "/apps/echo-arena/assets/Geometry-CLFQDuYn.js", "/apps/echo-arena/assets/RenderTargetSystem-C6lhieKx.js", "/apps/echo-arena/assets/WebGLRenderer-C1fJZhC-.js", "/apps/echo-arena/assets/WebGPURenderer-CHFVqDWi.js", "/apps/echo-arena/assets/browserAll-CH_B-ERz.js", "/apps/echo-arena/assets/canvasUtils-B9XqGZdC.js", "/apps/echo-arena/assets/getTextureBatchBindGroup-BCrVxdyL.js", "/apps/echo-arena/assets/index-BVi35Ukx.css", "/apps/echo-arena/assets/index-CcDpgDjU.js", "/apps/echo-arena/assets/init-Dqnf6KXJ.js", "/apps/echo-arena/assets/lib-CQHyNMMT.js", "/apps/echo-arena/assets/webworkerAll-D0p9whzU.js", "/apps/echo-arena/icon-192.png", "/apps/echo-arena/icon-512.png", "/apps/echo-arena/index.html", "/apps/echo-arena/manifest.webmanifest"];
 const SAFE=new Set(ASSETS);
 self.addEventListener('install',event=>event.waitUntil((async()=>{

@@ -1,3 +1,3 @@
-Source: https://github.com/Mil1n/To-Do/tree/4295415f277732b736c8b3697c7fb8e373941dfd
-Snapshot: 4295415f277732b736c8b3697c7fb8e373941dfd
+Source: https://github.com/Mil1n/To-Do/tree/a1a28596288862a0343bd0343efe7ba4fe842444
+Snapshot: a1a28596288862a0343bd0343efe7ba4fe842444
 Public browser build; original licenses retained.

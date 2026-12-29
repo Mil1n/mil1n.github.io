@@ -1,3 +1,3 @@
-Source: https://github.com/Mil1n/Checkers/tree/4d5c27ab9995ab8853d3fa0233976fbdb88b0b52
-Snapshot: 4d5c27ab9995ab8853d3fa0233976fbdb88b0b52
+Source: https://github.com/Mil1n/Checkers/tree/d10ecce4c36c066f96d46da0d20b34bc58f1b6e6
+Snapshot: d10ecce4c36c066f96d46da0d20b34bc58f1b6e6
 Public browser build; original licenses retained.

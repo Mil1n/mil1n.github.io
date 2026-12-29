@@ -1,3 +1,3 @@
-Source: https://github.com/Mil1n/Ultimate-Timer/tree/203236066f1568934535eade8d6d066cfa2ab9ac
-Snapshot: 203236066f1568934535eade8d6d066cfa2ab9ac
+Source: https://github.com/Mil1n/Ultimate-Timer/tree/80cc77d2d84c6da894c4f2735dc990f18323f567
+Snapshot: 80cc77d2d84c6da894c4f2735dc990f18323f567
 Public browser build; original licenses retained.

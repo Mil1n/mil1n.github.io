@@ -1,3 +1,3 @@
-Source: https://github.com/Mil1n/Snake-Game/tree/ab79c1233edefec1c8ddbae8c61ba175a69ce1a3
-Snapshot: ab79c1233edefec1c8ddbae8c61ba175a69ce1a3
+Source: https://github.com/Mil1n/Snake-Game/tree/b4ce29cbaf9dee2676cff215b07ab562b38b6ecf
+Snapshot: b4ce29cbaf9dee2676cff215b07ab562b38b6ecf
 Public browser build; original licenses retained.

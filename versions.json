@@ -5,8 +5,8 @@
       "slug": "calculator",
       "title": "Calculator · Math Studio",
       "branch": "master",
-      "publishedSha": "f02581d279a18be6a33c1a0344ab356c40a80d51",
-      "publishedAt": "2026-12-28T03:24:39.058473+00:00",
+      "publishedSha": "8a23de5d9b0c6065290f8dce274207ab2e97c734",
+      "publishedAt": "2026-12-29T06:12:07.888058+00:00",
       "packageVersion": "3.0.0"
     },
     {
@@ -14,16 +14,16 @@
       "slug": "converter",
       "title": "Global Converter · Convert Studio",
       "branch": "master",
-      "publishedSha": "1e446ed4f43bf60dc45bddf74fd9c448fa130f85",
-      "publishedAt": "2026-12-28T03:48:02.751017+00:00"
+      "publishedSha": "18b0f3eceeeb59eb03878b279fb3194083b606f6",
+      "publishedAt": "2026-12-29T06:12:09.865143+00:00"
     },
     {
       "repo": "Password-Generator",
       "slug": "password",
       "title": "MilinPass",
       "branch": "master",
-      "publishedSha": "5cb419145a614eaf522a64a9d242f56bc7dd60da",
-      "publishedAt": "2026-12-28T10:31:00.624966+00:00",
+      "publishedSha": "d0a0f4b55d6961dd722552d12fe08f47b14d9a74",
+      "publishedAt": "2026-12-29T06:12:12.171411+00:00",
       "packageVersion": "3.0.0"
     },
     {
@@ -31,8 +31,8 @@
       "slug": "timer",
       "title": "Ultimate Timer",
       "branch": "master",
-      "publishedSha": "203236066f1568934535eade8d6d066cfa2ab9ac",
-      "publishedAt": "2026-12-28T06:45:04.801374+00:00",
+      "publishedSha": "80cc77d2d84c6da894c4f2735dc990f18323f567",
+      "publishedAt": "2026-12-29T06:12:14.300257+00:00",
       "packageVersion": "3.0.0"
     },
     {
@@ -40,8 +40,8 @@
       "slug": "weather",
       "title": "WeatherPulse",
       "branch": "master",
-      "publishedSha": "3d00f758343628e99a834688fdb23591f608b1d7",
-      "publishedAt": "2026-12-28T09:45:25.604051+00:00",
+      "publishedSha": "37d86868e8444c49f368d8939416ce0092c84580",
+      "publishedAt": "2026-12-29T06:12:16.155890+00:00",
       "packageVersion": "3.0.0"
     },
     {
@@ -49,8 +49,8 @@
       "slug": "bmi",
       "title": "BMI Calculator",
       "branch": "master",
-      "publishedSha": "1c4fb9effb123c633de608629453820592b01ba1",
-      "publishedAt": "2026-12-28T10:52:58.351382+00:00",
+      "publishedSha": "bdd9cc6d733fa1afc764605b8ca4f101df087907",
+      "publishedAt": "2026-12-29T06:12:18.646353+00:00",
       "packageVersion": "3.0.0"
     },
     {
@@ -58,8 +58,8 @@
       "slug": "todo",
       "title": "To-Do",
       "branch": "master",
-      "publishedSha": "4295415f277732b736c8b3697c7fb8e373941dfd",
-      "publishedAt": "2026-12-28T11:29:56.784562+00:00",
+      "publishedSha": "a1a28596288862a0343bd0343efe7ba4fe842444",
+      "publishedAt": "2026-12-29T06:12:20.775501+00:00",
       "packageVersion": "3.3.0"
     },
     {
@@ -84,16 +84,16 @@
       "slug": "snake",
       "title": "Neon Snake · Adventure",
       "branch": "master",
-      "publishedSha": "ab79c1233edefec1c8ddbae8c61ba175a69ce1a3",
-      "publishedAt": "2026-12-28T03:37:27.488057+00:00"
+      "publishedSha": "b4ce29cbaf9dee2676cff215b07ab562b38b6ecf",
+      "publishedAt": "2026-12-29T06:12:23.344534+00:00"
     },
     {
       "repo": "Tic-Tac-Toe-Game",
       "slug": "neo-tac",
       "title": "NeoTac",
       "branch": "master",
-      "publishedSha": "fbf0e24e843443873968365388d09d7f24661b71",
-      "publishedAt": "2026-12-28T06:17:09.496463+00:00",
+      "publishedSha": "e72db04f60978f5857fc0603f16889e6c0717eda",
+      "publishedAt": "2026-12-29T06:12:25.874273+00:00",
       "packageVersion": "3.0.0"
     },
     {
@@ -101,16 +101,16 @@
       "slug": "guess",
       "title": "Guess the Number",
       "branch": "master",
-      "publishedSha": "67e103b7de32b9fa7afe45c9182a7536df330c45",
-      "publishedAt": "2026-12-28T04:27:41.234884+00:00"
+      "publishedSha": "5482d9e38eefaaa9f12a03aa3a6750841085832b",
+      "publishedAt": "2026-12-29T06:12:29.081994+00:00"
     },
     {
       "repo": "Checkers",
       "slug": "checkers",
       "title": "Grandmaster",
       "branch": "master",
-      "publishedSha": "4d5c27ab9995ab8853d3fa0233976fbdb88b0b52",
-      "publishedAt": "2026-12-28T09:29:54.411669+00:00",
+      "publishedSha": "d10ecce4c36c066f96d46da0d20b34bc58f1b6e6",
+      "publishedAt": "2026-12-29T06:12:31.321961+00:00",
       "packageVersion": "3.0.0"
     },
     {
@@ -118,8 +118,8 @@
       "slug": "chess",
       "title": "Chess Prime",
       "branch": "master",
-      "publishedSha": "ee4663d863aa25701690138f1fec249ebf1026bf",
-      "publishedAt": "2026-12-28T14:17:40.400738+00:00",
+      "publishedSha": "e322faa65fadaa67ef7644659638ff7e7c3b8f7f",
+      "publishedAt": "2026-12-29T06:12:39.179396+00:00",
       "packageVersion": "2.0.0"
     },
     {
@@ -154,8 +154,8 @@
       "slug": "cybersec",
       "title": "CyberSec AI",
       "branch": "master",
-      "publishedSha": "90f62f6576882625814c17f6fc90859bad0e4a76",
-      "publishedAt": "2026-12-28T06:00:31.181560+00:00",
+      "publishedSha": "eef5827165ddbf457f2686c3e870673508187d06",
+      "publishedAt": "2026-12-29T06:12:40.870109+00:00",
       "packageVersion": "1.0.0"
     },
     {
@@ -171,8 +171,8 @@
       "slug": "captcha",
       "title": "MIL1N CAPTCHA",
       "branch": "master",
-      "publishedSha": "146853233436f461d7fec3b53f8049e9efc57a56",
-      "publishedAt": "2026-12-28T08:14:21.971392+00:00",
+      "publishedSha": "d7ebba287af8ec1997a27ed0e56dca397ec5e8bd",
+      "publishedAt": "2026-12-29T06:12:42.658138+00:00",
       "packageVersion": "2.0.0"
     },
     {
@@ -180,35 +180,35 @@
       "slug": "echo-arena",
       "title": "Echo Arena: Paradox",
       "branch": "master",
-      "publishedSha": "40581cd38c18f057d45d873f9f2b2db59c28d14c",
-      "publishedAt": "2026-12-28T13:51:37.861940+00:00",
+      "publishedSha": "d891d13b3b5d0e949659ea3259b61c1dc663975e",
+      "publishedAt": "2026-12-29T06:12:51.897144+00:00",
       "packageVersion": "3.1.0"
     }
   ],
   "portalVersion": "3.4.0",
-  "updatedAt": "2026-12-28T21:10:34.826794+00:00",
-  "lastCheckedAt": "2026-12-28T01:16:21.404Z",
+  "updatedAt": "2026-12-29T06:12:51.897144+00:00",
+  "lastCheckedAt": "2026-12-29T06:12:51.897144+00:00",
   "latestHeads": {
-    "Calculator": "f02581d279a18be6a33c1a0344ab356c40a80d51",
-    "Global-Converter": "1e446ed4f43bf60dc45bddf74fd9c448fa130f85",
-    "Password-Generator": "5cb419145a614eaf522a64a9d242f56bc7dd60da",
-    "Ultimate-Timer": "203236066f1568934535eade8d6d066cfa2ab9ac",
-    "Weather-Pulse": "3d00f758343628e99a834688fdb23591f608b1d7",
-    "Calculator-BMI": "1c4fb9effb123c633de608629453820592b01ba1",
-    "To-Do": "4295415f277732b736c8b3697c7fb8e373941dfd",
+    "Calculator": "8a23de5d9b0c6065290f8dce274207ab2e97c734",
+    "Global-Converter": "18b0f3eceeeb59eb03878b279fb3194083b606f6",
+    "Password-Generator": "d0a0f4b55d6961dd722552d12fe08f47b14d9a74",
+    "Ultimate-Timer": "80cc77d2d84c6da894c4f2735dc990f18323f567",
+    "Weather-Pulse": "37d86868e8444c49f368d8939416ce0092c84580",
+    "Calculator-BMI": "bdd9cc6d733fa1afc764605b8ca4f101df087907",
+    "To-Do": "a1a28596288862a0343bd0343efe7ba4fe842444",
     "Habit-Tracker": "214bd6edd5b99725ccdb349d2fffa763af820df3",
     "Radio-Online": "f5aa1b2e60a696d2d9ed8a5bb16a5d1c8b37e1fa",
-    "Snake-Game": "ab79c1233edefec1c8ddbae8c61ba175a69ce1a3",
-    "Tic-Tac-Toe-Game": "fbf0e24e843443873968365388d09d7f24661b71",
-    "Guess-The-Number-Game": "67e103b7de32b9fa7afe45c9182a7536df330c45",
-    "Checkers": "4d5c27ab9995ab8853d3fa0233976fbdb88b0b52",
-    "Chess": "ee4663d863aa25701690138f1fec249ebf1026bf",
+    "Snake-Game": "b4ce29cbaf9dee2676cff215b07ab562b38b6ecf",
+    "Tic-Tac-Toe-Game": "e72db04f60978f5857fc0603f16889e6c0717eda",
+    "Guess-The-Number-Game": "5482d9e38eefaaa9f12a03aa3a6750841085832b",
+    "Checkers": "d10ecce4c36c066f96d46da0d20b34bc58f1b6e6",
+    "Chess": "e322faa65fadaa67ef7644659638ff7e7c3b8f7f",
     "3D-Game-Vector": "115858836c8f6ed36a3d1091937c5ef9f9662f2c",
     "MAISON-ROYALE": "45f26b0668f971504529abdd6883b09b99946890",
     "Chat-Bot": "41eea7f07983f7b4610c1ff5fd27751f028ce93c",
-    "Chat-Bot-Hacker": "90f62f6576882625814c17f6fc90859bad0e4a76",
-    "captcha": "146853233436f461d7fec3b53f8049e9efc57a56",
-    "Echo-Arena-Survival": "40581cd38c18f057d45d873f9f2b2db59c28d14c",
+    "Chat-Bot-Hacker": "eef5827165ddbf457f2686c3e870673508187d06",
+    "captcha": "d7ebba287af8ec1997a27ed0e56dca397ec5e8bd",
+    "Echo-Arena-Survival": "d891d13b3b5d0e949659ea3259b61c1dc663975e",
     "Dev-Center": "f825da16bd5e25de9a2419d23a02f4a6ef75369a"
   }
 }

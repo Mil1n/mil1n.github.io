@@ -1,4 +1,4 @@
-Source: https://github.com/Mil1n/Chess/tree/ee4663d863aa25701690138f1fec249ebf1026bf
-Snapshot: ee4663d863aa25701690138f1fec249ebf1026bf
+Source: https://github.com/Mil1n/Chess/tree/e322faa65fadaa67ef7644659638ff7e7c3b8f7f
+Snapshot: e322faa65fadaa67ef7644659638ff7e7c3b8f7f
 Public browser build; original licenses retained.
 Stockfish.js is GPLv3; see bundled license and README for corresponding source links.
