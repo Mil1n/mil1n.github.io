@@ -1,0 +1,16 @@
+.drive2-hero {padding: 4px 0 8px}
+.drive2-actions,.drive2-filters,.drive2-version {display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:8px 0}
+.drive2-filters input,.drive2-filters select {flex:1;min-width:120px;padding:8px;background:#152331;color:var(--text);border:1px solid var(--line);border-radius:8px}
+.drive2-meter {font-variant-numeric:tabular-nums;margin:6px 0;color:var(--muted)}
+.drive2-split {display:grid;grid-template-columns:minmax(155px, 1fr) minmax(0,2fr);gap:12px;min-height:180px}
+.drive2-list,.drive2-detail {border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0;background:#101b28}
+.drive2-file {display:block;width:100%;text-align:left;overflow-wrap:anywhere;padding:10px;background:transparent;color:var(--text);border:1px solid transparent;border-radius:8px;cursor:pointer}
+.drive2-file:hover,.drive2-file.selected {background:#223849;border-color:var(--line)}
+.drive2-file small {display:block;margin-top:3px}
+.drive2-detail h3 {overflow-wrap:anywhere;margin-top:0}
+.drive2-preview-image {display:block;max-width:100%;max-height:360px;object-fit:contain;margin:12px auto;border-radius:8px}
+.drive2-preview-text {overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;background:#0c1421;padding:12px;border-radius:8px}
+.drive2-preview-note {background:#152331;padding:12px;border-radius:8px;color:var(--muted)}
+.drive2-version {border-top:1px solid var(--line);padding-top:8px}
+.drive2-version span {flex:1;min-width:110px;font-size:12px}
+@media (max-width:650px){.drive2-split{grid-template-columns:1fr}.drive2-list{max-height:220px;overflow:auto}}

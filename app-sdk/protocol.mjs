@@ -25,6 +25,7 @@ export const APP_TARGETS=Object.freeze([
  app("MIL1N-Media-Center","media-center","Медиацентр","Media Center",["mil1n media center","media-center","медиа центр","медиа"]),
  app("MIL1N-Sheets","sheets","Таблицы","Sheets",["mil1n sheets","excel","таблицы","spreadsheets"]),
  app("MIL1N-Health-Center","health-center","Диагностика ОС","Health Center",["mil1n health center","диагностика","health","проверка приложений"]),
+ app("MIL1N-Planner","planner","Planner","Planner",["mil1n planner","планировщик","календарь","calendar","agenda"]),
  app("MIL1N-Documents","documents","Документы","Documents",["mil1n documents","текстовый редактор","документы","word"]),
  app("MIL1N-Slides","slides","Презентации","Slides",["mil1n slides","слайды","презентация","powerpoint"]),
  app("MIL1N-Photo-Studio","photo-studio","Фото-студия","Photo Studio",["mil1n photo studio","фото","фоторедактор","photo editor"]),

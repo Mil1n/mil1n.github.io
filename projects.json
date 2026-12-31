@@ -11,6 +11,17 @@
     "sourceRepo": "mil1n.github.io"
   },
   {
+    "repo": "MIL1N-Planner",
+    "title": "MIL1N Planner",
+    "category": "Продуктивность",
+    "slug": "planner",
+    "description": "Календарь, задачи, события, тайм-блоки и локальная аналитика продуктивности.",
+    "kind": "local",
+    "logo": "apps/planner/icon.svg",
+    "distribution": "browser-only",
+    "sourceRepo": "mil1n.github.io"
+  },
+  {
     "repo": "MIL1N-Documents",
     "title": "MIL1N Documents",
     "category": "Продуктивность",
@@ -443,7 +454,7 @@
     "title": "Steam Achievement Manager",
     "category": "Windows",
     "slug": null,
-    "description": "Менеджер достижений Steam для Windows.",
+    "description": "Менеджер достижений Steam и дополнительный Gaming Studio для Windows.",
     "kind": "download",
     "logo": "project-icons/steam-achievement-manager.svg",
     "branch": "master"

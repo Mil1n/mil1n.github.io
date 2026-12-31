@@ -1,6 +1,8 @@
 # MIL1N Native App SDK v1
 
-MIL1N OS 4 adds Documents, Slides, Photo Studio and App Builder as fixed launch targets. Generated mini-apps never become trusted SDK senders or targets.
+MIL1N OS 4 adds Documents, Slides, Photo Studio and App Builder as fixed launch targets. NEXUS adds Planner. Generated mini-apps never become trusted SDK senders or targets.
+
+NEXUS has a **separate, explicit file handoff**: [drive-bridge.mjs](drive-bridge.mjs) and [drive-client.mjs](drive-client.mjs). Only Documents can request a Markdown or raster PDF copy, and PDF Studio can select one confirmed PDF or save a processed copy. Exact current live frame and route, origin, MIME, file name, size and PDF signature are checked; a parent dialog confirms every transfer. No generic file list is sent to the app, and v1 launch SDK remains unchanged. This cooperative same-origin bridge is not a security sandbox for hostile code.
 
 A tiny capability bridge for **trusted, currently open native MIL1N OS apps**. It supports only one typed action: requesting that the parent desktop open a fixed, catalogued list of known app IDs. It does not expose any storage, filesystem, commands, network, secrets, arbitrary URLs, code execution or app-internal actions. The timer in Flow and Command Center is local UI state, not an SDK action.
 

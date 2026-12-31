@@ -1,3 +1,5 @@
+// Standalone app exports remain usable even when the desktop SDK is absent.
+const {hasDriveHost,requestDrive}=window.parent!==window?await import('/app-sdk/drive-client.mjs').catch(()=>({hasDriveHost:()=>false,requestDrive:async()=>({code:'unavailable'})})):{hasDriveHost:()=>false,requestDrive:async()=>({code:'unavailable'})};
 import {LIMITS,validateBatch} from './core.mjs';
 import * as pdfjs from './vendor/pdf.min.mjs';
 pdfjs.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.min.mjs',import.meta.url).href;
@@ -10,10 +12,22 @@ const tr={
  tagline:'Local document workshop',secure:'No file uploads',headline:'Documents under control.',subtitle:'View, assemble and edit PDFs right in your browser.',private:'Files stay with you',files:'Source files',clear:'Clear',add:'Choose files',drop:'or drop PDF, PNG, JPEG',limits:'Up to 12 files, 35 MiB each, 60 MiB total, 500 pages. Images up to 16 MP / 48 MP total.',tools:'Tools',newCopy:'New copy',merge:'Merge',extract:'Extract',split:'Split',rotate:'Rotate',images:'Image → PDF',target:'Source PDF',pages:'Pages',angle:'Rotation',orientation:'A4 page format',auto:'Auto',portrait:'Portrait',landscape:'Landscape',create:'Create PDF',cancel:'Cancel processing',results:'Output files',disclaimer:'Originals are not changed. Annotations and interactive actions are removed; bookmarks, forms and signatures may not survive.',preview:'Preview',emptyPreview:'Open a document',emptyPreviewHelp:'Choose a source file or output.',native:'Download file ↓',footer:'Local processing · pdf-lib 1.17.1 · PDF.js 4.10.38 · Files are not retained after closing.',mergeDesc:'Combine all PDFs in list order. Reorder using the arrows. Images are not included.',extractDesc:'Extract pages into a separate PDF in the specified order.',splitDesc:'Create separate PDFs from page groups; use semicolons between groups.',rotateDesc:'Rotate selected pages relative to their current orientation. Other pages stay in place.',imagesDesc:'Combine PNG and JPEG files in list order. One image per A4 page, fitted without cropping.',rangeHelp:'Example: 1-3, 5, 4. Blank = all pages. No duplicates.',splitHelp:'Example: 1-2;3-5. 2–12 parts, each downloaded separately.',none:'No files added yet',items:'files',page:'pp.',pixels:'px',points:'pt',download:'Download',moveUp:'Move up',moveDown:'Move down',remove:'Remove file',loading:'Reading files…',working:'Creating documents…',complete:'Outputs are ready. Download the files you need.',added:'Files added.',cancelled:'Processing cancelled.',previewLoading:'Rendering page…',previewFail:'Could not render this page. You can download the source.',noPreview:'No PDF for this tool.',pagePrev:'Previous page',pageNext:'Next page',needTwo:'Merge needs at least two PDFs.',needOne:'Select one PDF.',needImages:'Add a PNG or JPEG.',empty:'Add files first.',fileCount:'At most 12 source files.',fileSize:'File exceeds 35 MiB.',totalSize:'Total size exceeds 60 MiB.',pageLimit:'Maximum 500 pages.',outputSize:'Result exceeds 80 MiB.',imagePixels:'Image too large: 16 MP each, 48 MP total.',invalid:'Invalid or unsupported file.',invalidPdf:'Could not parse PDF: damaged or unsupported format.',encrypted:'Password-protected PDF. Protection is not removed.',unsupported:'Only PDF, PNG, JPEG are supported.',wrongType:'Incorrect file type for the tool.',range:'Check page numbers and ranges.',duplicate:'Duplicate pages within one group.',splitRange:'Enter 2–12 nonempty groups separated by semicolons.',timeout:'Processing took too long. Try fewer files.',unknown:'Unknown tool.',workerError:'Processing module failed to load. Reload the page.',busy:'Wait for processing to finish.'
  }
 };
+Object.assign(tr.ru,{driveOpen:'Открыть PDF из Drive',driveSave:'В Drive ↗',driveSaved:'Новая копия сохранена в Drive.',driveCancelled:'Перенос отменён.',driveFailed:'Drive недоступен или файл изменился. Можно скачать файл вручную.',driveTooBig:'Для Drive доступен PDF до 16 МиБ.'});
+Object.assign(tr.en,{driveOpen:'Open PDF from Drive',driveSave:'Save to Drive ↗',driveSaved:'New copy saved to Drive.',driveCancelled:'Transfer cancelled.',driveFailed:'Drive unavailable or file changed. Download the file manually instead.',driveTooBig:'Drive supports PDF up to 16 MiB.'});
 let language='ru';try{const pref=localStorage.getItem('mil1n-os:language');if(pref==='en')language='en'}catch{}
 const t=k=>tr[language][k]??k;
 const el=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x};
 let files=[],results=[],selection=null,mode='merge',busy=false,job=null,cancelRequested=false,seq=0,statusKey='',statusError=false;
+const driveEnabled=hasDriveHost();let driving=false;
+const driveButton=$('drive-open');driveButton.hidden=!driveEnabled;
+const driveStatus=result=>status(result.code==='ok'?'driveSaved':result.code==='cancelled'?'driveCancelled':'driveFailed',!['ok','cancelled'].includes(result.code));
+driveButton.onclick=async()=>{if(busy||driving)return;driving=true;driveButton.disabled=true;drawResults();try{const result=await requestDrive('open-pdf');if(result.code==='ok'&&result.file?.blob instanceof Blob&&result.file.blob.type==='application/pdf'){await addFiles([new File([result.file.blob],result.file.name,{type:'application/pdf'})])}else driveStatus(result)}catch{status('driveFailed',true)}finally{driving=false;driveButton.disabled=busy;drawResults()}};
+async function saveDriveCopy(r){
+ if(busy||driving||!results.includes(r))return;
+ if(r.bytes.byteLength>16*1024*1024)return status('driveTooBig',true);
+ driving=true;driveButton.disabled=true;drawResults();
+ try{const base=r.name.replace(/\.pdf$/i,'').replace(/[^\p{L}\p{N} _.-]/gu,'_').replace(/^\.+/,'').slice(0,90)||'MIL1N';driveStatus(await requestDrive('save-copy',{name:base+'.pdf',blob:new Blob([r.bytes],{type:'application/pdf'})}))}catch{status('driveFailed',true)}finally{driving=false;driveButton.disabled=busy;drawResults()}
+}
 const mb=n=>(n/1024/1024).toLocaleString(language,{maximumFractionDigits:2})+' MiB';
 const formatSize=n=>n<1024*1024?Math.ceil(n/1024)+' KiB':mb(n);
 function status(key='',error=false){statusKey=key;statusError=error;$('status').textContent=t(key);$('status').dataset.error=String(error)}
@@ -36,10 +50,10 @@ function clearResults(){
 function drawResults(){
  $('output').hidden=!results.length;$('result-list').replaceChildren(...results.map(r=>{
   const row=el('div','result-row');const view=el('button','',r.name);view.type='button';const detail=el('small','',r.pages+' '+t('page')+' · '+formatSize(r.bytes.byteLength));view.append(detail);view.onclick=()=>selectPreview(r);
-  const a=el('a','',t('download'));a.href=r.url;a.download=r.name;row.append(view,a);return row
+  const a=el('a','',t('download'));a.href=r.url;a.download=r.name;row.append(view,a);if(driveEnabled){const b=el('button','drive-save',t('driveSave'));b.type='button';b.disabled=busy||driving;b.onclick=()=>saveDriveCopy(r);row.append(b)}return row
  }))
 }
-function setBusy(next){busy=next;if(next)cancelRequested=false;$('cancel').hidden=!busy;$('files').disabled=busy;drawFiles();drawTools()}
+function setBusy(next){busy=next;if(next)cancelRequested=false;$('cancel').hidden=!busy;$('files').disabled=busy;driveButton.disabled=busy||driving;drawFiles();drawTools();drawResults()}
 function drawFiles(){
  $('clear').disabled=busy||!files.length&&!results.length;
  $('file-stats').textContent=files.length?files.length+' '+t('items')+' · '+formatSize(files.reduce((a,f)=>a+f.data.byteLength,0)):t('none');

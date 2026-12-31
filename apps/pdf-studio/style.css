@@ -6,3 +6,5 @@ footer{display:flex;justify-content:space-between;gap:12px;color:var(--muted);fo
 @media(max-width:1000px){.studio{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.preview-panel{grid-column:span 2}.canvas-wrap{max-height:560px}}
 @media(max-width:600px){.studio{grid-template-columns:minmax(0,1fr);gap:9px}.preview-panel{grid-column:auto}.intro{padding:.8rem;margin-bottom:.7rem}.intro h1{font-size:1.38rem}.intro p:not(.eyebrow){font-size:.75rem}.intro-badge,.brand small,.secure span{display:none}.chrome{padding:.55rem .65rem}.brand img{width:34px;height:34px}.brand strong{font-size:.93rem}.top-actions button{padding:.45rem .65rem;font-size:.75rem}.panel{padding:11px}.preview-empty{min-height:180px}.file-list{max-height:270px}.canvas-wrap{max-height:450px}footer{font-size:.68rem;flex-direction:column}.operations button{min-height:44px}}
 @media(prefers-reduced-motion:no-preference){button,.drop-area{transition:border-color .15s,background .15s}}
+
+#drive-open{margin:9px 0 0;width:100%}.result-row{flex-wrap:wrap}.result-row .drive-save{flex:0 0 auto;padding:7px;border:1px solid #477680;border-radius:7px;color:var(--cyan);white-space:nowrap}

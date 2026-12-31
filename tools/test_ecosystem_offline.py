@@ -26,7 +26,7 @@ try:
   for title in ['MIL1N Flow','MIL1N Command Center','MIL1N Vault','MIL1N Media Center','MIL1N Connect · Device Hub','MIL1N Sheets','MIL1N Health Center','MIL1N Lab']:
    assert p.get_by_role('heading',name=title,exact=True).count()==1,title
   p.wait_for_function("navigator.serviceWorker.controller!==null",timeout=60000)
-  keys=p.evaluate("caches.keys()");assert 'mil1n-os-shell-v4.0.0-workspace' in keys,keys
+  keys=p.evaluate("caches.keys()");assert 'mil1n-os-shell-v4.5.0-nexus' in keys,keys
   p.goto(base+'desktop/');p.locator('.desktop-icon[data-repo="MIL1N-Flow"]').wait_for()
   assert p.evaluate("async()=>Boolean(await caches.match('/desktop/wallpapers/cosmic.svg'))")
   c.set_offline(True)

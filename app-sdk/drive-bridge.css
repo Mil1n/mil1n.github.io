@@ -1,0 +1,9 @@
+.drive-handoff-dialog{box-sizing:border-box;width:min(460px,calc(100vw - 28px));max-height:calc(100vh - 28px);overflow:auto;border:1px solid #536a85;border-radius:20px;padding:24px;color:#e8efff;background:#142134;box-shadow:0 24px 80px #0008;font:inherit;z-index:2000}
+.drive-handoff-dialog::backdrop{background:#010a18b8}
+.drive-handoff-dialog h2{margin:0 0 12px;font-size:1.2rem}.drive-handoff-dialog p{color:#a7b6cd;margin:10px 0;line-height:1.45}
+.drive-handoff-dialog strong{display:block;overflow-wrap:anywhere;margin:12px 0}
+.drive-handoff-dialog select{display:block;width:100%;margin:12px 0;padding:8px;color:#edf4ff;background:#152b3f;border:1px solid #566e87;border-radius:8px;max-height:240px;font:inherit}
+.drive-handoff-dialog option{padding:7px}.drive-handoff-dialog form{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:18px}
+.drive-handoff-dialog button{font:inherit;padding:9px 14px;color:#edf4ff;border:1px solid #5b778c;border-radius:9px;background:#1f3549;cursor:pointer}
+.drive-handoff-dialog button:last-child{background:#aeebd3;color:#0e2830;border-color:transparent;font-weight:700}
+.drive-handoff-dialog button:disabled{opacity:.42;cursor:default}

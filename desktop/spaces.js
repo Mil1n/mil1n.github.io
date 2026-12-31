@@ -4,7 +4,7 @@ let workspaceList=[],currentSpaceId='personal',workspacesReady=false,restoringWo
 const runtimeSpaces=new Map();
 const workspaceDefaults=[
  {id:'personal',name:'Личный',label:'Все приложения',wallpaper:'aurora',shortcuts:null,pins:null,sessions:[]},
- {id:'study',name:'Учёба',label:'Задачи, таймер, заметки',wallpaper:'mono',shortcuts:['To-Do','Habit-Tracker','Calculator','Ultimate-Timer','Global-Converter','Chat-Bot'],pins:['To-Do','Ultimate-Timer','Calculator','Habit-Tracker'],sessions:[{repo:'To-Do'},{repo:'Ultimate-Timer'}]},
+ {id:'study',name:'Учёба',label:'Задачи, таймер, заметки',wallpaper:'mono',shortcuts:['MIL1N-Planner','To-Do','Habit-Tracker','Calculator','Ultimate-Timer','Global-Converter','Chat-Bot'],pins:['MIL1N-Planner','To-Do','Ultimate-Timer','Calculator','Habit-Tracker'],sessions:[{repo:'To-Do'},{repo:'Ultimate-Timer'}]},
  {id:'dev',name:'Разработка',label:'Milo, инструменты, задачи',wallpaper:'violet',shortcuts:['Chat-Bot','Chat-Bot-Hacker','To-Do','Calculator','Global-Converter','Password-Generator','Weather-Pulse'],pins:['Chat-Bot','Chat-Bot-Hacker','To-Do','Calculator'],sessions:[{repo:'Chat-Bot'},{repo:'Chat-Bot-Hacker'}]},
  {id:'gaming',name:'Игры',label:'Игры и достижения',wallpaper:'ember',shortcuts:['Snake-Game','Tic-Tac-Toe-Game','Guess-The-Number-Game','Checkers','Chess','3D-Game-Vector','MAISON-ROYALE','Echo-Arena-Survival'],pins:['Snake-Game','Tic-Tac-Toe-Game','Chess','3D-Game-Vector','MAISON-ROYALE'],sessions:[{repo:'@games'}]}
 ];
@@ -62,7 +62,7 @@ function switchSpace(id){
  currentSpaceId=id;const exists=runtimeSpaces.has(id);if(!exists)runtimeSpaces.set(id,new Map());win=runtimeSpaces.get(id);applyWorkspace(a);
  if(exists){for(const s of win.values())s.el.classList.remove('space-hidden');const current=win.get(active);if(current&&!current.minimized)focus(current);else {const top=[...win.values()].filter(s=>!s.minimized).sort((a,b)=>Number(b.el.style.zIndex)-Number(a.el.style.zIndex))[0];if(top)focus(top);else active=null}}
  else restoreSessions(a);
- renderIcons();renderDock();win.get('@notice')?.refreshNotices?.();saveWorkspace();if($('spaces-dialog').open)$('spaces-dialog').close();toast('Пространство: '+a.name)
+ renderIcons();renderDock();NexusWidgets.refresh();if(win.get('@widgets')?.panel)NexusWidgets.renderPanel(win.get('@widgets').panel);win.get('@notice')?.refreshNotices?.();saveWorkspace();if($('spaces-dialog').open)$('spaces-dialog').close();toast('Пространство: '+a.name)
 }
 // One live frame per browser app prevents two stale copies from overwriting the same
 // localStorage-backed task list or game save. Opening it in another workspace moves
@@ -87,7 +87,7 @@ function renderSpaceList(){
   const preview=node('div','space-preview '+a.wallpaper);const image=visibleCustomWall(a.id);if(image)preview.style.backgroundImage='url("'+image+'")';preview.append(node('span','space-mini-mark','M.'),node('span','space-mini-dock','•••'));
   const body=node('div','space-card-body');const index=workspaceList.indexOf(a);if(index<9){const key=node('span','space-key','Ctrl+Alt+'+(index+1));key.setAttribute('aria-hidden','true');preview.append(key)}body.append(rawNode('b','',a.builtin?T(a.name):a.name),node('small','',a.label),node('span','space-details',(a.shortcuts===null?knownAppIds().length:a.shortcuts.length)+' ярлыков · '+(runtimeSpaces.get(a.id)?.size??a.sessions.length)+' окон'));
   const action=button(a.id===currentSpaceId?'Текущее':'Открыть','Открыть пространство '+a.name,'btn-secondary');action.addEventListener('click',()=>switchSpace(a.id));r.append(preview,body,action);
-  if(!a.builtin&&a.id!==currentSpaceId){const remove=button('Удалить','Удалить пространство '+a.name,'btn-secondary danger-space');remove.addEventListener('click',()=>{if([...runtimeSpaces.get(a.id)?.values()||[]].some(s=>s.driveCanClose&&!s.driveCanClose()))return;if(!confirm('Удалить пространство «'+a.name+'»? Его окна закроются, ярлыки и обои будут удалены; данные приложений останутся.'))return;for(const s of runtimeSpaces.get(a.id)?.values()||[]){s.disposeEmbedded?.();s.el.remove()}runtimeSpaces.delete(a.id);workspaceList=workspaceList.filter(x=>x.id!==a.id);saveWorkspace();renderSpaceList();toast('Пространство удалено')});r.append(remove)}
+  if(!a.builtin&&a.id!==currentSpaceId){const remove=button('Удалить','Удалить пространство '+a.name,'btn-secondary danger-space');remove.addEventListener('click',()=>{if([...runtimeSpaces.get(a.id)?.values()||[]].some(s=>s.driveCanClose&&!s.driveCanClose()))return;if(!confirm('Удалить пространство «'+a.name+'»? Его окна закроются, ярлыки и обои будут удалены; данные приложений останутся.'))return;for(const s of runtimeSpaces.get(a.id)?.values()||[]){s.disposeDrive?.();s.disposeEmbedded?.();s.el.remove()}runtimeSpaces.delete(a.id);workspaceList=workspaceList.filter(x=>x.id!==a.id);saveWorkspace();renderSpaceList();toast('Пространство удалено')});r.append(remove)}
   return r
  }))
 }

@@ -1,0 +1,3 @@
+MIL1N Planner · NEXUS
+Local-first original MIL1N OS application.
+No network dependencies. Source views are read-only and optional.

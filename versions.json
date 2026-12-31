@@ -185,8 +185,8 @@
       "packageVersion": "3.1.0"
     }
   ],
-  "portalVersion": "4.0.0",
-  "updatedAt": "2026-12-31T07:51:22.281182+00:00",
+  "portalVersion": "4.5.0",
+  "updatedAt": "2026-12-31T09:00:00+00:00",
   "lastCheckedAt": "2026-12-29T06:12:51.897144+00:00",
   "latestHeads": {
     "Calculator": "8a23de5d9b0c6065290f8dce274207ab2e97c734",
@@ -210,5 +210,34 @@
     "captcha": "d7ebba287af8ec1997a27ed0e56dca397ec5e8bd",
     "Echo-Arena-Survival": "d891d13b3b5d0e949659ea3259b61c1dc663975e",
     "Dev-Center": "d3b4bdc9c8b859d745a2aca1b4554cef229e4726"
-  }
+  },
+  "manualApps": [
+    {
+      "repo": "MIL1N-Planner",
+      "slug": "planner",
+      "title": "MIL1N Planner",
+      "distribution": "browser-only",
+      "publishedSha": "287c241f81f9e5c335d35a5b73c57db33c42e135",
+      "publishedAt": "2026-12-31T09:00:00+00:00",
+      "packageVersion": "4.5.0"
+    },
+    {
+      "repo": "MIL1N-Documents",
+      "slug": "documents",
+      "title": "MIL1N Documents",
+      "distribution": "browser-only",
+      "publishedSha": "40eb566f56115644980453c556fa06c22369c4c2",
+      "publishedAt": "2026-12-31T09:00:00+00:00",
+      "packageVersion": "4.5.0"
+    },
+    {
+      "repo": "MIL1N-PDF-Studio",
+      "slug": "pdf-studio",
+      "title": "MIL1N PDF Studio",
+      "distribution": "browser-only",
+      "publishedSha": "202c9cbf5d1559b3f457fb12098243158de94ac9",
+      "publishedAt": "2026-12-31T09:00:00+00:00",
+      "packageVersion": "4.5.0"
+    }
+  ]
 }

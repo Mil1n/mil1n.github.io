@@ -13,18 +13,20 @@ const sys=[
  {repo:'@progress',title:E('Мой прогресс','My progress'),category:'Система',description:E('Общие достижения и фокус','Ecosystem achievements and focus'),system:'progress',glyph:'★'},
  {repo:'@transfer',title:E('Защищённый перенос','Encrypted transfer'),category:'Система',description:E('Зашифрованные резервные копии','Encrypted backups'),system:'transfer',glyph:'⇄'},
  {repo:'@studio',title:'MIL1N Studio',category:'Система',description:'Редактор кода, Markdown и JSON',system:'studio',glyph:'</>'},
- {repo:'@widgets',title:'Виджеты',category:'Система',description:'Календарь, задачи и статистика проектов',system:'widgets',glyph:'◷'},
+ {repo:'@widgets',title:E('Widget Studio','Widget Studio'),category:'Система',description:E('Календарь и настраиваемые виджеты','Calendar and customizable widgets'),system:'widgets',glyph:'◷'},
  {repo:'@search',title:'Поиск',category:'Система',description:'Глобальный локальный поиск',system:'search',glyph:'⌕'},
  {repo:'@backup',title:'Резервные копии',category:'Система',description:'Перенос настроек и поддерживаемых данных',system:'backup',glyph:'⇅'},
+ {repo:'@recovery',title:E('Центр восстановления','Recovery Center'),category:'Система',description:E('Локальные точки восстановления и откат выбранных данных','Local recovery points and selected data rollback'),system:'recovery',glyph:'↶'},
+ {repo:'@performance',title:E('Центр производительности','Performance Center'),category:'Система',description:E('Измерения браузера и экономия ресурсов','Browser measurements and resource savings'),system:'performance',glyph:'◴'},
  {repo:'@offline',title:'Офлайн-режим',category:'Система',description:'Подготовка приложений к работе без сети',system:'offline',glyph:'◉'},
- {repo:'@games',title:'Game Center',category:'Система',description:'Достижения и локальная игровая статистика',system:'games',glyph:'◆'},
+ {repo:'@games',title:'Gaming Hub',category:'Система',description:E('Игровая библиотека и локальный прогресс','Game library and local progress'),system:'games',glyph:'◆'},
  {repo:'@settings',title:'Настройки',category:'Система',description:'Обои и порядок ярлыков',system:'settings',glyph:'⚙'},
  {repo:'@id',title:'MIL1N ID',category:'Система',description:'Локальный профиль',system:'id',glyph:'ID'},
  {repo:'@office',title:'AI Office',category:'Система',description:'Защищённое подключение Raspberry Pi',system:'office',glyph:'AI'},
  {repo:'@store',title:'MIL1N Store',category:'Система',description:'Установка ярлыков и версии приложений',system:'store',glyph:'▦'},
  {repo:'@tasks',title:E('Диспетчер окон','Window manager'),category:'Система',description:E('Открытые окна и рабочие пространства','Live windows and workspaces'),system:'tasks',glyph:'▣'},
  {repo:'@notice',title:'Уведомления',category:'Система',description:'Задачи, таймеры и обновления',system:'notice',glyph:'●'},
- {repo:'@drive',title:'MIL1N Drive',category:'Система',description:'Локальные файлы и папки · текстовый редактор',system:'drive',glyph:'DR'},
+ {repo:'@drive',title:'MIL1N Drive',category:'Система',description:E('Файлы, папки, библиотека PDF и изображений, история версий','Folders, files, PDF and image library, version history'),system:'drive',glyph:'DR'},
 ];
 let apps=[],map=new Map(sys.map(p=>[p.repo,p])),win=new Map(),seq=0,active=null,positions=storage.read('positions',{}),geometries=storage.read('windows',{}),pins=storage.read('pins',['Calculator','To-Do','Weather-Pulse','Chat-Bot','Snake-Game','Chess']),launches=storage.read('launches',{}),profile=storage.read('profile',{name:'Mil1n'}),wallpaper=storage.read('wallpaper','aurora'),selectedLibrary=0,libraryRows=[],toastTimer,statsRendering=false;
 const validWall=['aurora','violet','ember','mono','cosmic','alpine','neon','ocean','dunes','moon','grid','ink'];if(!validWall.includes(wallpaper))wallpaper='aurora';
@@ -114,7 +116,7 @@ function scalePicker(label,value,onChange){
 function focus(state){if(state.spaceId!==currentSpaceId)return;state.minimized=false;state.el.classList.remove('minimized');active=state.p.repo;seq++;state.el.style.zIndex=String(seq);for(const s of win.values())s.el.classList.toggle('focused',s===state);renderDock()}
 function minimize(state){state.minimized=true;state.el.classList.add('minimized');if(active===state.p.repo)active=null;const top=[...win.values()].filter(s=>!s.minimized).sort((a,b)=>Number(b.el.style.zIndex)-Number(a.el.style.zIndex))[0];if(top)focus(top);else renderDock()}
 function maximize(state){if(compact())return;if(state.maximized){state.maximized=false;state.el.classList.remove('maximized');geometry(state,state.restore)}else{saveGeom(state);state.restore=geometries[state.p.repo];state.maximized=true;state.el.classList.add('maximized')}focus(state)}
-function close(state){if(state.driveCanClose&&!state.driveCanClose())return;state.disposeEmbedded?.();if(!state.maximized)saveGeom(state);state.el.remove();win.delete(state.p.repo);if(active===state.p.repo)active=null;const top=[...win.values()].filter(s=>!s.minimized).sort((a,b)=>Number(b.el.style.zIndex)-Number(a.el.style.zIndex))[0];if(top)focus(top);else renderDock()}
+function close(state){if(state.driveCanClose&&!state.driveCanClose())return;state.disposeDrive?.();state.disposeEmbedded?.();if(!state.maximized)saveGeom(state);state.el.remove();win.delete(state.p.repo);if(active===state.p.repo)active=null;const top=[...win.values()].filter(s=>!s.minimized).sort((a,b)=>Number(b.el.style.zIndex)-Number(a.el.style.zIndex))[0];if(top)focus(top);else renderDock()}
 function dragWindow(state,handle,resize=false){handle.addEventListener('pointerdown',e=>{
  if(e.button!==0||state.maximized||e.target.closest('.window-controls')||compact())return;
  focus(state);e.preventDefault();handle.setPointerCapture(e.pointerId);const s={x:e.clientX,y:e.clientY,left:state.el.offsetLeft,top:state.el.offsetTop,w:state.el.offsetWidth,h:state.el.offsetHeight};
@@ -202,7 +204,21 @@ function setupEmbedded(state){
   const old=state.iframe;state.iframe=frame;frame.src=launchHref(p);
   if(old)old.replaceWith(frame);else body.prepend(frame);
   applyWindowScale(state);show('loading');
-  watchdog=setTimeout(()=>{if(attempt!==started||!connected()||phase!=='loading')return;show('slow')},10000);
+  watchdog=setTimeout(()=>{
+   if(attempt!==started||!connected()||phase!=='loading')return;
+   // Some Chromium builds emit neither error nor load after an offline navigation.
+   // Confirm only a never-ready blank/opaque frame after the timeout, never a
+   // mounted cached app. A completed load can still recover on its own.
+   let hasDocument=false,emptyEcho=false;
+   try{const doc=frame.contentDocument,href=doc?.location?.href;hasDocument=!!href&&href!=='about:blank';const root=doc?.getElementById('root');emptyEcho=p.slug==='echo-arena'&&!!root&&!root.hasChildNodes()}catch{}
+   if((!hasDocument||emptyEcho)&&started.offlineSeen&&!navigator.onLine){
+    // A cached HTML shell with no mounted app may be missing its JS while offline.
+    // Preserve the mount observer so a late cached mount can still signal ready.
+    knownFailure=!everReady;show(knownFailure?'failed':'unavailable');maybeRetry();return
+   }
+   if(!hasDocument&&autoRetries>0){failure(false);return}
+   show('slow')
+  },10000);
  }
  function manual(){
   if((everReady||!knownFailure)&&phase!=='failed'&&!confirm(E('Перезагрузить только это приложение? Несохранённые данные в нём могут потеряться.','Reload only this app? Unsaved changes in this window may be lost.')))return;
@@ -249,13 +265,15 @@ function panelHeading(p,title,description){p.replaceChildren(node('h2','panel-ti
 function block(parent,title,description){let c=node('section','panel-card');c.append(node('h3','',title),node('p','',description));parent.append(c);return c}
 function renderSystem(state){const parent=state.panel;const kind=state.p.system;
  if(kind==='studio'){showStudio(state);return}
- if(kind==='widgets'){showWidgets(state);return}
+ if(kind==='widgets'){showWidgets(state);NexusWidgets.renderPanel(state.panel);return}
  if(kind==='search'){ecoPalette();return}
  if(kind==='assistant'){showAssistant(state);return}
  if(kind==='workflow'){showWorkflow(state);return}
  if(kind==='progress'){showProgress(state);return}
  if(kind==='transfer'){showTransfer(state);return}
  if(kind==='backup'){showBackup(state);return}
+ if(kind==='recovery'){NexusRecovery.render(state);return}
+ if(kind==='performance'){renderNexusPerformance(state);return}
  if(kind==='offline'){showOffline(state);return}
  if(kind==='games'){fillGameCenter(state);return}
  if(kind==='store'){showStore(state);return}
@@ -287,12 +305,7 @@ function renderSystem(state){const parent=state.panel;const kind=state.p.system;
  }}
 async function fillGameCenter(state){if(statsRendering||!state?.panel||!win.has('@games'))return;statsRendering=true;try{
  const data=await window.Mil1nGames.collect();if(!win.has('@games')||state!==win.get('@games'))return;
- const parent=state.panel;const oldScroll=parent.scrollTop;panelHeading(parent,'Game Center','Реальные показатели локальных сохранений на этом устройстве. Синхронизация и общий серверный рейтинг пока не подключены.');
- const overview=node('div','stat-overview');const totalLaunches=apps.filter(p=>p.category==='Игры').reduce((s,p)=>s+(Number(launches[p.repo])||0),0);
- for(const [value,title] of [[data.stats.played+' / '+data.rows.length,'Игр с прогрессом'],[data.stats.badges,'Достижений в играх'],[totalLaunches,'Запусков через OS']]){const card=node('div','stat-box');card.append(node('strong','',value),node('small','',title));overview.append(card)}parent.append(overview,node('h3','section-label','Общие достижения'));
- const earned=node('div','badge-grid');for(const a of data.achievements){const c=node('div','achievement'+(!a.earned?' locked':''));const badge=node('span','achievement-icon',a.earned?a.icon:'○');const info=node('div','');info.append(node('b','',a.title),node('small','',a.text));c.append(badge,info);earned.append(c)}parent.append(earned,node('h3','section-label','Статистика по играм'));
- const grid=node('div','game-grid');for(const r of data.rows){const box=node('article','game-card');box.append(node('h3','',r.title));if(!r.data)box.append(node('p','','Локальных сохранений пока нет.'));else for(const [label,value] of r.metrics){const metric=node('div','game-metric');metric.append(node('span','',label),node('b','',value));box.append(metric)}
-  const go=button('Играть ↗','Играть в '+r.title,'btn-secondary');go.addEventListener('click',()=>open(map.get(r.repo)));box.append(go);grid.append(box)}parent.append(grid);parent.scrollTop=oldScroll
+ window.Mil1nNexusGames.render(state.panel,{data,apps,launches,open,translate:E,icon});
  }finally{statsRendering=false}}
 window.addEventListener('storage',()=>{if(win.has('@games')&&!win.get('@games').minimized)fillGameCenter(win.get('@games'))});setInterval(()=>{const s=win.get('@games');if(s&&!s.minimized&&active==='@games')fillGameCenter(s)},5000);
 function startClock(){const date=new Date();$('clock').textContent=new Intl.DateTimeFormat(locale,{hour:'2-digit',minute:'2-digit'}).format(date);$('clock').dateTime=date.toISOString();$('clock').title=new Intl.DateTimeFormat(locale,{dateStyle:'full',timeStyle:'short'}).format(date)}
@@ -302,7 +315,7 @@ function embeddedNetworkStatus(){networkStatus();for(const space of runtimeSpace
 window.addEventListener('online',embeddedNetworkStatus);window.addEventListener('offline',embeddedNetworkStatus);networkStatus();
 window.addEventListener('resize',()=>{applyIconPositions();updateWindowScales();for(const state of win.values())if(!state.maximized&&!compact()&&!state.minimized)geometry(state)});
 profileBadge();
-(async()=>{try{const r=await fetch('/projects.json');if(!r.ok)throw Error('catalog unavailable');const list=await r.json();apps=list.filter(p=>safeName(p.repo)&&typeof p.title==='string'&&(!p.slug||safeSlug(p.slug)));for(const p of apps)map.set(p.repo,p);bootSpaces();renderIcons();renderDock();for(const [id,repo] of [['dock-game','@games'],['dock-store','@store'],['dock-settings','@settings']])$(id).replaceChildren(icon(map.get(repo)));initNotifications();initPlus();ecoBoot()}catch(e){toast('Не удалось загрузить каталог. Попробуй обновить страницу.');renderIcons();renderDock()}})();
+(async()=>{try{const r=await fetch('/projects.json');if(!r.ok)throw Error('catalog unavailable');const list=await r.json();apps=list.filter(p=>safeName(p.repo)&&typeof p.title==='string'&&(!p.slug||safeSlug(p.slug)));for(const p of apps)map.set(p.repo,p);NexusWidgets.init({spaceId:()=>currentSpaceId,translate:E,locale:()=>locale,open:repo=>{if(map.has(repo))open(map.get(repo))},toast,gameLaunches:()=>apps.filter(p=>p.category==='Игры').reduce((n,p)=>n+(Number(launches[p.repo])||0),0)});bootSpaces();NexusWidgets.refresh();renderIcons();renderDock();for(const [id,repo] of [['dock-game','@games'],['dock-store','@store'],['dock-settings','@settings']])$(id).replaceChildren(icon(map.get(repo)));initNotifications();initPlus();ecoBoot();NexusRecovery.autoCheckpoint()}catch(e){toast('Не удалось загрузить каталог. Попробуй обновить страницу.');renderIcons();renderDock()}})();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{}));
 
 // Narrow bridge for the two trusted native workflow tools. The frame identity
@@ -335,3 +348,9 @@ window.addEventListener('message',event=>{
   event.source.postMessage({type:'mil1n-health-errors-v1',counts:{...healthCounts}},location.origin);
  }catch{}
 });
+
+// NEXUS file capability: two reviewed native apps, exact live frame and route.
+import('/app-sdk/drive-bridge.mjs').then(({installDriveBridge})=>installDriveBridge({
+ senderFor(source){for(const id of ['MIL1N-Documents','MIL1N-PDF-Studio']){const s=win.get(id);if(s?.iframe?.contentWindow===source&&s.el?.isConnected&&!s.minimized&&s.spaceId===currentSpaceId&&s.el.dataset.loadState==='ready'){try{return {id,path:s.iframe.contentWindow.location.pathname}}catch{return null}}}return null},
+ driveFor:()=>window.Mil1nDriveV2
+})).catch(()=>{});

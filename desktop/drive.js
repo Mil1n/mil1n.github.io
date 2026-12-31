@@ -53,7 +53,8 @@ const Mil1nDrive=(()=>{
  };return api
 })();
 function showDrive(state){
- const D=Mil1nDrive,B=(ru,en)=>uiLanguage==='en'?en:ru,p=state.panel;let entries=[],trashEntries=[],folder=D.root,selected=null,editing=null,saving=false,dirty=false,failed=false,query='',filter='all',globalSearch=false,generation=0;
+ state.disposeDrive?.();state.disposeDrive=null;state.driveMode='v1';state.driveOpenV2Item=null;state.panel.ondragover=null;state.panel.ondrop=null;
+ const D=Mil1nDrive,B=(ru,en)=>uiLanguage==='en'?en:ru,p=state.panel;p.ondragover=null;p.ondrop=null;let entries=[],trashEntries=[],folder=D.root,selected=null,editing=null,saving=false,dirty=false,failed=false,query='',filter='all',globalSearch=false,generation=0;
  const h=rawNode('h2','panel-title','MIL1N Drive'),intro=rawNode('p','panel-sub',B('Локальные папки и файлы · данные остаются в браузере. Сервер не подключён.','Local folders and files · data stays in this browser. Server not connected.'));p.replaceChildren(h,intro);
  const header=rawNode('div','drive-header'),tools=rawNode('div','drive-toolbar'),crumb=rawNode('div','drive-breadcrumb'),status=rawNode('p','drive-status',B('Загрузка…','Loading…'));header.append(tools,crumb,status);p.append(header);
  const split=rawNode('div','drive-split'),left=rawNode('div','drive-sidebar'),editor=rawNode('div','drive-editor'),search=document.createElement('input');search.type='search';search.placeholder=B('Поиск по имени…','Search by name…');search.setAttribute('aria-label',search.placeholder);const list=rawNode('div','drive-list'),filterBox=document.createElement('select'),scope=document.createElement('label'),scopeCheck=document.createElement('input');
@@ -103,6 +104,7 @@ function showDrive(state){
  tools.append(makeBtn('↓ Копия Drive','↓ Drive backup',async()=>{if(!canLeave())return;try{const a=await D.read();downloadLocal(JSON.stringify({format:'mil1n-drive-backup-v1',entries:a.map(({id,parent,kind,name,text})=>({id,parent,kind,name,text}))},null,2),'mil1n-drive-backup-'+dayKey()+'.json');info(B('Резервная копия скачана. Храни её в надёжном месте.','Backup downloaded. Keep it somewhere safe.'))}catch(e){displayError(e)}}),makeBtn('↑ Восстановить','↑ Restore',()=>backup.click()),backup);
  for(const b of tools.querySelectorAll('button'))if(!['↻',B('↓ Копия Drive','↓ Drive backup')].includes(b.textContent))b.dataset.activeOnly='1';
  tools.append(makeBtn('Корзина','Recycle bin',()=>goFolder(D.trash)),makeBtn('Мой Drive','My Drive',()=>goFolder(D.root)));
+ if(window.Mil1nDriveV2&&typeof showDriveV2==='function')tools.append(makeBtn('Drive 2.0 · Библиотека','Drive 2.0 · Library',()=>{if(canLeave())showDriveV2(state,()=>showDrive(state))},'btn-primary'));
  search.oninput=()=>{query=search.value.toLowerCase().trim();paintList()};filterBox.onchange=()=>{filter=filterBox.value;paintList()};scopeCheck.onchange=()=>{globalSearch=scopeCheck.checked;paintList()};
  state.driveHasUnsaved=()=>dirty||saving;
  state.driveOpenItem=async id=>{if(!canLeave())return;try{const all=await D.read(),item=all.find(x=>x.id===id);if(!item)return;if(item.kind==='folder')await goFolder(item.id);else{await goFolder(item.parent);await openFile(item.id)}}catch(e){displayError(e)}};

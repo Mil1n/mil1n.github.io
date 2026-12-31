@@ -9,7 +9,7 @@ function ecoSave(s){localStorage.setItem('mil1n-desktop:'+ecoKey,JSON.stringify(
 const ecoTemplates=[
  {id:'focus',ru:'Глубокая работа',en:'Deep work',textRu:'Задачи, радио и таймер',textEn:'Tasks, radio & timer',apps:['To-Do','Radio-Online','Ultimate-Timer'],minutes:25},
  {id:'project',ru:'Проектная студия',en:'Project studio',textRu:'Dev Center, заметки и Studio',textEn:'Dev Center, notes & Studio',apps:['my-project','@drive','@studio','Ultimate-Timer'],minutes:50},
- {id:'study',ru:'Учёба',en:'Study',textRu:'Задачи, калькулятор и таймер',textEn:'Tasks, calculator & timer',apps:['To-Do','Calculator','Ultimate-Timer'],minutes:30},
+ {id:'study',ru:'Учёба',en:'Study',textRu:'Задачи, калькулятор и таймер',textEn:'Tasks, calculator & timer',apps:['MIL1N-Planner','To-Do','Calculator','Ultimate-Timer'],minutes:30},
  {id:'play',ru:'Игровой вечер',en:'Game night',textRu:'Игровой центр и выбранные игры',textEn:'Game Center & selected games',apps:['@games','Chess','Snake-Game'],minutes:20}
 ];
 const ecoTitle=t=>E(t.ru,t.en);
@@ -17,7 +17,8 @@ function ecoNotify(message){if(typeof toast==='function')toast(message)}
 function ecoClearDialog(){const d=document.getElementById('eco-palette');if(d?.open)d.close()}
 let ecoQueryGeneration=0,ecoSelected=0,ecoRows=[];
 function ecoPath(entries,item){const names=[item.name];let p=item.parent;for(let i=0;i<20&&p&&p!==Mil1nDrive.root;i++){const f=entries.find(x=>x.id===p);if(!f)break;names.unshift(f.name);p=f.parent}return names.join(' / ')}
-async function ecoOpenFile(id){open(map.get('@drive'));const state=win.get('@drive');if(state?.driveOpenItem)await state.driveOpenItem(id)}
+async function ecoOpenFile(id){open(map.get('@drive'));const state=win.get('@drive');if(state?.driveMode==='v2'){if(!state.driveCanClose())return;showDrive(state)}if(state?.driveOpenItem)await state.driveOpenItem(id)}
+async function ecoOpenV2(id=null){open(map.get('@drive'));const state=win.get('@drive');if(!state)return;if(state.driveMode==='v2'){if(id)await state.driveOpenV2Item?.(id);return}if(!state.driveCanClose?.())return;showDriveV2(state,()=>showDrive(state),id)}
 function ecoMatches(q,...s){return s.some(v=>String(v||'').normalize('NFKC').toLocaleLowerCase(locale).includes(q))}
 function ecoBoard(){const p=readLocal('mil1n-project-board-v1',{});return p&&typeof p==='object'?p:{}}
 function ecoProjects(){const v=readLocal('mil1n-dev-center-v2',null);const b=ecoBoard();const p=v?.version===2&&v.boards&&typeof v.boards==='object'&&!Array.isArray(v.boards)?Object.values(v.boards).slice(0,200):Array.isArray(b.projects)?b.projects:[b];return p.filter(x=>x&&typeof x.name==='string'&&x.name.trim())}
@@ -79,6 +80,7 @@ async function ecoSearch(){
  for(const row of ecoOfficeRows().filter(x=>ecoMatches(q,x.title)).slice(0,12))add(row.title,row.source.label,()=>ecoOpenOffice(row));
  const d=studioData();for(const k of ['md','html','css','js','json'])if(ecoMatches(q,d[k]))add('Studio · '+k.toUpperCase(),E('Совпадение в документе','Document match'),()=>open(map.get('@studio')));
  try{const files=await Mil1nDrive.read();for(const x of files.filter(x=>ecoMatches(q,x.name,x.kind==='file'?x.text:'')).slice(0,20))add(x.name,'Drive · '+ecoPath(files,x),()=>ecoOpenFile(x.id))}catch{}
+ try{const files=await Mil1nDriveV2.list();for(const x of files.filter(x=>ecoMatches(q,x.name)).slice(0,12))add(x.name,'Drive 2.0 · '+x.kind,()=>ecoOpenV2(x.id))}catch{}
  }
  if(gen!==ecoQueryGeneration)return;
  ecoRows=rows.slice(0,60);ecoSelected=Math.max(0,Math.min(ecoSelected,ecoRows.length-1));ecoPaint();
@@ -92,7 +94,7 @@ function ecoBoot(){
  document.getElementById('eco-close').setAttribute('aria-label',E('Закрыть','Close'));document.getElementById('eco-close').onclick=()=>d.close();document.getElementById('eco-trigger').onclick=ecoPalette;document.getElementById('eco-trigger').title=E('Командный центр · Ctrl+K','Command center · Ctrl+K');document.getElementById('eco-trigger').setAttribute('aria-label',E('Командный центр','Command center'));input.oninput=()=>{ecoSelected=0;ecoRows=[];ecoPaint();ecoSearch()};
  input.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();ecoSelected=Math.max(0,Math.min(ecoRows.length-1,ecoSelected+(e.key==='ArrowDown'?1:-1)));ecoPaint();document.querySelector('.eco-result.selected')?.scrollIntoView({block:'nearest'})}if(e.key==='Enter'){e.preventDefault();ecoRun(ecoSelected)}};
  d.addEventListener('close',()=>{ecoQueryGeneration++});
- const deepLink=()=>{const key=location.hash.slice(1);const links={workflows:'@workflow',progress:'@progress',transfer:'@transfer',assistant:'@assistant',documents:'MIL1N-Documents',slides:'MIL1N-Slides',photo:'MIL1N-Photo-Studio',builder:'MIL1N-App-Builder',tasks:'@tasks',themes:'@settings'};if(key==='commands')ecoPalette();else if(Object.hasOwn(links,key))open(map.get(links[key]))};window.addEventListener('hashchange',deepLink);deepLink();
+ const deepLink=()=>{const key=location.hash.slice(1);const links={workflows:'@workflow',progress:'@progress',transfer:'@transfer',assistant:'@assistant',documents:'MIL1N-Documents',slides:'MIL1N-Slides',photo:'MIL1N-Photo-Studio',builder:'MIL1N-App-Builder',tasks:'@tasks',themes:'@settings',planner:'MIL1N-Planner',widgets:'@widgets',games:'@games',recovery:'@recovery',performance:'@performance'};if(key==='commands')ecoPalette();else if(key==='drive2')ecoOpenV2();else if(Object.hasOwn(links,key))open(map.get(links[key]))};window.addEventListener('hashchange',deepLink);deepLink();
  setInterval(()=>{try{let s=ecoState();if(s.session&&Date.now()>=s.session.end){s.history.unshift({name:s.session.name,minutes:s.session.minutes,finished:s.session.end});s.history=s.history.slice(0,100);s.session=null;ecoSave(s);ecoNotify(E('Рабочая сессия завершена!','Focus session complete!'))}}catch{}},1000);
 }
 function ecoWorkspace(name,ids){let existing=workspaceList.find(w=>w.name.toLocaleLowerCase(locale)===name.toLocaleLowerCase(locale));if(!existing){if(workspaceList.length>=10)throw Error(E('Лимит десять пространств. Выбери существующее.','Ten workspace limit. Choose an existing space.'));existing=normalizeWorkspace({id:'custom-'+crypto.randomUUID().slice(0,12),name,wallpaper:'violet',shortcuts:ids.filter(x=>map.get(x)?.slug),pins:ids.filter(x=>map.get(x)?.slug).slice(0,6),sessions:[]});workspaceList.push(existing)}switchSpace(existing.id);if(existing.shortcuts!==null){existing.shortcuts=[...new Set([...shortcutIds(),...ids.filter(x=>map.get(x)?.slug)])].slice(0,30);saveWorkspace();renderIcons()}return existing}

@@ -9,7 +9,7 @@ let projects=[],snapshot=[],cat='Все',onlyFav=false,favs=new Set(storage.read
 const repoUrl=name=>'https://github.com/'+owner+'/'+encodeURIComponent(name);
 const safeRepo=n=>typeof n==='string'&&/^[a-zA-Z0-9._-]{1,100}$/.test(n)&&!excluded.has(n.toLowerCase());
 const releases={
- 'Steam-Achievement-Manager':{url:'https://github.com/Mil1n/Steam-Achievement-Manager/releases/tag/10.0.0',version:'10.0.0'},
+ 'Steam-Achievement-Manager':{url:'https://github.com/Mil1n/Steam-Achievement-Manager/releases/latest',version:'Windows'},
  'Win11Tweaker':{url:'https://github.com/Mil1n/Win11Tweaker/releases/tag/v2.0.1',version:'v2.0.1'}
 };
 function svg(category){const el=document.createElement('span');el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(icons[category]||icons['Новые'])+'</svg>';return el.firstElementChild;}
@@ -26,6 +26,7 @@ function card(p){
  else if(releases[p.repo])actions.append(anchor('Скачать ↗',releases[p.repo].url,'primary',true));
  else if(p.kind==='server')actions.append(anchor('Инструкция ↗',repoUrl(p.sourceRepo||p.repo)+'#readme','secondary',true));
  else if(p.kind==='download')actions.append(anchor('Установка ↗',repoUrl(p.sourceRepo||p.repo)+'#readme','secondary',true));
+ if(p.repo==='Steam-Achievement-Manager')actions.append(anchor('Gaming Studio ↗','https://github.com/Mil1n/Steam-Achievement-Manager/releases/tag/gaming-studio-v2.0.0','secondary',true));
  if(p.distribution!=='browser-only'){const source=anchor('GitHub ↗',repoUrl(p.sourceRepo||p.repo),'secondary',true);actions.append(source);}
  const fav=node('button','iconbtn'+(favs.has(p.repo)?' favorited':''),favs.has(p.repo)?'★':'☆');fav.type='button';fav.title=T('Избранное');fav.setAttribute('aria-label',T((favs.has(p.repo)?'Убрать из избранного: ':'В избранное: ')+p.title));fav.setAttribute('aria-pressed',String(favs.has(p.repo)));
  fav.addEventListener('click',()=>{if(favs.has(p.repo))favs.delete(p.repo);else favs.add(p.repo);storage.write('mil1n-hub:favs',[...favs]);render()});actions.append(fav);el.append(actions);return el

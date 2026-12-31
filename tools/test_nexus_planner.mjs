@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {empty,normalize,makeItem,mergeBackup,backup,metrics,ics,todoRead,habitRead,daysFor,overlap,validDay,shiftMonth} from '../apps/planner/model.mjs';
+const a={id:'a',kind:'block',title:'Фокус',date:'2026-12-31',start:'14:00',duration:60,category:'work',notes:'comma, ;\n<script>',done:true};
+const b={...a,id:'b',kind:'task',start:'',duration:0,done:false,date:'2026-12-30'};
+const state=normalize({...empty(),items:[a,b]});
+assert.equal(shiftMonth('2024-01-31',1),'2024-02-29');assert(!validDay('2026-02-30'));assert.equal(daysFor('2026-12-31','month').length,42);
+assert.deepEqual(metrics(state.items,'2026-12-28','2027-01-03','2026-12-31'),{total:2,done:0,tasks:1,overdue:1,minutes:60,completedMinutes:60});
+assert(overlap([a],{...a,id:'c',start:'14:59'}));assert(!overlap([a],{...a,id:'c',start:'15:00'}));
+assert.throws(()=>makeItem({...a,duration:900}));assert.throws(()=>normalize({...state,items:[a,a]}));assert.throws(()=>normalize({...state,extra:true}));
+assert.deepEqual(mergeBackup(state,backup(state)),state);assert.throws(()=>mergeBackup(state,{...backup(state),items:[{...a,title:'conflict'}]}));assert.equal(mergeBackup(state,{...backup(state),items:[{...a,id:'c'}]}).items.length,3);
+const calendar=ics(state.items,new Date('2026-12-31T12:00:00Z'));assert(calendar.includes('DTSTART:20261231T140000'));assert(calendar.includes('DUE;VALUE=DATE:20261230'));assert(calendar.includes('comma\\, \\;\\n<script>'));assert(calendar.includes('BEGIN:VTODO'));
+const data={'todo.v4.local':JSON.stringify({tasks:[{id:'one',title:'Task',completed:false,deadline:'2026-12-31',planned:'2027-01-01',time:'09:00'}],studio:{blocks:[{taskId:'one',date:'2026-12-31',start:'10:00',minutes:30}]}}),'better-state-v3':JSON.stringify({data:{version:4,habits:[{title:'Walk',schedule:{type:'daily',startDate:'2026-12-20'},entries:[{date:'2026-12-31',completed:true}]},{title:'Weekly',schedule:{type:'weekly',startDate:'2026-12-20'},entries:[]}]},connection:{key:'not exposed'}})};
+const get=k=>{assert(!k.includes('session'));return data[k]??null};
+const todo=todoRead(get),habit=habitRead(get,['2026-12-31']);assert.equal(todo.items.length,3);assert.equal(habit.items.length,1);assert(habit.items[0].done);assert(!JSON.stringify(habit).includes('not exposed'));
+assert.equal(todoRead(()=>'{broken').state,'error');assert.equal(habitRead(()=>null,[]).state,'empty');
+console.log('Planner model: PASS');

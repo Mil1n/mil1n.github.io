@@ -3,6 +3,18 @@
 const LANG_KEY='mil1n-os:language';
 const uiLanguage=(()=>{try{return localStorage.getItem(LANG_KEY)==='en'?'en':'ru'}catch{return 'ru'}})();
 const UI_EN={
+ "Календарь, задачи, события, тайм-блоки и локальная аналитика продуктивности.":"Calendar, tasks, events, time blocks and local productivity analytics.",
+ "Менеджер достижений Steam и дополнительный Gaming Studio для Windows.":"Steam achievement manager and optional Gaming Studio for Windows.",
+ "Единая среда. Всё на твоём устройстве.":"One workspace. Everything on your device.",
+ "Файлы с версиями, локальная передача между приложениями, календарь и новый контроль рабочего пространства.":"Versioned files, local handoffs between apps, planning and new workspace controls.",
+ "Библиотека файлов и версии":"File library and versions",
+ "Календарь и тайм-блоки":"Calendar and time blocks",
+ "Настраиваемый рабочий стол":"Customizable desktop",
+ "Игровая библиотека и прогресс":"Game library and progress",
+ "Точки восстановления":"Recovery points",
+ "Экономия ресурсов браузера":"Browser resource controls",
+ "MIL1N NEXUS":"MIL1N NEXUS",
+
  "Офисный пакет MIL1N":"MIL1N Office suite",
  "Работа и творчество в одном пространстве.":"Work and create in one workspace.",
  "Документы, презентации, обработка изображений и создание мини-приложений прямо на твоём устройстве.":"Documents, presentations, photo editing and mini-app creation right on your device.",

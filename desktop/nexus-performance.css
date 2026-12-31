@@ -1,0 +1,19 @@
+/* Only the Performance Center interface; shared accessibility follows user/system preferences */
+.nexus-perf{display:grid;gap:12px;min-width:0}
+.nexus-perf .panel-card{margin:0;min-width:0}
+.nexus-perf-badge{color:var(--accent);font:600 10px/1.5 ui-monospace,monospace;letter-spacing:.13em}
+.nexus-perf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;margin:12px 0}
+.nexus-perf-metric{display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-width:0;padding:13px;border:1px solid var(--line);border-radius:11px;background:#0c1725a6;overflow-wrap:anywhere}
+.nexus-perf-metric span{color:var(--muted);font-size:12px}
+.nexus-perf-metric strong{font:650 clamp(15px,2.1vw,22px)/1.2 ui-monospace,monospace;color:var(--text);font-variant-numeric:tabular-nums}
+.nexus-perf-metric small{color:var(--muted);line-height:1.35;font-size:10px}
+.nexus-perf-tips{margin:12px 0 0;padding-left:18px;font-size:12px;color:var(--muted);line-height:1.5}
+.nexus-perf-tips li+li{margin-top:5px}
+.nexus-perf-presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:8px;margin:10px 0}
+.nexus-perf-preset{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;padding:13px;min-height:70px;border:1px solid var(--line);border-radius:12px;background:#ffffff06}
+.nexus-perf-preset[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.nexus-perf-preset small{color:var(--muted);font-size:11px}
+.nexus-perf-toggle-row{display:flex;flex-wrap:wrap;gap:7px 18px;align-items:center}
+.nexus-perf .nexus-perf-status,.nexus-perf .nexus-perf-result{color:var(--accent);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.nexus-perf .nexus-perf-status:empty{display:none}
+@media(prefers-reduced-motion:reduce){body *,body *::before,body *::after{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}}
