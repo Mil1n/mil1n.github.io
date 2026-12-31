@@ -34,7 +34,7 @@ function icon(p,small=false){
  const el=node('span',small?'mini-logo':'app-logo');if(p.logo&&/^(?:apps\/[a-z0-9-]+\/[A-Za-z0-9_./-]+|project-icons\/[a-z0-9-]+\.svg)$/.test(p.logo)&&!p.logo.includes('..')){let img=document.createElement('img');img.src='/'+p.logo;img.alt='';img.draggable=false;img.addEventListener('error',()=>el.replaceChildren(vectorIcon(p)),{once:true});el.append(img)}
  else el.append(vectorIcon(p));return el
 }
-const launchHref=p=>p.slug?'/apps/'+encodeURIComponent(p.slug)+'/':'https://github.com/Mil1n/'+encodeURIComponent(p.repo);
+const launchHref=p=>p.slug?'/apps/'+encodeURIComponent(p.slug)+'/'+(p.slug==='vector'&&navigator.onLine?'?launch='+Date.now():''):'https://github.com/Mil1n/'+encodeURIComponent(p.repo);
 function validPos(p){return p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.y>=0}
 function defaultIconPos(i){const {w,h}=viewport(),rows=Math.max(2,Math.floor((h-24)/98));return {x:18+Math.floor(i/rows)*102,y:16+(i%rows)*98}}
 function snapPos(x,y){const {w,h}=viewport();return {x:clamps(18+Math.round((x-18)/102)*102,0,w-92),y:clamps(16+Math.round((y-16)/98)*98,0,h-92)}}
