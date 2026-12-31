@@ -127,9 +127,9 @@
       "slug": "vector",
       "title": "VECTOR//NULL",
       "branch": "master",
-      "publishedSha": "f3506cd65efcc1f481ddc6ba6c5a7145b64b8b41",
-      "publishedAt": "2026-12-31T07:08:15.082460+00:00",
-      "packageVersion": "0.10.0"
+      "publishedSha": "7f07e335405a75d347d61846e3af08a976a1635e",
+      "publishedAt": "2026-12-31T07:22:27.723191+00:00",
+      "packageVersion": "0.11.0"
     },
     {
       "repo": "MAISON-ROYALE",
@@ -186,7 +186,7 @@
     }
   ],
   "portalVersion": "4.0.0",
-  "updatedAt": "2026-12-31T07:08:15.082460+00:00",
+  "updatedAt": "2026-12-31T07:22:27.723191+00:00",
   "lastCheckedAt": "2026-12-29T06:12:51.897144+00:00",
   "latestHeads": {
     "Calculator": "8a23de5d9b0c6065290f8dce274207ab2e97c734",
@@ -203,7 +203,7 @@
     "Guess-The-Number-Game": "5482d9e38eefaaa9f12a03aa3a6750841085832b",
     "Checkers": "d10ecce4c36c066f96d46da0d20b34bc58f1b6e6",
     "Chess": "e322faa65fadaa67ef7644659638ff7e7c3b8f7f",
-    "3D-Game-Vector": "f3506cd65efcc1f481ddc6ba6c5a7145b64b8b41",
+    "3D-Game-Vector": "7f07e335405a75d347d61846e3af08a976a1635e",
     "MAISON-ROYALE": "45f26b0668f971504529abdd6883b09b99946890",
     "Chat-Bot": "41eea7f07983f7b4610c1ff5fd27751f028ce93c",
     "Chat-Bot-Hacker": "eef5827165ddbf457f2686c3e870673508187d06",
