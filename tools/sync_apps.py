@@ -9,6 +9,7 @@ from pathlib import Path
 import argparse, datetime, json, os, re, shutil, subprocess, tempfile, urllib.request, concurrent.futures, base64, hashlib
 
 from build_echo_portal import build_echo
+from build_atlas_editions import build as build_atlas_editions
 
 ROOT=Path(__file__).resolve().parents[1]
 APP_DIRS={
@@ -202,5 +203,7 @@ def main():
   if version:p['packageVersion']=str(version)
   vfile.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
   sync_offline_manifest()
+  # Edition manifests must describe the exact newly staged app bytes.
+  (ROOT/'atlas-editions.json').write_text(json.dumps(build_atlas_editions(),indent=2)+'\n')
   print('STAGED '+p['repo']+' '+sha,flush=True)
 if __name__=='__main__':main()

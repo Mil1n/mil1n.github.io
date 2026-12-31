@@ -1,6 +1,12 @@
 'use strict';
 // Original vector artwork for apps without their own logo and all OS utilities.
 const shortcutArt={
+ '@atlas-home':['#347d8d','#d5fff2','<circle cx="12" cy="12" r="9"/><path d="m12 4 2.5 5.5L20 12l-5.5 2.5L12 20l-2.5-5.5L4 12l5.5-2.5z"/>'],
+ '@workspace-studio':['#505aa5','#e3e7ff','<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 4v16M3 12h9"/>'],
+ '@projects':['#2f8d77','#c5ffe7','<path d="M3 7h7l2 2h9v10H3zM7 13h10m-10 3h7"/>'],
+ '@automation':['#b47a3a','#ffe8c7','<rect x="3" y="4" width="7" height="6" rx="1"/><rect x="14" y="14" width="7" height="6" rx="1"/><path d="M6.5 10v7h7.5m3.5-3V7H10m3.5 7 3 3-3 3"/>'],
+ '@security':['#5b839c','#d7f0ff','<path d="M12 3 20 6v6c0 5-4 8-8 10-4-2-8-5-8-10V6z"/><path d="m9 12 2 2 4-5"/>'],
+
  '@recovery':['#25897e','#d1fff0','<path d="M4 10a8 8 0 1 1 1 7m-1-7V4m0 6h6"/><path d="M12 7v5l3 2"/>'],
  '@performance':['#6f59b8','#efdcff','<path d="M3 16a9 9 0 1 1 18 0v3H3zM12 15l4-5M6 14h1m10 0h1m-6-7v1"/>'],
  '@tasks':['#367884','#ccfff4','<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 15l3-4 3 2 4-5m-10 9h10"/>'],

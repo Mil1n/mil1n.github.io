@@ -8,6 +8,11 @@ const clamps=(x,min,max)=>Math.max(min,Math.min(x,Math.max(min,max)));
 const safeName=n=>typeof n==='string'&&/^[A-Za-z0-9._-]{1,100}$/.test(n);
 const safeSlug=n=>typeof n==='string'&&/^[a-z0-9-]{1,40}$/.test(n);
 const sys=[
+ {repo:'@atlas-home',title:'ATLAS Home',category:'Система',description:E('Интерактивный центр рабочего стола','Interactive desktop home'),system:'atlas-home',glyph:'A'},
+ {repo:'@workspace-studio',title:'Workspace Studio',category:'Система',description:E('Вкладки окон, раскладки и сохранённые наборы','Window tabs, layouts and saved arrangements'),system:'workspace-studio',glyph:'▣'},
+ {repo:'@projects',title:E('Project Manager','Project Manager'),category:'Система',description:E('Локальные проекты, задачи, файлы и рабочие пространства','Local projects, tasks, files and workspaces'),system:'projects',glyph:'▤'},
+ {repo:'@automation',title:E('Automation Studio','Automation Studio'),category:'Система',description:E('Локальные сценарии, условия и расписания','Local scenarios, conditions and schedules'),system:'automation',glyph:'▶'},
+ {repo:'@security',title:E('Центр безопасности','Security Center'),category:'Система',description:E('Локальные возможности приложений и приватность','Local app capabilities and privacy'),system:'security',glyph:'◇'},
  {repo:'@assistant',title:E('Помощник','Assistant'),category:'Система',description:E('Локальные команды с подтверждением','Confirmed local commands'),system:'assistant',glyph:'AI'},
  {repo:'@workflow',title:E('Сценарии','Workflows'),category:'Система',description:E('Рабочие сессии и помощник','Focus sessions and local assistant'),system:'workflow',glyph:'▶'},
  {repo:'@progress',title:E('Мой прогресс','My progress'),category:'Система',description:E('Общие достижения и фокус','Ecosystem achievements and focus'),system:'progress',glyph:'★'},
@@ -23,10 +28,10 @@ const sys=[
  {repo:'@settings',title:'Настройки',category:'Система',description:'Обои и порядок ярлыков',system:'settings',glyph:'⚙'},
  {repo:'@id',title:'MIL1N ID',category:'Система',description:'Локальный профиль',system:'id',glyph:'ID'},
  {repo:'@office',title:'AI Office',category:'Система',description:'Защищённое подключение Raspberry Pi',system:'office',glyph:'AI'},
- {repo:'@store',title:'MIL1N Store',category:'Система',description:'Установка ярлыков и версии приложений',system:'store',glyph:'▦'},
+ {repo:'@store',title:'MIL1N Store',category:'Система',description:E('Ярлыки, версии и проверенные офлайн-сборки','Shortcuts, versions and verified offline editions'),system:'store',glyph:'▦'},
  {repo:'@tasks',title:E('Диспетчер окон','Window manager'),category:'Система',description:E('Открытые окна и рабочие пространства','Live windows and workspaces'),system:'tasks',glyph:'▣'},
  {repo:'@notice',title:'Уведомления',category:'Система',description:'Задачи, таймеры и обновления',system:'notice',glyph:'●'},
- {repo:'@drive',title:'MIL1N Drive',category:'Система',description:E('Файлы, папки, библиотека PDF и изображений, история версий','Folders, files, PDF and image library, version history'),system:'drive',glyph:'DR'},
+ {repo:'@drive',title:'MIL1N Drive',category:'Система',description:E('Drive PRO · вложенные папки, версии и защищённые архивы','Drive PRO · nested folders, versions and encrypted archives'),system:'drive',glyph:'DR'},
 ];
 let apps=[],map=new Map(sys.map(p=>[p.repo,p])),win=new Map(),seq=0,active=null,positions=storage.read('positions',{}),geometries=storage.read('windows',{}),pins=storage.read('pins',['Calculator','To-Do','Weather-Pulse','Chat-Bot','Snake-Game','Chess']),launches=storage.read('launches',{}),profile=storage.read('profile',{name:'Mil1n'}),wallpaper=storage.read('wallpaper','aurora'),selectedLibrary=0,libraryRows=[],toastTimer,statsRendering=false;
 const validWall=['aurora','violet','ember','mono','cosmic','alpine','neon','ocean','dunes','moon','grid','ink'];if(!validWall.includes(wallpaper))wallpaper='aurora';
@@ -36,7 +41,7 @@ function icon(p,small=false){
  const el=node('span',small?'mini-logo':'app-logo');if(p.logo&&/^(?:apps\/[a-z0-9-]+\/[A-Za-z0-9_./-]+|project-icons\/[a-z0-9-]+\.svg)$/.test(p.logo)&&!p.logo.includes('..')){let img=document.createElement('img');img.src='/'+p.logo;img.alt='';img.draggable=false;img.addEventListener('error',()=>el.replaceChildren(vectorIcon(p)),{once:true});el.append(img)}
  else el.append(vectorIcon(p));return el
 }
-const launchHref=p=>p.slug?'/apps/'+encodeURIComponent(p.slug)+'/'+(p.slug==='vector'&&navigator.onLine?'?launch='+Date.now():''):'https://github.com/Mil1n/'+encodeURIComponent(p.repo);
+const launchHref=p=>p.slug?(window.Mil1nAtlasStore?.launchPath(p.slug)||('/apps/'+encodeURIComponent(p.slug)+'/'+(p.slug==='vector'&&navigator.onLine?'?launch='+Date.now():''))):'https://github.com/Mil1n/'+encodeURIComponent(p.repo);
 function validPos(p){return p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.y>=0}
 function defaultIconPos(i){const {w,h}=viewport(),rows=Math.max(2,Math.floor((h-24)/98));return {x:18+Math.floor(i/rows)*102,y:16+(i%rows)*98}}
 function snapPos(x,y){const {w,h}=viewport();return {x:clamps(18+Math.round((x-18)/102)*102,0,w-92),y:clamps(16+Math.round((y-16)/98)*98,0,h-92)}}
@@ -92,7 +97,7 @@ function isBrowser(p){return Boolean(p.slug)}
 function tally(){return Object.values(launches).reduce((a,b)=>a+(Number.isFinite(b)&&b>=0?b:0),0)}
 function metrics(){$('metric-apps').textContent=apps.filter(x=>x.slug).length;$('metric-windows').textContent=win.size;$('metric-launches').textContent=tally()}
 function dockItem(p){const state=win.get(p.repo);const b=button('',p.title,'dock-button'+(state?' running':'')+(state&&active===p.repo&&!state.minimized?' active':''));b.append(icon(p));b.addEventListener('click',()=>{if(state&&!state.minimized&&active===p.repo)minimize(state);else open(p)});return b}
-function renderDock(){saveWorkspace();const pinned=pins.map(x=>map.get(x)).filter(x=>x?.slug);$('dock-pins').replaceChildren(...pinned.map(dockItem));const remaining=[...win.values()].map(s=>s.p).filter(x=>!pins.includes(x.repo));$('running-sep').hidden=!remaining.length;$('dock-running').replaceChildren(...remaining.map(dockItem));metrics()}
+function renderDock(){saveWorkspace();const pinned=pins.map(x=>map.get(x)).filter(x=>x?.slug);$('dock-pins').replaceChildren(...pinned.map(dockItem));const remaining=[...win.values()].map(s=>s.p).filter(x=>!pins.includes(x.repo));$('running-sep').hidden=!remaining.length;$('dock-running').replaceChildren(...remaining.map(dockItem));metrics();AtlasWorkspace.refresh();AtlasShell.refresh()}
 function saveGeom(state){if(state.maximized)return;geometries[state.p.repo]={x:state.el.offsetLeft,y:state.el.offsetTop,w:state.el.offsetWidth,h:state.el.offsetHeight};saveWorkspace()}
 function geometry(state,restore=null){const {w,h}=viewport(),old=restore||geometries[state.p.repo];let ww=clamps(old?.w||(state.p.slug?Math.min(1280,w-32):Math.min(960,w-80)),280,w-12),hh=clamps(old?.h||(state.p.slug?h-24:Math.min(680,h-50)),200,h-10);
  let x=clamps(old?.x??(w-ww)*.5+(win.size%4)*15,0,w-ww),y=clamps(old?.y??(h-hh)*.43+(win.size%4)*12,0,h-hh);
@@ -264,6 +269,11 @@ function profileBadge(){const name=typeof profile.name==='string'?profile.name.t
 function panelHeading(p,title,description){p.replaceChildren(node('h2','panel-title',title),node('p','panel-sub',description))}
 function block(parent,title,description){let c=node('section','panel-card');c.append(node('h3','',title),node('p','',description));parent.append(c);return c}
 function renderSystem(state){const parent=state.panel;const kind=state.p.system;
+ if(kind==='atlas-home'){AtlasShell.render(state);return}
+ if(kind==='workspace-studio'){AtlasWorkspace.render(state);return}
+ if(kind==='projects'){AtlasProjects.render(state);return}
+ if(kind==='automation'){AtlasAutomation.render(state);return}
+ if(kind==='security'){AtlasSecurity.render(state);return}
  if(kind==='studio'){showStudio(state);return}
  if(kind==='widgets'){showWidgets(state);NexusWidgets.renderPanel(state.panel);return}
  if(kind==='search'){ecoPalette();return}
@@ -282,7 +292,7 @@ function renderSystem(state){const parent=state.panel;const kind=state.p.system;
  if(kind==='drive'){showDrive(state);return}
  if(kind==='settings'){
   panelHeading(parent,'Настройки рабочего стола','Обои, ярлыки и параметры сохраняются только в текущем браузере.');
-  appearancePanel(parent,state);
+  appearancePanel(parent,state);AtlasShell.renderSettings(parent);
   const layout=block(parent,E('Порядок ярлыков','Shortcut layout'),E('Группы собирают игры слева сверху, инструменты под ними; система и другие приложения отдельно, виджеты справа. Ручная раскладка хранится независимо.','Groups place games in the upper left, utilities below, system and other apps separately, and widgets on the right. Manual positions are kept independently.'));
   const arrangement=node('div','plus-actions');
   for(const [mode,label] of [['grouped',E('По категориям','Grouped')],['manual',E('Ручной режим','Manual')]]){
@@ -315,7 +325,15 @@ function embeddedNetworkStatus(){networkStatus();for(const space of runtimeSpace
 window.addEventListener('online',embeddedNetworkStatus);window.addEventListener('offline',embeddedNetworkStatus);networkStatus();
 window.addEventListener('resize',()=>{applyIconPositions();updateWindowScales();for(const state of win.values())if(!state.maximized&&!compact()&&!state.minimized)geometry(state)});
 profileBadge();
-(async()=>{try{const r=await fetch('/projects.json');if(!r.ok)throw Error('catalog unavailable');const list=await r.json();apps=list.filter(p=>safeName(p.repo)&&typeof p.title==='string'&&(!p.slug||safeSlug(p.slug)));for(const p of apps)map.set(p.repo,p);NexusWidgets.init({spaceId:()=>currentSpaceId,translate:E,locale:()=>locale,open:repo=>{if(map.has(repo))open(map.get(repo))},toast,gameLaunches:()=>apps.filter(p=>p.category==='Игры').reduce((n,p)=>n+(Number(launches[p.repo])||0),0)});bootSpaces();NexusWidgets.refresh();renderIcons();renderDock();for(const [id,repo] of [['dock-game','@games'],['dock-store','@store'],['dock-settings','@settings']])$(id).replaceChildren(icon(map.get(repo)));initNotifications();initPlus();ecoBoot();NexusRecovery.autoCheckpoint()}catch(e){toast('Не удалось загрузить каталог. Попробуй обновить страницу.');renderIcons();renderDock()}})();
+(async()=>{try{const r=await fetch('/projects.json');if(!r.ok)throw Error('catalog unavailable');const list=await r.json();apps=list.filter(p=>safeName(p.repo)&&typeof p.title==='string'&&(!p.slug||safeSlug(p.slug)));for(const p of apps)map.set(p.repo,p);
+ AtlasWorkspace.init({spaceId:()=>currentSpaceId,viewport,live:()=>win,active:()=>active,catalog:()=>[...map.values()],locate:repo=>[...runtimeSpaces.values()].map(m=>m.get(repo)).find(Boolean),open:repo=>open(map.get(repo)),focus,minimize,saveGeom,toast,translate:E,total:totalWindowCount});
+ AtlasShell.init();
+ AtlasAutomation.init({apps:()=>apps,workspaces:()=>workspaceList,isReady:()=>workspacesReady&&noticeInit,
+  openApp:id=>{const p=map.get(id);if(!p)return false;open(p);return win.has(id)&&!win.get(id).minimized},
+  focusSpace:id=>{if(!runtimeSpaces.has(id)&&workspaceList.find(x=>x.id===id)?.sessions?.length)return false;switchSpace(id);return currentSpaceId===id},
+  notify:(id,title,detail)=>{if(!noticeInit)return false;const latest=storage.read('notices-v1',[]);if(Array.isArray(latest))notices=latest.filter(n=>n&&typeof n.id==='string'&&typeof n.title==='string'&&typeof n.detail==='string'&&typeof n.source==='string'&&Number.isFinite(n.at)).slice(0,60).filter(n=>!dismissedNotices.has(n.id));const ok=addNotice(id,title,detail,'@automation');updateNoticeBadge();win.get('@notice')?.refreshNotices?.();return ok},
+  translate:E,locale:()=>locale});
+ NexusWidgets.init({spaceId:()=>currentSpaceId,translate:E,locale:()=>locale,open:repo=>{if(map.has(repo))open(map.get(repo))},toast,gameLaunches:()=>apps.filter(p=>p.category==='Игры').reduce((n,p)=>n+(Number(launches[p.repo])||0),0)});bootSpaces();NexusWidgets.refresh();renderIcons();renderDock();for(const [id,repo] of [['dock-game','@games'],['dock-store','@store'],['dock-settings','@settings']])$(id).replaceChildren(icon(map.get(repo)));initNotifications();initPlus();ecoBoot();AtlasShell.onBoot();NexusRecovery.autoCheckpoint()}catch(e){toast('Не удалось загрузить каталог. Попробуй обновить страницу.');renderIcons();renderDock()}})();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{}));
 
 // Narrow bridge for the two trusted native workflow tools. The frame identity
@@ -329,7 +347,7 @@ import('/app-sdk/bridge.mjs').then(({installBridge})=>installBridge({
    }
   }
   return null
- },targetFor:id=>map.get(id),openTarget:p=>{open(p);return win.has(p.repo)&&!win.get(p.repo).minimized}
+ },authorize:sender=>AtlasSecurity.allows(sender.id,'launch'),targetFor:id=>map.get(id),openTarget:p=>{open(p);return win.has(p.repo)&&!win.get(p.repo).minimized}
 })).catch(()=>{});
 
 // Current session, aggregate diagnostics only. No raw errors, URLs, stack traces,
@@ -352,5 +370,5 @@ window.addEventListener('message',event=>{
 // NEXUS file capability: two reviewed native apps, exact live frame and route.
 import('/app-sdk/drive-bridge.mjs').then(({installDriveBridge})=>installDriveBridge({
  senderFor(source){for(const id of ['MIL1N-Documents','MIL1N-PDF-Studio']){const s=win.get(id);if(s?.iframe?.contentWindow===source&&s.el?.isConnected&&!s.minimized&&s.spaceId===currentSpaceId&&s.el.dataset.loadState==='ready'){try{return {id,path:s.iframe.contentWindow.location.pathname}}catch{return null}}}return null},
- driveFor:()=>window.Mil1nDriveV2
+ authorize:sender=>AtlasSecurity.allows(sender.id,'drive'),driveFor:()=>window.Mil1nDriveV2
 })).catch(()=>{});

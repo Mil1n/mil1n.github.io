@@ -49,16 +49,18 @@ export function driveDialog(host,{action,name,files=[],locale='ru'}){
   try{doc.body.append(dialog);dialog.showModal();cancel.focus()}catch{finish(null)}
  })
 }
-export function installDriveBridge({host=window,origin=host.location.origin,senderFor,driveFor,choose=options=>driveDialog(host,options),now=()=>performance.now()}={}){
- if(typeof senderFor!=='function'||typeof driveFor!=='function'||!origin||origin==='null')throw Error('bridge-config');
+export function installDriveBridge({host=window,origin=host.location.origin,senderFor,driveFor,authorize=()=>true,choose=options=>driveDialog(host,options),now=()=>performance.now()}={}){
+ if(typeof senderFor!=='function'||typeof driveFor!=='function'||typeof authorize!=='function'||!origin||origin==='null')throw Error('bridge-config');
  const seen=new WeakMap();let pending=false,live=true;
  const getSender=source=>{try{return senderFor(source)}catch{return null}};
+ const allowed=sender=>{try{return authorize(sender)===true}catch{return false}};
  const same=(source,sender)=>{const next=getSender(source);return live&&validDriveSender(next)&&next.id===sender.id&&next.path===sender.path};
  const reply=(source,sender,id,code,file)=>{if(!same(source,sender))return;try{source.postMessage({channel:DRIVE_CHANNEL,requestId:id,code,...(file?{file}:{})},origin)}catch{}};
  const onMessage=async event=>{
   const {source,data}=event;if(!live||event.origin!==origin||!source||source===host||typeof source.postMessage!=='function'||data?.channel!==DRIVE_CHANNEL)return;
   const sender=getSender(source);if(!validDriveRequest(sender,data))return;
   const send=(code,file)=>reply(source,sender,data.requestId,code,file);
+  if(!allowed(sender))return send('unavailable');
   let state=seen.get(source);if(!state){state={ids:[],times:[]};seen.set(source,state)}
   if(state.ids.includes(data.requestId))return send('replay');
   state.ids.push(data.requestId);if(state.ids.length>32)state.ids.shift();
@@ -71,8 +73,10 @@ export function installDriveBridge({host=window,origin=host.location.origin,send
    if(data.action==='save-copy'){
     if(!await validContent(sender,data.blob))return send('invalid');
     if(!same(source,sender))return;
+    if(!allowed(sender))return send('unavailable');
     if(await choose({action:data.action,name:data.name,locale})!==true)return send('cancelled');
     if(!same(source,sender))return;
+    if(!allowed(sender))return send('unavailable');
     const saved=await api.importFiles([{name:data.name,blob:data.blob}]);
     if(!Array.isArray(saved)||saved.length!==1||typeof saved[0]?.name!=='string')return send('error');
     return send('ok',{name:saved[0].name});
@@ -82,10 +86,13 @@ export function installDriveBridge({host=window,origin=host.location.origin,send
    if(!Array.isArray(listed))return send('error');
    const files=listed.filter(validPdfMetadata).slice(0,300).map(({id,name,size,rev})=>({id,name,size,rev}));
    if(!same(source,sender))return;
+   if(!allowed(sender))return send('unavailable');
    const selected=await choose({action:data.action,files,locale});if(!selected)return send('cancelled');
    if(!files.includes(selected)||!same(source,sender))return send('invalid');
+   if(!allowed(sender))return send('unavailable');
    const file=await api.read(selected.id);
    if(!validPdfMetadata(file)||file.id!==selected.id||file.name!==selected.name||file.size!==selected.size||file.rev!==selected.rev||!validBlob(file.blob,'application/pdf',pdfLimit)||file.blob.size!==file.size||!await pdfHeader(file.blob))return send('changed');
+   if(!allowed(sender))return send('unavailable');
    send('ok',{name:file.name,blob:file.blob});
   }catch{send('error')}finally{pending=false}
  };

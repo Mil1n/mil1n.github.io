@@ -33,6 +33,8 @@ export const APP_TARGETS=Object.freeze([
  app("MIL1N-Lab","lab","Лаборатория","Lab",["mil1n lab","лаборатория","песочница","developer lab"]),
  app("MIL1N-Device-Hub","connect","Устройства","Device Hub",["mil1n device hub","device-hub","центр устройств","connect"]),
  app("Radio-Online","radio","Радио","Radio",["radio online","radio studio"]),
+ app("@projects",null,"Project Manager","Project Manager",["project manager","atlas projects","проекты atlas"]),
+ app("@workspace-studio",null,"Workspace Studio","Workspace Studio",["workspace studio","раскладки окон","layouts"]),
  app("@drive",null,"MIL1N Drive","MIL1N Drive",["файлы","drive","локальные файлы"]),
  app("@studio",null,"MIL1N Studio","MIL1N Studio",["редактор","studio","редактор кода"]),
  app("@widgets",null,"Виджеты","Widgets",["widgets","календарь"]),

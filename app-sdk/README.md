@@ -4,6 +4,8 @@ MIL1N OS 4 adds Documents, Slides, Photo Studio and App Builder as fixed launch 
 
 NEXUS has a **separate, explicit file handoff**: [drive-bridge.mjs](drive-bridge.mjs) and [drive-client.mjs](drive-client.mjs). Only Documents can request a Markdown or raster PDF copy, and PDF Studio can select one confirmed PDF or save a processed copy. Exact current live frame and route, origin, MIME, file name, size and PDF signature are checked; a parent dialog confirms every transfer. No generic file list is sent to the app, and v1 launch SDK remains unchanged. This cooperative same-origin bridge is not a security sandbox for hostile code.
 
+ATLAS adds fixed Project Manager and Workspace Studio launch targets and a separate Security Center policy. The desktop passes an authorization callback to each bridge after validating the exact real sender and typed request. A disabled or corrupt policy denies new requests; the file bridge checks again immediately before reading/committing and before returning file bytes. Valid denied requests receive an unavailable result, unknown origins/routes remain ignored. Existing confirmation, replay, origin, sender and target checks still apply. The policy controls only these four cooperative bridge capabilities, not browser-wide permissions or same-origin code isolation.
+
 A tiny capability bridge for **trusted, currently open native MIL1N OS apps**. It supports only one typed action: requesting that the parent desktop open a fixed, catalogued list of known app IDs. It does not expose any storage, filesystem, commands, network, secrets, arbitrary URLs, code execution or app-internal actions. The timer in Flow and Command Center is local UI state, not an SDK action.
 
 ## Protocol

@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {empty,normalize,createProject,withActivity,backup,merge,summarize} from '../desktop/atlas-projects-core.mjs';
+let p=createProject('Atlas',1,'one');
+p=withActivity(p,{tasks:[{id:'a',title:'Build',deadline:'2026-12-30',status:'todo',notes:''}],files:[{id:'b',name:'test.txt'}],apps:['Calculator']},'task-added','Build',2);
+let state=normalize({version:1,projects:[p]});
+assert.deepEqual(summarize(p,'2026-12-31'),{tasks:1,done:0,overdue:1,files:1});
+assert.deepEqual(merge(state,backup(state)),state);
+assert.throws(()=>merge(state,{...backup(state),projects:[{...p,notes:'conflict'}]}));
+assert.throws(()=>merge(state,{...backup(state),projects:[{...p,id:'two'}]}));
+assert.throws(()=>normalize({version:1,projects:[{...p,files:[{id:'b',name:'test.txt',blob:'bad'}]}]}));
+assert.throws(()=>normalize({version:1,projects:[{...p,apps:['https://bad.example']}]}));
+assert.throws(()=>normalize({version:1,projects:[{...p,deadline:'2026-02-31'}]}));
+assert.throws(()=>normalize({version:1,projects:[{...p,workspaceId:'__proto__'}]}));
+assert.equal(merge(state,backup({version:1,projects:[createProject('Other',1,'two')]})).projects.length,2);
+assert.deepEqual(normalize(empty()),empty());
+console.log('Atlas Projects model PASS');

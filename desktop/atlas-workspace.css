@@ -1,0 +1,36 @@
+.aw-studio{display:grid;gap:12px;max-width:980px;margin:auto}
+.aw-heading{padding:18px;border:1px solid #88efbc33;border-radius:16px;background:linear-gradient(125deg,#203d3d,#122331 70%)}
+.aw-heading h2{margin:5px 0;font-size:clamp(23px,3vw,34px);letter-spacing:-.05em}
+.aw-heading p,.aw-muted{color:var(--muted);font-size:12px;line-height:1.5;margin:5px 0}
+.aw-kicker{color:var(--accent);font:700 11px/1.3 ui-monospace,monospace;letter-spacing:.13em}
+.aw-block{position:relative;display:grid;gap:9px;padding:13px;border:1px solid var(--line);border-radius:13px;background:#ffffff05;min-width:0}
+.aw-block h3{margin:0;font-size:15px}
+.aw-input{width:100%;border:1px solid var(--line);border-radius:9px;color:var(--text);background:#0b1521;padding:9px;min-width:0}
+.aw-count{position:absolute;top:13px;right:13px;font-size:12px;color:var(--accent)}
+.aw-apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:5px;max-height:160px;overflow:auto;scrollbar-width:thin}
+.aw-app{display:flex;align-items:center;gap:7px;min-width:0;padding:7px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:#ffffff04}
+.aw-app:has(input:checked){border-color:var(--accent);background:#8aefba12}
+.aw-app:has(input:disabled){opacity:.5;cursor:default}
+.aw-app input{accent-color:var(--accent);flex:none}
+.aw-app-name{font-size:12px;overflow-wrap:anywhere;line-height:1.22}.aw-app-name small,.aw-saved-row small{display:block;color:var(--muted);font-size:10px;line-height:1.4;margin-top:3px}
+.aw-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100px,100%),1fr));gap:6px}
+.aw-mode{border:1px solid var(--line);color:var(--text);background:#ffffff05;border-radius:9px;padding:7px;display:grid;gap:6px;justify-items:center;min-height:74px;font-size:11px}
+.aw-mode[aria-pressed=true]{border-color:var(--accent);background:#8aefba16;color:var(--accent)}
+.aw-diagram{display:grid;width:44px;height:30px;grid-template-columns:repeat(2,1fr);gap:3px;padding:2px;border:1px solid #ffffff38;border-radius:4px}
+.aw-diagram i{border-radius:2px;background:#a0e9ca77}.aw-rows{grid-template-columns:1fr;grid-template-rows:repeat(2,1fr)}.aw-tabs{grid-template-columns:1fr;grid-template-rows:5px 1fr}.aw-manual i:first-child{grid-row:span 2}
+.aw-actions{display:flex;gap:7px;flex-wrap:wrap}
+.aw-btn,.aw-group-end{border:1px solid var(--line);border-radius:8px;background:#ffffff09;color:var(--text);padding:7px 10px;min-height:33px;font-size:12px}
+.aw-btn:hover,.aw-group-end:hover{border-color:var(--accent)}
+.aw-primary{background:var(--accent);color:#08261b;border-color:var(--accent);font-weight:750}
+.aw-status{margin:0;color:var(--accent);font-size:12px;line-height:1.4}.aw-status:empty{display:none}
+.aw-saved,.aw-live{display:grid;gap:5px}
+.aw-saved-row,.aw-live-row{display:flex;align-items:center;gap:6px;padding:7px;background:#ffffff04;border:1px solid var(--line);border-radius:9px;min-width:0}
+.aw-saved-row>div,.aw-live-row>span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:12px}
+.aw-tabstrip{display:flex;align-items:center;gap:4px;pointer-events:auto;font:11px system-ui,sans-serif;max-width:190px}
+.aw-tab-caption{color:var(--accent)}
+.aw-tab-select{min-width:0;max-width:126px;background:#142533;border:1px solid #8aefba50;color:var(--text);border-radius:6px;padding:3px;font-size:11px}
+.aw-group-end{min-height:22px;padding:1px 5px}
+@media(max-width:600px){.aw-heading{padding:12px}.aw-block{padding:9px}.aw-apps{max-height:160px}.aw-mode{min-height:66px}.aw-count{right:9px;top:9px}.aw-modes{grid-template-columns:repeat(3,minmax(0,1fr))}.aw-tab-caption{display:none}.aw-tabstrip{max-width:155px}.aw-tab-select{max-width:110px}}
+@media(prefers-reduced-motion:reduce){.aw-studio button,.aw-app{transition:none!important;animation:none!important}}
+.aw-order{display:flex;flex-wrap:wrap;gap:4px}.aw-order:empty{display:none}.aw-order span{background:#8aefba12;border:1px solid #8aefba33;border-radius:6px;padding:3px 6px;font-size:10px;color:var(--accent)}
+.aw-live-row small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.aw-btn:disabled{opacity:.45;cursor:default}

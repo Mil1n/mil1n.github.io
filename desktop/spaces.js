@@ -99,6 +99,7 @@ function setShortcut(repo,installed){
 // Store: shortcuts are workspace-local; no package installation or deleting app data.
 function showStore(state){
  const parent=state.panel;panelHeading(parent,'MIL1N Store','Устанавливай ярлыки в текущее пространство. Все приложения уже доступны в портале; удаление ярлыка не удаляет данные.');
+ window.Mil1nAtlasStore?.mount(parent,{apps,translate:E,icon,open});
  const scope=node('div','store-scope');scope.append(node('span','eyebrow','ПРОСТРАНСТВО'),rawNode('b','',activeWorkspace()?.builtin?T(activeWorkspace().name):(activeWorkspace()?.name||T('Личный'))));parent.append(scope);
  const toolbar=node('div','store-toolbar');const input=document.createElement('input');input.type='search';input.placeholder=T('Найти приложение…');input.setAttribute('aria-label',T('Поиск в магазине'));const select=document.createElement('select');select.setAttribute('aria-label',T('Фильтр магазина'));for(const [v,l] of [['all','Все'],['installed','Установленные'],['available','Доступные'],['unseen','Не просмотренные сборки']]){const opt=node('option','',l);opt.value=v;select.append(opt)}toolbar.append(input,select);parent.append(toolbar);
  const grid=node('div','store-grid');parent.append(grid);
@@ -155,7 +156,7 @@ async function initNotifications(){
  for(const state of win.values())if(state.p.repo==='@store')state.refreshStore?.()
 }
 function showNotifications(state){
- const parent=state.panel;panelHeading(parent,'Центр уведомлений','Уведомления формируются на этом устройстве из реальных локальных задач, завершённых таймеров и проверенных версий. Закрытое приложение может не фиксировать завершение таймера до следующего открытия.');
+ const parent=state.panel;panelHeading(parent,'Центр уведомлений','Уведомления формируются на этом устройстве из реальных локальных задач, завершённых таймеров, сценариев и проверенных версий. Закрытое приложение может не фиксировать завершение таймера до следующего открытия.');
  const toolbar=node('div','notice-toolbar');const counter=node('b','');const readAll=button('Прочитать все','Отметить все прочитанными','btn-secondary');const clearRead=button(E('Очистить прочитанные','Clear read'),E('Очистить прочитанные','Clear read'),'btn-secondary');const clearAll=button(E('Очистить все','Clear all'),E('Очистить все уведомления','Clear all notifications'),'btn-secondary');const filter=node('select','notice-filter');filter.setAttribute('aria-label',E('Фильтр уведомлений','Notification filter'));for(const [v,label] of [['all',E('Все','All')],['unread',E('Непрочитанные','Unread')],['read',E('Прочитанные','Read')]]){const opt=node('option','',label);opt.value=v;filter.append(opt)}toolbar.append(counter,filter,readAll,clearRead,clearAll);parent.append(toolbar);
  const list=node('div','notice-list');parent.append(list);
  const extra=block(parent,'AI Office','Уведомления от агентов появятся после подключения приватного сервера.');extra.append(node('span','panel-status','Сервер не подключён'));

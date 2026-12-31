@@ -3,6 +3,18 @@
 const LANG_KEY='mil1n-os:language';
 const uiLanguage=(()=>{try{return localStorage.getItem(LANG_KEY)==='en'?'en':'ru'}catch{return 'ru'}})();
 const UI_EN={
+ "MIL1N ATLAS":"MIL1N ATLAS",
+ "Работай в своём ритме.":"Work at your own pace.",
+ "Связанные проекты, рабочие пространства, сценарии и защищённые локальные архивы. Твой браузер — твой рабочий стол.":"Connected projects, workspaces, workflows and encrypted local archives. Your browser is your desktop.",
+ "Открыть ATLAS Home ↗":"Open ATLAS Home ↗",
+ "Проекты, задачи и файлы":"Projects, tasks and files",
+ "Вкладки и раскладки окон":"Window tabs and layouts",
+ "Локальные сценарии":"Local workflows",
+ "Папки и защищённые архивы":"Folders and encrypted archives",
+ "Проверенные офлайн-редакции":"Verified offline editions",
+ "Локальные возможности и приватность":"Local capabilities and privacy",
+ "Уведомления формируются на этом устройстве из реальных локальных задач, завершённых таймеров, сценариев и проверенных версий. Закрытое приложение может не фиксировать завершение таймера до следующего открытия.":"Notifications are created on this device from actual local tasks, completed timers, workflows and verified builds. A closed app may not register a timer completion until reopened.",
+
  "Календарь, задачи, события, тайм-блоки и локальная аналитика продуктивности.":"Calendar, tasks, events, time blocks and local productivity analytics.",
  "Менеджер достижений Steam и дополнительный Gaming Studio для Windows.":"Steam achievement manager and optional Gaming Studio for Windows.",
  "Единая среда. Всё на твоём устройстве.":"One workspace. Everything on your device.",

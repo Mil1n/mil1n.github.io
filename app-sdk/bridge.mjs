@@ -4,9 +4,9 @@ import {CHANNEL,validateRequest,validSender,validTarget,replyFor} from "./protoc
 // The parent must derive sender identity from the actual current-window map,
 // never the sender's claimed fields. Same-origin apps are not a sandbox.
 export function installBridge({
- senderFor,targetFor,openTarget,host=window,origin=host.location.origin,now=()=>performance.now()
+ senderFor,targetFor,openTarget,authorize=()=>true,host=window,origin=host.location.origin,now=()=>performance.now()
 }={}){
- if(typeof senderFor!=="function"||typeof targetFor!=="function"||typeof openTarget!=="function"||!origin||origin==="null")throw Error("bridge-config");
+ if(typeof senderFor!=="function"||typeof targetFor!=="function"||typeof openTarget!=="function"||typeof authorize!=="function"||!origin||origin==="null")throw Error("bridge-config");
  const seen=new WeakMap();
  function send(source,id,code,opened=[]){
   try{source.postMessage(replyFor(id,code,opened),origin);}catch{}
@@ -17,6 +17,7 @@ export function installBridge({
   // Verify iframe and real pathname before addressing even an invalid request.
   let sender;try{sender=senderFor(source)}catch{return}
   if(!validSender(sender)||!validateRequest(data))return;
+  try{if(authorize(sender)!==true){send(source,data.requestId,"unavailable");return;}}catch{send(source,data.requestId,"unavailable");return;}
   let state=seen.get(source);
   if(!state){state={times:[],ids:[]};seen.set(source,state);}
   if(state.ids.includes(data.requestId)){send(source,data.requestId,"replay");return;}

@@ -34,7 +34,7 @@ try:
   expect(p.get_by_role('heading',name='MIL1N Planner',exact=True)).to_have_count(1)
   if shots:p.locator('#nexus').screenshot(path=str(shots/'portal.png'))
   p.wait_for_function("navigator.serviceWorker.controller!==null",timeout=60000)
-  keys=p.evaluate("caches.keys()");assert 'mil1n-os-shell-v4.5.0-nexus' in keys,keys
+  keys=p.evaluate("caches.keys()");assert 'mil1n-os-shell-v4.6.0-atlas' in keys,keys
   # The NEXUS hub link opens the binary library directly, not the legacy tree.
   p.locator('#nexus a').filter(has_text='Drive 2.0').click()
   w=p.locator('.app-window[data-repo="@drive"]');expect(w.locator('.drive2-hero')).to_be_visible(timeout=12000)
@@ -58,7 +58,7 @@ try:
   if shots:p.screenshot(path=str(shots/'desktop.png'))
   # Cache every added runtime file; real offline navigation.
   expected=['/desktop/drive-v2.js','/desktop/nexus-widgets.js','/desktop/nexus-games.js','/desktop/nexus-performance.js','/desktop/nexus-recovery.js','/desktop/nexus-recovery-core.mjs','/apps/planner/','/apps/documents/pdf-export.mjs','/app-sdk/drive-bridge.mjs']
-  assert p.evaluate("async paths=>{const c=await caches.open('mil1n-os-shell-v4.5.0-nexus');return (await Promise.all(paths.map(x=>c.match(x)))).every(Boolean)}",expected)
+  assert p.evaluate("async paths=>{const c=await caches.open('mil1n-os-shell-v4.6.0-atlas');return (await Promise.all(paths.map(x=>c.match(x)))).every(Boolean)}",expected)
   c.set_offline(True)
   p.goto(base+'apps/planner/',wait_until='domcontentloaded');expect(p.locator('#grid')).to_be_visible();expect(p.locator('#timeline')).to_contain_text('Test calendar entry')
   p.goto(base+'desktop/#drive2',wait_until='domcontentloaded');expect(p.locator('.drive2-hero')).to_be_visible(timeout=15000)

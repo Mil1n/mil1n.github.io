@@ -50,3 +50,11 @@ test('Documents PDF must be a PDF with the correct magic; explicit confirmation 
  const x=fixture(doc,()=>true);await x.event(request('save-copy',{name:'document.pdf',blob:draft}));assert.equal(x.imports.length,1);assert.equal(x.replies[0].code,'ok');
  const bad=fixture(doc,()=>true);await bad.event(request('save-copy',{name:'document.pdf',blob:new Blob(['not pdf'],{type:'application/pdf'})}));assert.equal(bad.replies[0].code,'invalid');assert.deepEqual(bad.imports,[]);
 });
+test('ATLAS policy denial replies to the exact trusted sender without listing or mutating; revocation before commit aborts',async()=>{
+ let handler,allowed=false,writes=0,lists=0,dialogs=0;const replies=[];
+ const source={postMessage:r=>replies.push(r)},host={location:{origin:'https://test.local'},document:{documentElement:{lang:'en'}},addEventListener:(_,fn)=>handler=fn,removeEventListener:()=>{}};
+ installDriveBridge({host,senderFor:s=>s===source?doc:null,authorize:()=>allowed,driveFor:()=>({list:async()=>{lists++;return []},read:async()=>null,importFiles:async list=>{writes++;return list}}),choose:async()=>{dialogs++;allowed=false;return true},now:()=>1000});
+ const event=async id=>handler({source,origin:host.location.origin,data:request('save-copy',{name:'note.md',blob:md},id)});
+ await event('denied123456789012');assert.equal(replies.at(-1).code,'unavailable');assert.equal(dialogs,0);
+ allowed=true;await event('revoked12345678901');assert.equal(replies.at(-1).code,'unavailable');assert.equal(dialogs,1);assert.equal(writes,0);assert.equal(lists,0);
+});

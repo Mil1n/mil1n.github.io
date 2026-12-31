@@ -14,3 +14,9 @@
 .drive2-version {border-top:1px solid var(--line);padding-top:8px}
 .drive2-version span {flex:1;min-width:110px;font-size:12px}
 @media (max-width:650px){.drive2-split{grid-template-columns:1fr}.drive2-list{max-height:220px;overflow:auto}}
+.drive2-detail select,.drive2-detail input[type=password],.drive2-detail input[type=file] {
+ min-width:0;max-width:100%;padding:8px 10px;background:#152331;color:var(--text);border:1px solid var(--line);border-radius:8px;font:inherit
+}
+.drive2-detail input[type=password],.drive2-detail input[type=file] {display:block;width:100%;margin:12px 0;box-sizing:border-box}
+.drive2-detail .drive2-actions select {flex:1;min-width:100px}
+.drive2-detail input[hidden] {display:none}

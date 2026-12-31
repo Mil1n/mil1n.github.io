@@ -67,3 +67,10 @@ test("bridge reports partial launch without retries when shell hits limit",()=>{
  host.emit({origin,source,data:requestFor(["Calculator","To-Do"],id)});
  assert.deepEqual(received,[replyFor(id,"partial",["Calculator"])]);
 });
+test("ATLAS cooperative launch policy denies approved sender with explicit unavailable result",()=>{
+ const host={location:{origin},addEventListener:(_,fn)=>host.emit=fn,removeEventListener:()=>{}};
+ const received=[],source={postMessage:r=>received.push(r)};let allowed=false,opened=0;
+ installBridge({host,origin,senderFor:s=>s===source?{id:"MIL1N-Flow",path:"/apps/flow/"}:null,authorize:()=>allowed,targetFor:()=>({repo:"Calculator",slug:"calculator"}),openTarget:()=>{opened++;return true}});
+ host.emit({origin,source,data:requestFor(["Calculator"],id)});assert.equal(opened,0);assert.equal(received.at(-1).code,"unavailable");
+ allowed=true;host.emit({origin,source,data:requestFor(["Calculator"],id+"1")});assert.equal(opened,1);
+});
