@@ -3,7 +3,7 @@
 .nwx-layout,.nwx-preview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0}
 .nwx-layout:empty{display:none}
 .nwx-card{min-width:0;background:#142633d9;border:1px solid #c0e8e026;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere;box-shadow:0 6px 16px #0002}
-.nwx-card.nwx-large,.nwx-card[data-widget=calendar],.nwx-card[data-widget=weather],.nwx-card[data-widget=notes],.nwx-card[data-widget=radio]{grid-column:1/-1}
+.nwx-card.nwx-large,.nwx-card[data-widget=calendar],.nwx-card[data-widget=weather],.nwx-card[data-widget=notes],.nwx-card[data-widget=radio],.nwx-card[data-widget=market]{grid-column:1/-1}
 .nwx-card.nwx-large{padding:15px;gap:9px}
 .nwx-card-head{display:flex;align-items:center;gap:6px;color:var(--accent)}
 .nwx-card-head h3{margin:0;font-size:12px;color:var(--text);font-weight:700}
@@ -35,3 +35,6 @@
 @media(max-width:600px){.nwx-editor-row{gap:4px;padding:5px}.nwx-size{max-width:91px;padding:5px 2px}.nwx-button{padding:5px 6px}.nwx-studio{padding:8px}}
 @media(prefers-reduced-motion:reduce){.nwx-card,.nwx-editor-row,.nwx-button{transition:none!important;animation:none!important}}
 .nwx-layout .nwx-unpaired,.nwx-preview .nwx-unpaired{grid-column:1/-1}
+
+.nwx-market-file{max-width:100%;width:100%;font-size:11px;color:var(--text);border:1px dashed #7ac5b04a;border-radius:8px;padding:5px;background:#102333}
+.nwx-market-file::file-selector-button{font:inherit;margin-right:5px;background:#264d50;color:#d9fff6;border:0;border-radius:5px;padding:5px;cursor:pointer}

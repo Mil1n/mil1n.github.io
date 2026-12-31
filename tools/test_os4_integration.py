@@ -26,7 +26,7 @@ try:
   p.wait_for_function("document.querySelector('#syncstate') && document.querySelector('#syncstate').textContent.includes('Синхр')")
   for _,slug,title in apps:expect(p.get_by_role('heading',name=title,exact=True)).to_have_count(1)
   p.wait_for_function("navigator.serviceWorker.controller!==null",timeout=60000)
-  keys=p.evaluate("caches.keys()");assert 'mil1n-os-shell-v4.6.0-atlas' in keys,keys
+  keys=p.evaluate("caches.keys()");assert 'mil1n-os-shell-v4.6.1-atlas' in keys,keys
   p.goto(base+'desktop/')
   for repo,slug,title in apps:
    i=p.locator(f'.desktop-icon[data-repo="{repo}"]');expect(i).to_be_visible();i.click()

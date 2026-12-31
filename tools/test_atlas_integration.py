@@ -33,7 +33,7 @@ try:
   assert p.evaluate("document.body.dataset.atlasDock")=='glass'
   if shots:p.screenshot(path=str(shots/'home.png'))
   paths=['/atlas-offline-sw.js','/desktop/atlas-shell.js','/desktop/atlas-workspace.js','/desktop/atlas-projects.js','/desktop/atlas-projects-core.mjs','/desktop/atlas-automation.js','/desktop/atlas-automation-model.mjs','/desktop/atlas-store.js','/desktop/atlas-security.js','/desktop/drive-v2.js']
-  assert p.evaluate("async paths=>{const c=await caches.open('mil1n-os-shell-v4.6.0-atlas');return (await Promise.all(paths.map(x=>c.match(x)))).every(Boolean)}",paths)
+  assert p.evaluate("async paths=>{const c=await caches.open('mil1n-os-shell-v4.6.1-atlas');return (await Promise.all(paths.map(x=>c.match(x)))).every(Boolean)}",paths)
   # A true local prepared edition is available only after explicit user action in Store.
   home=p.locator('.app-window[data-repo="@atlas-home"]');home.locator('.atlas-hub-card[data-repo="@store"]').click()
   store=p.locator('.app-window[data-repo="@store"] .atlas-store')

@@ -31,7 +31,7 @@ const AtlasSecurity=(()=>{
    return read().available&&allows(id,definitions[id].cap)===value;
   }catch{return false}
  }
- const publicCacheNames=['mil1n-os-shell-v4.5.0-nexus','mil1n-os-shell-v4.6.0-atlas','mil1n-os-offline-v1'];
+ const publicCacheNames=['mil1n-os-shell-v4.5.0-nexus','mil1n-os-shell-v4.6.1-atlas','mil1n-os-offline-v1'];
  function render(state){
   panelHeading(state.panel,E('Центр безопасности','Security Center'),E('ATLAS / Возможности приложений, состояние браузера и контроль приватности. Без облака и доступа к личным данным.','ATLAS / App capabilities, browser status and privacy controls. No cloud or access to personal data.'));
   const root=node('div','atlas-security');state.panel.append(root);
