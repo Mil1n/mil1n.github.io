@@ -1,3 +1,3 @@
-Source: https://github.com/Mil1n/3D-Game-Vector/tree/b1f8bcdcf270b828c555bfc033277c785789d4fb
-Snapshot: b1f8bcdcf270b828c555bfc033277c785789d4fb
+Source: https://github.com/Mil1n/3D-Game-Vector/tree/e299bfaad7cf695b47d7cafd63a1ac817ac6d420
+Snapshot: e299bfaad7cf695b47d7cafd63a1ac817ac6d420
 Public browser build; original licenses retained.
